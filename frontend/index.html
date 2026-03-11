@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHARTNIX AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="logo.png" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+    <h1>BHARTNIX AI</h1>
+  </div>
+  <div class="header-right">
+    <button onclick="logout()" style="background:#e05c5c;border:none;color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.75rem;">Logout</button>
+    <div class="status-dot" title="Online"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">💬 Chat</button>
+  <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">🔄 Translate</button>
+  <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">✍️ Transliterate</button>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Language</div>
+      <select class="lang-select" id="langSelect"></select>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Powered by</div>
+      <div style="font-size:0.7rem; color: var(--text-muted); line-height:1.8">
+        SIDDHARTH KUMAR<br>
+        BHARTNIX AI
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <button onclick="newChat()" style="width:100%;background:var(--accent);border:none;color:#fff;padding:8px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">New Chat</button>
+      <button onclick="showHistory()" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">History</button>
+    </div>
+  </div>
+
+  <div class="chat-container">
+
+    <div id="panel-chat">
+      <div class="messages" id="messages"></div>
+      <div class="input-area">
+        <textarea id="chatInput" placeholder="Kuch bhi poochho... (Enter = send, Shift+Enter = newline)" rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+
+    <div id="panel-translate" class="panel hidden">
+      <div class="panel-row">
+        <select class="lang-select" id="translateSource" style="flex:1">
+          <option value="en-IN">English →</option>
+          <option value="hi-IN">Hindi →</option>
+          <option value="bn-IN">Bengali →</option>
+          <option value="ta-IN">Tamil →</option>
+          <option value="te-IN">Telugu →</option>
+        </select>
+        <select class="lang-select" id="translateTarget" style="flex:1">
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="en-IN">English</option>
+        </select>
+      </div>
+      <textarea id="translateInput" placeholder="Translate karne ke liye text likho..."></textarea>
+      <button class="action-btn" onclick="runTranslate()">Translate →</button>
+      <div class="result-box hindi" id="translateResult">Result yahan aayega...</div>
+    </div>
+
+    <div id="panel-transliterate" class="panel hidden">
+      <div class="panel-row">
+        <select class="lang-select" id="translitSource" style="flex:1">
+          <option value="en-IN">English (Roman)</option>
+          <option value="hi-IN">Hindi</option>
+        </select>
+        <select class="lang-select" id="translitTarget" style="flex:1">
+          <option value="hi-IN">Hindi (Devanagari)</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="te-IN">Telugu</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="bn-IN">Bengali</option>
+        </select>
+      </div>
+      <textarea id="translitInput" placeholder="Roman mein likho... (e.g. 'namaste', 'kaise ho')"></textarea>
+      <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
+      <div class="result-box hindi" id="translitResult">Result yahan aayega...</div>
+    </div>
+
+  </div>
+</div>
+
+<div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-content">
+    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

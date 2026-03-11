@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BHARTNIX AI — Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0f14;
+      color: #e8eaf0;
+      font-family: 'Space Mono', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #4f8ef7, #3dd68c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 40px;
+    }
+    .cards {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: #161b24;
+      border: 1px solid #2a3347;
+      border-radius: 16px;
+      padding: 30px 40px;
+      min-width: 200px;
+    }
+    .card .number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #4f8ef7;
+    }
+    .card .label {
+      font-size: 0.75rem;
+      color: #7a8499;
+      letter-spacing: 2px;
+      margin-top: 8px;
+    }
+    .refresh-btn {
+      margin-top: 30px;
+      background: #4f8ef7;
+      border: none;
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    .refresh-btn:hover { background: #3a7ae0; }
+    .user-list {
+      margin-top: 40px;
+      text-align: left;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .user-list h2 {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: #7a8499;
+      margin-bottom: 16px;
+    }
+    .user-item {
+      background: #161b24;
+      border: 1px solid #2a3347;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+    .user-item span {
+      color: #3dd68c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛡️ BHARTNIX AI — ADMIN</h1>
+    <div class="cards">
+      <div class="card">
+        <div class="number" id="totalUsers">...</div>
+        <div class="label">TOTAL USERS</div>
+      </div>
+      <div class="card">
+        <div class="number" id="totalChats">...</div>
+        <div class="label">TOTAL MESSAGES</div>
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="loadStats()">🔄 Refresh</button>
+    <div class="user-list">
+      <h2>ALL USERS</h2>
+      <div id="userList"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+
+    async function loadStats() {
+      const res = await fetch(`${API}/admin/stats`);
+      const data = await res.json();
+      document.getElementById("totalUsers").textContent = data.total_users;
+      document.getElementById("totalChats").textContent = data.total_chats;
+
+      const res2 = await fetch(`${API}/admin/users`);
+      const data2 = await res2.json();
+      let html = "";
+      data2.users.forEach(u => {
+        html += `
+          <div class="user-item">
+            👤 <span>${u.username}</span> — 
+            💬 ${u.total_messages} messages — 
+            📅 ${u.created_at.substring(0, 10)}
+          </div>
+        `;
+      });
+      document.getElementById("userList").innerHTML = html || "<p style='color:#7a8499'>Koi user nahi!</p>";
+    }
+
+    loadStats();
+  </script>
+</body>
+</html>

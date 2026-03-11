@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHARTNIX AI - Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #0d0f14, #1a1f2e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .container {
+      background: #161b24;
+      border: 1px solid #2a3347;
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    .container img {
+      width: 60px; height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #4f8ef7, #3dd68c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      background: #1e2535;
+      border: 1px solid #2a3347;
+      border-radius: 8px;
+      color: #7a8499;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .tab.active {
+      background: #4f8ef7;
+      border-color: #4f8ef7;
+      color: #fff;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background: #1e2535;
+      border: 1px solid #2a3347;
+      border-radius: 10px;
+      color: #e8eaf0;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #4f8ef7; }
+    button.primary {
+      width: 100%;
+      padding: 12px;
+      background: #4f8ef7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button.primary:hover { background: #3a7ae0; }
+    button.secondary {
+      width: 100%;
+      padding: 10px;
+      background: #1e2535;
+      border: 1px solid #2a3347;
+      color: #e8eaf0;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.secondary:hover { border-color: #4f8ef7; }
+    .msg { margin-top: 14px; font-size: 0.85rem; color: #3dd68c; min-height: 20px; }
+    .err { color: #e05c5c; }
+    .box { display: none; }
+    .box.active { display: block; }
+    .signup-link { margin-top: 16px; font-size: 0.8rem; color: #7a8499; }
+    .signup-link a { color: #4f8ef7; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="logo.png">
+    <h1>BHARTNIX AI</h1>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('password')">🔐 Login</div>
+      <div class="tab" onclick="switchTab('otp')">📱 OTP Login</div>
+    </div>
+
+    <!-- Password Login -->
+    <div class="box active" id="box-password">
+      <div id="loginForm">
+        <input type="text" id="username" placeholder="Username" />
+        <input type="password" id="password" placeholder="Password" />
+        <button class="primary" onclick="login()">Login →</button>
+        <div class="signup-link">New user? <a onclick="showSignup()">Sign up</a></div>
+      </div>
+      <div id="signupForm" style="display:none">
+        <input type="text" id="newUsername" placeholder="Username" />
+        <input type="password" id="newPassword" placeholder="Password" />
+        <button class="primary" onclick="signup()">Sign Up →</button>
+        <div class="signup-link">Already have account? <a onclick="showLogin()">Login</a></div>
+      </div>
+    </div>
+
+    <!-- OTP Login -->
+    <div class="box" id="box-otp">
+      <div id="otpStep1">
+        <input type="tel" id="mobileInput" placeholder="📱 Mobile Number (10 digits)" maxlength="10" />
+        <button class="primary" onclick="sendOTP()">Send OTP →</button>
+      </div>
+      <div id="otpStep2" style="display:none">
+        <p style="color:#7a8499;font-size:0.8rem;margin-bottom:10px">OTP bheja: <span id="mobileShow" style="color:#4f8ef7"></span></p>
+        <input type="number" id="otpInput" placeholder="🔢 6 digit OTP" />
+        <button class="primary" onclick="verifyOTP()">Verify OTP ✓</button>
+        <button class="secondary" onclick="goBack()">← Wapas</button>
+      </div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    let currentMobile = "";
+
+    if (localStorage.getItem('user')) {
+      window.location.href = 'index.html';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.box').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(`box-${tab}`).classList.add('active');
+      showMsg("", false);
+    }
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!username || !password) { showMsg("Sab fields baro!", true); return; }
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('user', username);
+          window.location.href = 'index.html';
+        } else {
+          showMsg("Wrong username ya password!", true);
+        }
+      } catch (e) {
+        showMsg("Server error! Flask chalu hai?", true);
+      }
+    }
+
+    async function signup() {
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value.trim();
+      if (!username || !password) { showMsg("Sab fields baro!", true); return; }
+      try {
+        const res = await fetch(`${API}/signup`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        if (data.success) {
+          showMsg("Signup successful! Login karo ✅", false);
+          showLogin();
+        } else {
+          showMsg("Username already exists!", true);
+        }
+      } catch (e) {
+        showMsg("Server error! Flask chalu hai?", true);
+      }
+    }
+
+    async function sendOTP() {
+      const mobile = document.getElementById("mobileInput").value.trim();
+      if (mobile.length !== 10) { showMsg("10 digit number daalo!", true); return; }
+      currentMobile = mobile;
+      showMsg("OTP bhej raha hun...", false);
+      try {
+        const res = await fetch(`${API}/send-otp`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({mobile})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById("otpStep1").style.display = "none";
+          document.getElementById("otpStep2").style.display = "block";
+          document.getElementById("mobileShow").textContent = mobile;
+          showMsg("OTP bheja gaya! ✅", false);
+        } else {
+          showMsg("Error: " + data.message, true);
+        }
+      } catch (e) {
+        showMsg("Server error!", true);
+      }
+    }
+
+    async function verifyOTP() {
+      const otp = document.getElementById("otpInput").value.trim();
+      if (otp.length !== 6) { showMsg("6 digit OTP daalo!", true); return; }
+      try {
+        const res = await fetch(`${API}/verify-otp`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({mobile: currentMobile, otp})
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('user', currentMobile);
+          showMsg("Login successful! 🎉", false);
+          setTimeout(() => window.location.href = 'index.html', 1000);
+        } else {
+          showMsg("Wrong OTP!", true);
+        }
+      } catch (e) {
+        showMsg("Server error!", true);
+      }
+    }
+
+    function goBack() {
+      document.getElementById("otpStep2").style.display = "none";
+      document.getElementById("otpStep1").style.display = "block";
+      showMsg("", false);
+    }
+
+    function showSignup() {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('signupForm').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('signupForm').style.display = 'none';
+    }
+
+    function showMsg(text, isError) {
+      const el = document.getElementById("msg");
+      el.textContent = text;
+      el.className = isError ? "msg err" : "msg";
+    }
+  </script>
+</body>
+</html>
