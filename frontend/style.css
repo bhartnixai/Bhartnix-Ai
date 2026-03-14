@@ -592,7 +592,7 @@ header {
 @media (max-width: 700px) {
   .input-area {
     position: fixed !important;
-    bottom: 0 !important;
+    bottom: 60px !important;
     left: 0 !important;
     right: 0 !important;
     z-index: 999 !important;
@@ -601,7 +601,7 @@ header {
   }
 
   .messages {
-    padding-bottom: 80px !important;
+    padding-bottom: 140px !important;
   }
 
   #panel-chat {
