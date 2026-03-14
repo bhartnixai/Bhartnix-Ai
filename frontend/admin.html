@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <meta charset="UTF-8">
   <title>BHARTNIX AI — Admin</title>
   <style>
@@ -8,50 +9,40 @@
     body {
       background: #0d0f14;
       color: #e8eaf0;
-      font-family: 'Space Mono', monospace;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      font-family: 'Segoe UI', sans-serif;
       min-height: 100vh;
-    }
-    .container {
-      text-align: center;
-      padding: 40px;
+      padding: 30px 16px;
     }
     h1 {
+      text-align: center;
       font-size: 1.5rem;
       letter-spacing: 3px;
       background: linear-gradient(90deg, #4f8ef7, #3dd68c);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 40px;
+      margin-bottom: 30px;
     }
     .cards {
       display: flex;
       gap: 24px;
       justify-content: center;
       flex-wrap: wrap;
+      margin-bottom: 24px;
     }
     .card {
       background: #161b24;
       border: 1px solid #2a3347;
       border-radius: 16px;
-      padding: 30px 40px;
-      min-width: 200px;
+      padding: 24px 40px;
+      min-width: 180px;
+      text-align: center;
     }
-    .card .number {
-      font-size: 3rem;
-      font-weight: 700;
-      color: #4f8ef7;
-    }
-    .card .label {
-      font-size: 0.75rem;
-      color: #7a8499;
-      letter-spacing: 2px;
-      margin-top: 8px;
-    }
+    .card .number { font-size: 2.5rem; font-weight: 700; color: #4f8ef7; }
+    .card .label { font-size: 0.7rem; color: #7a8499; letter-spacing: 2px; margin-top: 6px; }
+
     .refresh-btn {
-      margin-top: 30px;
+      display: block;
+      margin: 0 auto 30px;
       background: #4f8ef7;
       border: none;
       color: #fff;
@@ -59,77 +50,189 @@
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.8rem;
-      letter-spacing: 1px;
     }
     .refresh-btn:hover { background: #3a7ae0; }
-    .user-list {
-      margin-top: 40px;
-      text-align: left;
-      max-width: 500px;
+
+    .section-title {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: #7a8499;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* User Cards */
+    .user-card {
+      background: #161b24;
+      border: 1px solid #2a3347;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      max-width: 800px;
       margin-left: auto;
       margin-right: auto;
     }
-    .user-list h2 {
-      font-size: 0.8rem;
-      letter-spacing: 2px;
+    .user-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .user-header:hover { background: #1e2535; }
+    .user-info { display: flex; flex-direction: column; gap: 4px; }
+    .user-name { font-size: 0.9rem; color: #4f8ef7; font-weight: bold; }
+    .user-meta { font-size: 0.72rem; color: #7a8499; }
+    .user-stats { font-size: 0.75rem; color: #3dd68c; }
+    .expand-icon { color: #7a8499; font-size: 1rem; transition: transform 0.2s; }
+    .expand-icon.open { transform: rotate(180deg); }
+
+    /* Messages Panel */
+    .messages-panel {
+      display: none;
+      border-top: 1px solid #2a3347;
+      padding: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .messages-panel.open { display: block; }
+
+    .session-block {
+      margin-bottom: 20px;
+    }
+    .session-label {
+      font-size: 0.65rem;
       color: #7a8499;
-      margin-bottom: 16px;
-    }
-    .user-item {
-      background: #161b24;
-      border: 1px solid #2a3347;
-      border-radius: 8px;
-      padding: 12px 16px;
+      letter-spacing: 1px;
       margin-bottom: 8px;
-      font-size: 0.8rem;
+      border-bottom: 1px solid #2a3347;
+      padding-bottom: 4px;
     }
-    .user-item span {
-      color: #3dd68c;
+    .msg-row {
+      margin-bottom: 10px;
+      font-size: 0.78rem;
     }
+    .msg-user {
+      background: #1e3a5f;
+      border-left: 3px solid #4f8ef7;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      color: #b8d4ff;
+    }
+    .msg-bot {
+      background: #1a2e1a;
+      border-left: 3px solid #3dd68c;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: #a8e6c0;
+    }
+    .msg-label { font-size: 0.65rem; color: #7a8499; margin-bottom: 3px; }
+    .no-msgs { color: #7a8499; font-size: 0.78rem; text-align: center; padding: 10px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🛡️ BHARTNIX AI — ADMIN</h1>
-    <div class="cards">
-      <div class="card">
-        <div class="number" id="totalUsers">...</div>
-        <div class="label">TOTAL USERS</div>
-      </div>
-      <div class="card">
-        <div class="number" id="totalChats">...</div>
-        <div class="label">TOTAL MESSAGES</div>
-      </div>
+
+  <h1>🛡️ BHARTNIX AI — ADMIN</h1>
+
+  <div class="cards">
+    <div class="card">
+      <div class="number" id="totalUsers">...</div>
+      <div class="label">TOTAL USERS</div>
     </div>
-    <button class="refresh-btn" onclick="loadStats()">🔄 Refresh</button>
-    <div class="user-list">
-      <h2>ALL USERS</h2>
-      <div id="userList"></div>
+    <div class="card">
+      <div class="number" id="totalChats">...</div>
+      <div class="label">TOTAL MESSAGES</div>
     </div>
   </div>
+
+  <button class="refresh-btn" onclick="loadStats()">🔄 Refresh</button>
+
+  <p class="section-title">ALL USERS — Click karo messages dekhne ke liye 👇</p>
+  <div id="userList"></div>
 
   <script>
     const API = "http://localhost:5000/api";
 
     async function loadStats() {
-      const res = await fetch(`${API}/admin/stats`);
-      const data = await res.json();
-      document.getElementById("totalUsers").textContent = data.total_users;
-      document.getElementById("totalChats").textContent = data.total_chats;
+      try {
+        const res = await fetch(`${API}/admin/stats`);
+        const data = await res.json();
+        document.getElementById("totalUsers").textContent = data.total_users;
+        document.getElementById("totalChats").textContent = data.total_chats;
 
-      const res2 = await fetch(`${API}/admin/users`);
-      const data2 = await res2.json();
+        const res2 = await fetch(`${API}/admin/users-detail`);
+        const data2 = await res2.json();
+
+        let html = "";
+        if (!data2.users || data2.users.length === 0) {
+          html = "<p style='color:#7a8499;text-align:center'>Koi user nahi!</p>";
+        } else {
+          data2.users.forEach((u, i) => {
+            const totalMsgs = u.total_messages || 0;
+            html += `
+              <div class="user-card">
+                <div class="user-header" onclick="toggleUser(${i})">
+                  <div class="user-info">
+                    <div class="user-name">👤 ${u.name || u.username}</div>
+                    <div class="user-meta">@${u.username} · 📧 ${u.email || 'N/A'} · 📅 ${(u.created_at || '').substring(0, 10)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div class="user-stats">💬 ${totalMsgs} msgs</div>
+                    <div class="expand-icon" id="icon-${i}">▼</div>
+                  </div>
+                </div>
+                <div class="messages-panel" id="panel-${i}">
+                  ${buildMessagesHTML(u.chat_history || [])}
+                </div>
+              </div>
+            `;
+          });
+        }
+        document.getElementById("userList").innerHTML = html;
+      } catch (e) {
+        document.getElementById("userList").innerHTML = "<p style='color:#e05c5c;text-align:center'>Error: Flask server chalu hai?</p>";
+      }
+    }
+
+    function buildMessagesHTML(history) {
+      if (!history || history.length === 0) {
+        return "<div class='no-msgs'>Koi message nahi abhi tak</div>";
+      }
       let html = "";
-      data2.users.forEach(u => {
-        html += `
-          <div class="user-item">
-            👤 <span>${u.username}</span> — 
-            💬 ${u.total_messages} messages — 
-            📅 ${u.created_at.substring(0, 10)}
-          </div>
-        `;
+      history.forEach((session, si) => {
+        if (!session.messages || session.messages.length === 0) return;
+        html += `<div class="session-block">`;
+        html += `<div class="session-label">📂 Session ${si + 1} — ${(session.started_at || '').substring(0, 16).replace('T', ' ')}</div>`;
+        session.messages.forEach(m => {
+          html += `
+            <div class="msg-row">
+              <div class="msg-user">
+                <div class="msg-label">👤 USER</div>
+                ${escapeHtml(m.message || '')}
+              </div>
+              <div class="msg-bot">
+                <div class="msg-label">🤖 BHARTNIX AI</div>
+                ${escapeHtml(m.response || '')}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
       });
-      document.getElementById("userList").innerHTML = html || "<p style='color:#7a8499'>Koi user nahi!</p>";
+      return html || "<div class='no-msgs'>Koi message nahi</div>";
+    }
+
+    function toggleUser(i) {
+      const panel = document.getElementById(`panel-${i}`);
+      const icon = document.getElementById(`icon-${i}`);
+      panel.classList.toggle("open");
+      icon.classList.toggle("open");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     loadStats();

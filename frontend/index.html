@@ -1,16 +1,83 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BHARTNIX AI</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ✅ Hamburger Button */
+    .hamburger-btn {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.3rem;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ✅ Sidebar Overlay (mobile dark background) */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 98;
+    }
+
+    /* ✅ Sidebar Close Button inside sidebar */
+    .sidebar-close-btn {
+      display: none;
+      width: 100%;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    .sidebar-close-btn button {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .sidebar-close-btn button:hover { color: var(--accent2); }
+
+    /* ✅ MOBILE */
+    @media (max-width: 700px) {
+      .hamburger-btn { display: flex !important; }
+
+      .sidebar {
+        position: fixed !important;
+        top: 0; left: 0;
+        height: 100% !important;
+        width: 280px !important;
+        z-index: 99;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+      }
+
+      .sidebar.open { transform: translateX(0) !important; }
+      .sidebar-overlay.open { display: block !important; }
+      .sidebar-close-btn { display: block !important; }
+    }
+  </style>
 </head>
 <body>
 
 <header>
   <div class="logo">
-    <img src="logo.png" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+    <!-- Hamburger — only mobile -->
+    <button class="hamburger-btn" onclick="openSidebar()">☰</button>
+    <img src="logo.png" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'">
     <h1>BHARTNIX AI</h1>
   </div>
   <div class="header-right">
@@ -25,35 +92,68 @@
   <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">✍️ Transliterate</button>
 </div>
 
+<!-- Dark overlay behind sidebar on mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
 <div class="main">
-  <div class="sidebar">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- Close button (mobile only) -->
+    <div class="sidebar-close-btn">
+      <button onclick="closeSidebar()">✕</button>
+    </div>
+
     <div class="sidebar-section">
       <div class="sidebar-title">Language</div>
       <select class="lang-select" id="langSelect"></select>
     </div>
+
     <div class="sidebar-section">
-      <div class="sidebar-title">Powered by</div>
-      <div style="font-size:0.7rem; color: var(--text-muted); line-height:1.8">
-        SIDDHARTH KUMAR<br>
-        BHARTNIX AI
+      <div id="limitBar" style="padding:8px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:0.75rem;"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <button onclick="newChat(); closeSidebar();" style="width:100%;background:var(--accent);border:none;color:#fff;padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">New Chat</button>
+      <button onclick="showHistory(); closeSidebar();" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">History</button>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.8;text-align:center;">
+        Made by Siddharth Kumar Thakur<br>
       </div>
     </div>
-    <div class="sidebar-section">
-      <button onclick="newChat()" style="width:100%;background:var(--accent);border:none;color:#fff;padding:8px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">New Chat</button>
-      <button onclick="showHistory()" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">History</button>
-    </div>
+
   </div>
 
+  <!-- CHAT CONTAINER -->
   <div class="chat-container">
 
+    <!-- CHAT PANEL -->
     <div id="panel-chat">
       <div class="messages" id="messages"></div>
+
       <div class="input-area">
-        <textarea id="chatInput" placeholder="Kuch bhi poochho... (Enter = send, Shift+Enter = newline)" rows="1"></textarea>
+        <div class="plus-wrapper">
+          <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+          <div class="plus-menu" id="plusMenu">
+            <button onclick="triggerFileUpload()">📄 PDF / File / Image</button>
+          </div>
+        </div>
+
+        <textarea id="chatInput"
+          placeholder="Type here"
+          rows="1"></textarea>
+
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
         <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+        <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
+          style="display:none" onchange="handleFileUpload(event)">
       </div>
     </div>
 
+    <!-- TRANSLATE PANEL -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translateSource" style="flex:1">
@@ -76,11 +176,12 @@
           <option value="en-IN">English</option>
         </select>
       </div>
-      <textarea id="translateInput" placeholder="Translate karne ke liye text likho..."></textarea>
+      <textarea id="translateInput" placeholder="Type here"></textarea>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box hindi" id="translateResult">Result yahan aayega...</div>
     </div>
 
+    <!-- TRANSLITERATE PANEL -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translitSource" style="flex:1">
@@ -94,9 +195,13 @@
           <option value="kn-IN">Kannada</option>
           <option value="ml-IN">Malayalam</option>
           <option value="bn-IN">Bengali</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="or-IN">Odia</option>
         </select>
       </div>
-      <textarea id="translitInput" placeholder="Roman mein likho... (e.g. 'namaste', 'kaise ho')"></textarea>
+      <textarea id="translitInput" placeholder="Type here"></textarea>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box hindi" id="translitResult">Result yahan aayega...</div>
     </div>
@@ -104,7 +209,9 @@
   </div>
 </div>
 
-<div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+<!-- HISTORY MODAL -->
+<div id="historyModal" class="modal"
+  onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content">
     <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
     <div id="historyContent"></div>
@@ -112,5 +219,16 @@
 </div>
 
 <script src="script.js"></script>
+<script>
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+</script>
+
 </body>
 </html>
