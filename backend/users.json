@@ -1005,6 +1005,39 @@
                         "timestamp": "2026-03-13T23:04:49.853653"
                     }
                 ]
+            },
+            {
+                "session_id": "session_1773480905985",
+                "started_at": "2026-03-14T15:05:12.865980",
+                "messages": [
+                    {
+                        "message": "hii",
+                        "response": "Namaste! Kaise ho aap?",
+                        "timestamp": "2026-03-14T15:05:12.865997"
+                    }
+                ]
+            },
+            {
+                "session_id": "session_1773489996528",
+                "started_at": "2026-03-14T17:36:50.350474",
+                "messages": [
+                    {
+                        "message": "hii",
+                        "response": "Namaste! Kya main aapki kisi tarah se madad kar sakta hoon?",
+                        "timestamp": "2026-03-14T17:36:50.350493"
+                    }
+                ]
+            },
+            {
+                "session_id": "session_1773489997810",
+                "started_at": "2026-03-14T17:59:31.750847",
+                "messages": [
+                    {
+                        "message": "hi",
+                        "response": "Hello! Mujhe Siddharth Kumar Thakur ne banaya hai. Wo sirf 15 saal ke hain aur India mein rehte hain. Unhone akele hi poora BHARTNIX AI banaya. Main aapki kya madad kar sakta hoon?",
+                        "timestamp": "2026-03-14T17:59:31.751476"
+                    }
+                ]
             }
         ],
         "is_premium": true,

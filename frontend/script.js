@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5000/api";
+const API = "https://bhartnix-ai-1.onrender.com/api";
 const FREE_LIMIT = 100;
 
 let currentMode = "chat";
