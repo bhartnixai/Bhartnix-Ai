@@ -588,25 +588,3 @@ header {
   color: var(--text-muted);
   padding: 4px 8px;
 }
-
-@media (max-width: 700px) {
-  .input-area {
-    position: fixed !important;
-    bottom: 60px !important;
-    left: 0 !important;
-    right: 0 !important;
-    z-index: 999 !important;
-    background: var(--surface) !important;
-    padding: 10px !important;
-  }
-
-  .messages {
-    padding-bottom: 140px !important;
-  }
-
-  #panel-chat {
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-}
