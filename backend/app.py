@@ -28,7 +28,7 @@ RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
 
 DB_FILE = "users.json"
-FREE_LIMIT = 5
+FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
 
 def load_users():
