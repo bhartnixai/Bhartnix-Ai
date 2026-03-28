@@ -1,5 +1,5 @@
 const API = "https://bhartnix-ai-1.onrender.com/api";
-const FREE_LIMIT = 5;
+const FREE_LIMIT = 100;
 
 let currentMode = "chat";
 let chatHistory = [];
@@ -84,7 +84,7 @@ function updateLimitBar(total, premium) {
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
-  const pct = Math.min(100, (total / FREE_LIMIT) * 5);
+  const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
   bar.innerHTML = `
     <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
@@ -438,7 +438,7 @@ async function saveAndUpdateLimit(message, response) {
     if (data.total_messages !== undefined) {
       totalMessages = data.total_messages;
       updateLimitBar(totalMessages, isPremium);
-      if (!isPremium && totalMessages >= FREE_LIMIT - 5 && totalMessages < FREE_LIMIT) {
+      if (!isPremium && totalMessages >= FREE_LIMIT - 100 && totalMessages < FREE_LIMIT) {
         const remaining = FREE_LIMIT - totalMessages;
         addBotMessage(`⚠️ Sirf **${remaining} messages** bache hain! Premium lo unlimited ke liye.`);
       }
