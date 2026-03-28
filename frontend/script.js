@@ -12,10 +12,18 @@ let totalMessages = 0;
 let isPremium = false;
 
 const LANGS = {
-  "hi-IN": "Hindi", "bn-IN": "Bengali", "te-IN": "Telugu",
-  "mr-IN": "Marathi", "ta-IN": "Tamil", "gu-IN": "Gujarati",
-  "kn-IN": "Kannada", "ml-IN": "Malayalam", "pa-IN": "Punjabi",
-  "or-IN": "Odia", "en-IN": "English", "sa-IN": "Sanskrit"
+  "hi-IN": "Hindi",
+  "bn-IN": "Bengali",
+  "te-IN": "Telugu",
+  "mr-IN": "Marathi",
+  "ta-IN": "Tamil",
+  "gu-IN": "Gujarati",
+  "kn-IN": "Kannada",
+  "ml-IN": "Malayalam",
+  "pa-IN": "Punjabi",
+  "or-IN": "Odia",
+  "en-IN": "English",
+  "sa-IN": "Sanskrit"
 };
 
 function init() {
