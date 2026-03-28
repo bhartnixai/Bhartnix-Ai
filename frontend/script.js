@@ -151,7 +151,7 @@ async function showPayment() {
           totalMessages = 0;
           updateLimitBar(0, true);
           document.getElementById("chatInput").disabled = false;
-          document.getElementById("chatInput").placeholder = "Kuch bhi poochho...";
+          document.getElementById("chatInput").placeholder = "Type here";
           document.getElementById("sendBtn").disabled = false;
           addBotMessage("🎉 **Premium Active!** Ab unlimited chat karo!");
         } else {
@@ -244,14 +244,14 @@ function showAttachPreview() {
   } else {
     preview.innerHTML = `<span>📄 ${attachedFile.name}</span><button onclick="removeAttach()" style="background:#e05c5c;border:none;color:#fff;border-radius:4px;padding:2px 7px;cursor:pointer;">✕</button>`;
   }
-  document.getElementById("chatInput").placeholder = "Is file ke baare mein kuch likho aur Send karo...";
+  document.getElementById("chatInput").placeholder = "Type here";
 }
 
 function removeAttach() {
   attachedFile = null;
   const preview = document.getElementById("attachPreview");
   if (preview) preview.remove();
-  document.getElementById("chatInput").placeholder = "Kuch bhi poochho...";
+  document.getElementById("chatInput").placeholder = "Type here";
 }
 
 function switchMode(mode) {
@@ -561,7 +561,7 @@ function newChat() {
   if (preview) preview.remove();
   const chatInput = document.getElementById("chatInput");
   chatInput.disabled = false;
-  chatInput.placeholder = "Kuch bhi poochho... (Enter = send, Shift+Enter = newline)";
+  chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
   addBotMessage("Namaste! Main **BHARTNIX AI** hun 🙏");
   switchMode("chat");
