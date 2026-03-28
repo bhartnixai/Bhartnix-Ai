@@ -32,7 +32,7 @@ FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
 
 # ====== MONGODB CONNECT ======
 MONGO_URI = os.getenv("MONGO_URI")
-client = MongoClient(MONGO_URI)
+client = MongoClient(MONGO_URI, tls=True, tlsAllowInvalidCertificates=True)
 db = client["bhartnix_ai"]
 users_col = db["users"]
 
