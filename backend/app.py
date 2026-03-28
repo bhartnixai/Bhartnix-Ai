@@ -5,13 +5,13 @@ import requests
 import os
 import json
 from datetime import datetime, timedelta
-import re
 import time
 import urllib.parse
 import random
 import base64
 from dotenv import load_dotenv
 import razorpay
+from pymongo import MongoClient
 
 load_dotenv()
 
@@ -27,39 +27,39 @@ RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
 
-DB_FILE = "users.json"
 FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
 
-def load_users():
-    if os.path.exists(DB_FILE):
-        with open(DB_FILE, "r") as f:
-            return json.load(f)
-    return {}
+# ====== MONGODB CONNECT ======
+MONGO_URI = os.getenv("MONGO_URI")
+client = MongoClient(MONGO_URI)
+db = client["bhartnix_ai"]
+users_col = db["users"]
 
-def save_users(data):
-    with open(DB_FILE, "w") as f:
-        json.dump(data, f, indent=4)
+def get_user(email=None, username=None):
+    if email:
+        return users_col.find_one({"email": email})
+    if username:
+        return users_col.find_one({"username": username})
+    return None
 
-def get_total_messages(user_data):
+def get_total_messages(user):
     total = 0
-    for session in user_data.get("chat_history", []):
+    for session in user.get("chat_history", []):
         if isinstance(session, dict) and "messages" in session:
             total += len(session["messages"])
     return total
 
 def check_limit(username):
-    users = load_users()
-    if username not in users:
+    user = get_user(username=username)
+    if not user:
         return False, 0
-    user = users[username]
     if user.get("is_premium", False):
         expiry = user.get("premium_expiry")
         if expiry:
             try:
                 if datetime.now() > datetime.fromisoformat(expiry):
-                    users[username]["is_premium"] = False
-                    save_users(users)
+                    users_col.update_one({"username": username}, {"$set": {"is_premium": False}})
                     total = get_total_messages(user)
                     return total >= FREE_LIMIT, total
             except:
@@ -68,7 +68,7 @@ def check_limit(username):
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
 
-# ====== FRONTEND SERVE KARO ======
+# ====== FRONTEND SERVE ======
 @app.route("/")
 def index():
     return send_from_directory(FRONTEND_DIR, 'index.html')
@@ -96,28 +96,27 @@ def google_login():
     if not email:
         return jsonify({"success": False, "message": "Email nahi mila!"})
 
-    users = load_users()
-
-    for username, u in users.items():
-        if u.get("email") == email:
-            total = get_total_messages(u)
-            return jsonify({
-                "success": True,
-                "username": username,
-                "name": u.get("name", name),
-                "is_premium": u.get("is_premium", False),
-                "total_messages": total,
-                "limit": FREE_LIMIT
-            })
+    existing = get_user(email=email)
+    if existing:
+        total = get_total_messages(existing)
+        return jsonify({
+            "success": True,
+            "username": existing["username"],
+            "name": existing.get("name", name),
+            "is_premium": existing.get("is_premium", False),
+            "total_messages": total,
+            "limit": FREE_LIMIT
+        })
 
     username = email.split("@")[0]
     base_username = username
     count = 1
-    while username in users:
+    while get_user(username=username):
         username = f"{base_username}{count}"
         count += 1
 
-    users[username] = {
+    new_user = {
+        "username": username,
         "name": name,
         "email": email,
         "password": "",
@@ -127,7 +126,8 @@ def google_login():
         "created_at": datetime.now().isoformat(),
         "chat_history": []
     }
-    save_users(users)
+    users_col.insert_one(new_user)
+
     return jsonify({
         "success": True,
         "username": username,
@@ -137,13 +137,13 @@ def google_login():
         "limit": FREE_LIMIT
     })
 
+# ====== CHECK LIMIT ======
 @app.route("/api/check-limit", methods=["POST"])
 def check_limit_route():
     data = request.json
     username = data.get("username")
     limited, total = check_limit(username)
-    users = load_users()
-    user = users.get(username, {})
+    user = get_user(username=username) or {}
     is_premium = user.get("is_premium", False)
     expiry = user.get("premium_expiry", None)
     return jsonify({
@@ -155,6 +155,7 @@ def check_limit_route():
         "remaining": max(0, FREE_LIMIT - total) if not is_premium else 999999
     })
 
+# ====== CHAT ======
 @app.route("/api/gemini/chat", methods=["POST"])
 def chat():
     data = request.json
@@ -167,8 +168,8 @@ def chat():
     try:
         messages = [{"role": "system", "content": "Aap BHARTNIX AI hain — ek Indian AI assistant. IMPORTANT: Agar user Hindi mein likhe toh SIRF Hindi mein jawab do. Agar user English mein likhe toh SIRF English mein jawab do. Jo bhi language user use kare, usi language mein jawab do. Short aur helpful raho. Agar koi pooche ki tumhe kisne banaya — toh batao: 'Mujhe Siddharth Kumar Thakur ne banaya hai. Wo sirf 15 saal ke hain aur India mein rehte hain. Unhone akele hi poora BHARTNIX AI banaya.'"}]
         for h in history:
-            role = "user" if h["role"] == "user" else "assistant"
-            messages.append({"role": role, "content": h["content"]})
+            if "role" in h and "content" in h:
+                messages.append({"role": h["role"], "content": h["content"]})
         messages.append({"role": "user", "content": message})
         res = requests.post(
             f"{GROQ_BASE_URL}/chat/completions",
@@ -181,51 +182,59 @@ def chat():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== SAVE CHAT ======
 @app.route("/api/save-chat", methods=["POST"])
 def save_chat():
     data = request.json
     username = data.get("username")
     session_id = data.get("session_id", "default")
-    users = load_users()
-    if username not in users:
+
+    user = get_user(username=username)
+    if not user:
         return jsonify({"success": False})
-    history = users[username].get("chat_history", [])
+
+    history = user.get("chat_history", [])
     session = None
     for s in history:
         if isinstance(s, dict) and s.get("session_id") == session_id:
             session = s
             break
+
+    new_msg = {
+        "message": data.get("message", ""),
+        "response": data.get("response", ""),
+        "timestamp": datetime.now().isoformat()
+    }
+
     if session:
-        session["messages"].append({
-            "message": data.get("message", ""),
-            "response": data.get("response", ""),
-            "timestamp": datetime.now().isoformat()
-        })
+        session["messages"].append(new_msg)
     else:
         history.append({
             "session_id": session_id,
             "started_at": datetime.now().isoformat(),
-            "messages": [{
-                "message": data.get("message", ""),
-                "response": data.get("response", ""),
-                "timestamp": datetime.now().isoformat()
-            }]
+            "messages": [new_msg]
         })
-    users[username]["chat_history"] = history
-    save_users(users)
-    total = get_total_messages(users[username])
+
+    users_col.update_one(
+        {"username": username},
+        {"$set": {"chat_history": history}}
+    )
+
+    updated_user = get_user(username=username)
+    total = get_total_messages(updated_user)
     return jsonify({"success": True, "total_messages": total})
 
+# ====== HISTORY ======
 @app.route("/api/history/<username>")
 def history(username):
-    users = load_users()
-    if username in users:
-        hist = users[username].get("chat_history", [])
+    user = get_user(username=username)
+    if user:
+        hist = user.get("chat_history", [])
         sessions = [h for h in hist if isinstance(h, dict) and "session_id" in h]
         return jsonify({"history": sessions})
     return jsonify({"history": []})
 
-# ====== IMAGE GENERATE (FIXED) ======
+# ====== IMAGE GENERATE ======
 @app.route("/api/generate-image", methods=["POST"])
 def generate_image():
     data = request.json
@@ -249,6 +258,7 @@ def generate_image():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== FILE ANALYZE ======
 @app.route("/api/analyze-file", methods=["POST"])
 def analyze_file():
     data = request.json
@@ -275,6 +285,7 @@ def analyze_file():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== TRANSLATE ======
 @app.route("/api/sarvam/translate", methods=["POST"])
 def translate():
     data = request.json
@@ -296,6 +307,7 @@ def translate():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== TRANSLITERATE ======
 @app.route("/api/sarvam/transliterate", methods=["POST"])
 def transliterate():
     data = request.json
@@ -314,44 +326,45 @@ def transliterate():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== ADMIN ======
 @app.route("/api/admin/stats")
 def admin_stats():
-    users = load_users()
-    total_chats = sum(get_total_messages(u) for u in users.values())
-    return jsonify({"total_users": len(users), "total_chats": total_chats})
+    all_users = list(users_col.find())
+    total_chats = sum(get_total_messages(u) for u in all_users)
+    return jsonify({"total_users": len(all_users), "total_chats": total_chats})
 
 @app.route("/api/admin/users")
 def admin_users():
-    users = load_users()
+    all_users = list(users_col.find())
     user_list = []
-    for username, data in users.items():
+    for u in all_users:
         user_list.append({
-            "username": username,
-            "name": data.get("name", username),
-            "email": data.get("email", "N/A"),
-            "total_messages": get_total_messages(data),
-            "is_premium": data.get("is_premium", False),
-            "is_google": data.get("is_google", False),
-            "premium_expiry": data.get("premium_expiry", None),
-            "created_at": data.get("created_at", "N/A")
+            "username": u.get("username"),
+            "name": u.get("name", ""),
+            "email": u.get("email", "N/A"),
+            "total_messages": get_total_messages(u),
+            "is_premium": u.get("is_premium", False),
+            "is_google": u.get("is_google", False),
+            "premium_expiry": u.get("premium_expiry", None),
+            "created_at": u.get("created_at", "N/A")
         })
     return jsonify({"users": user_list})
 
 @app.route("/api/admin/users-detail")
 def admin_users_detail():
-    users = load_users()
+    all_users = list(users_col.find())
     user_list = []
-    for username, data in users.items():
+    for u in all_users:
         user_list.append({
-            "username": username,
-            "name": data.get("name", username),
-            "email": data.get("email", "N/A"),
-            "total_messages": get_total_messages(data),
-            "is_premium": data.get("is_premium", False),
-            "is_google": data.get("is_google", False),
-            "premium_expiry": data.get("premium_expiry", None),
-            "created_at": data.get("created_at", "N/A"),
-            "chat_history": data.get("chat_history", [])
+            "username": u.get("username"),
+            "name": u.get("name", ""),
+            "email": u.get("email", "N/A"),
+            "total_messages": get_total_messages(u),
+            "is_premium": u.get("is_premium", False),
+            "is_google": u.get("is_google", False),
+            "premium_expiry": u.get("premium_expiry", None),
+            "created_at": u.get("created_at", "N/A"),
+            "chat_history": u.get("chat_history", [])
         })
     return jsonify({"users": user_list})
 
@@ -360,18 +373,19 @@ def set_premium():
     data = request.json
     username = data.get("username")
     is_premium = data.get("is_premium", True)
-    users = load_users()
-    if username not in users:
+    user = get_user(username=username)
+    if not user:
         return jsonify({"success": False, "message": "User nahi mila!"})
-    users[username]["is_premium"] = is_premium
+    update = {"is_premium": is_premium}
     if is_premium:
-        users[username]["premium_since"] = datetime.now().isoformat()
-        users[username]["premium_expiry"] = (datetime.now() + timedelta(days=30)).isoformat()
+        update["premium_since"] = datetime.now().isoformat()
+        update["premium_expiry"] = (datetime.now() + timedelta(days=30)).isoformat()
     else:
-        users[username]["premium_expiry"] = None
-    save_users(users)
+        update["premium_expiry"] = None
+    users_col.update_one({"username": username}, {"$set": update})
     return jsonify({"success": True})
 
+# ====== WEB SEARCH ======
 @app.route("/api/web-search", methods=["POST"])
 def web_search():
     data = request.json
@@ -401,6 +415,7 @@ def web_search():
     except Exception as e:
         return jsonify({"error": str(e)})
 
+# ====== PAYMENT ======
 @app.route("/api/create-order", methods=["POST"])
 def create_order():
     try:
@@ -431,13 +446,14 @@ def verify_payment():
             "razorpay_payment_id": razorpay_payment_id,
             "razorpay_signature": razorpay_signature
         })
-        users = load_users()
-        if username in users:
+        user = get_user(username=username)
+        if user:
             expiry_date = datetime.now() + timedelta(days=30)
-            users[username]["is_premium"] = True
-            users[username]["premium_since"] = datetime.now().isoformat()
-            users[username]["premium_expiry"] = expiry_date.isoformat()
-            save_users(users)
+            users_col.update_one({"username": username}, {"$set": {
+                "is_premium": True,
+                "premium_since": datetime.now().isoformat(),
+                "premium_expiry": expiry_date.isoformat()
+            }})
             return jsonify({"success": True, "message": "Premium active!", "expiry": expiry_date.isoformat()})
         return jsonify({"error": "User not found"})
     except Exception as e:
@@ -446,14 +462,6 @@ def verify_payment():
 @app.route("/api/health")
 def health():
     return jsonify({"status": "ok"})
-
-from flask import send_from_directory
-
-@app.route('/robots.txt')
-def robots():
-    return send_from_directory('.', 'robots.txt')
-
-import os
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
