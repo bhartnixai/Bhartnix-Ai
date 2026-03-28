@@ -15,7 +15,7 @@ const LANGS = {
   "hi-IN": "Hindi", "bn-IN": "Bengali", "te-IN": "Telugu",
   "mr-IN": "Marathi", "ta-IN": "Tamil", "gu-IN": "Gujarati",
   "kn-IN": "Kannada", "ml-IN": "Malayalam", "pa-IN": "Punjabi",
-  "or-IN": "Odia", "en-IN": "English"
+  "or-IN": "Odia", "en-IN": "English", "sa-IN": "Sanskrit"
 };
 
 function init() {
