@@ -26,7 +26,7 @@ RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
 
-FREE_LIMIT = 100
+FREE_LIMIT = 7
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
 
 # ====== SUPABASE SETUP ======
