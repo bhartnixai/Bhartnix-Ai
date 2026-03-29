@@ -27,9 +27,9 @@ const LANGS = {
 };
 
 function init() {
-  if (!currentUser) {
-    window.location.href = '/login';
-    return;
+if (!currentUser) {
+    currentUser = 'guest';
+    localStorage.setItem('user', 'guest');
   }
   const langSelect = document.getElementById("langSelect");
   for (const [code, name] of Object.entries(LANGS)) {
