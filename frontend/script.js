@@ -28,8 +28,8 @@ const LANGS = {
 
 function init() {
 if (!currentUser) {
-    currentUser = 'guest';
-    localStorage.setItem('user', 'guest');
+    window.location.href = '/login';
+    return;
   }
   const langSelect = document.getElementById("langSelect");
   for (const [code, name] of Object.entries(LANGS)) {
