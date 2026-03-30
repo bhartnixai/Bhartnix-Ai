@@ -140,6 +140,7 @@ def call_groq(messages_list, max_tokens=1024):
                 timeout=30
             )
             result = res.json()
+            logging.warning(f"Groq status: {res.status_code}, response: {result}")
             if "choices" in result and result["choices"]:
                 return result["choices"][0]["message"]["content"], None
             elif "error" in result:
@@ -154,6 +155,8 @@ def call_groq(messages_list, max_tokens=1024):
             if attempt == 2:
                 return None, str(e)
             time.sleep(1)
+    import logging
+    logging.warning(f"Groq full response: {result}")
     return None, "Rate limit — thoda wait karo aur dobara try karo!"
 
 # ====== FRONTEND SERVE ======
