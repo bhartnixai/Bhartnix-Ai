@@ -48,7 +48,7 @@ def get_user_by_email(email):
             headers=sb_headers()
         )
         data = res.json()
-        return data[0] if data else None
+        return data[0] if isinstance(data, list) and data else None
     except:
         return None
 
@@ -59,7 +59,7 @@ def get_user_by_username(username):
             headers=sb_headers()
         )
         data = res.json()
-        return data[0] if data else None
+        return data[0] if isinstance(data, list) and data else None
     except:
         return None
 
@@ -91,7 +91,8 @@ def get_all_users():
             f"{SUPABASE_URL}/rest/v1/users",
             headers=sb_headers()
         )
-        return res.json()
+        data = res.json()
+        return data if isinstance(data, list) else []
     except:
         return []
 
@@ -103,6 +104,8 @@ def get_total_messages(user):
             chat_history = json.loads(chat_history)
         except:
             return 0
+    if not isinstance(chat_history, list):
+        return 0
     for session in chat_history:
         if isinstance(session, dict) and "messages" in session:
             total += len(session["messages"])
@@ -125,6 +128,33 @@ def check_limit(username):
         return False, get_total_messages(user)
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
+
+def call_groq(messages_list, max_tokens=1024):
+    """Groq API call with retry on rate limit"""
+    for attempt in range(3):
+        try:
+            res = requests.post(
+                f"{GROQ_BASE_URL}/chat/completions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                json={"model": "llama-3.3-70b-versatile", "messages": messages_list, "max_tokens": max_tokens},
+                timeout=30
+            )
+            result = res.json()
+            if "choices" in result and result["choices"]:
+                return result["choices"][0]["message"]["content"], None
+            elif "error" in result:
+                err = result["error"]
+                if isinstance(err, dict) and err.get("code") == "rate_limit_exceeded":
+                    time.sleep(2)
+                    continue
+                return None, str(err)
+            else:
+                return None, "Unknown error"
+        except Exception as e:
+            if attempt == 2:
+                return None, str(e)
+            time.sleep(1)
+    return None, "Rate limit — thoda wait karo aur dobara try karo!"
 
 # ====== FRONTEND SERVE ======
 @app.route("/")
@@ -219,25 +249,23 @@ def chat():
     message = data.get("message")
     username = data.get("username", "")
     history = data.get("history", [])
+
     limited, total = check_limit(username)
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
-    try:
-        messages = [{"role": "system", "content": "Aap BHARTNIX AI hain — ek Indian AI assistant. IMPORTANT: Agar user Hindi mein likhe toh SIRF Hindi mein jawab do. Agar user English mein likhe toh SIRF English mein jawab do. Jo bhi language user use kare, usi language mein jawab do. Short aur helpful raho. Agar koi pooche ki tumhe kisne banaya — toh batao: 'Mujhe Siddharth Kumar Thakur ne banaya hai. Wo sirf 15 saal ke hain aur India mein rehte hain. Unhone akele hi poora BHARTNIX AI banaya.'"}]
-        for h in history:
-            if "role" in h and "content" in h:
-                messages.append({"role": h["role"], "content": h["content"]})
-        messages.append({"role": "user", "content": message})
-        res = requests.post(
-            f"{GROQ_BASE_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-            json={"model": "llama-3.3-70b-versatile", "messages": messages, "max_tokens": 1024}
-        )
-        result = res.json()
-        reply = result["choices"][0]["message"]["content"]
+
+    messages = [{"role": "system", "content": "Aap BHARTNIX AI hain — ek Indian AI assistant. IMPORTANT: Agar user Hindi mein likhe toh SIRF Hindi mein jawab do. Agar user English mein likhe toh SIRF English mein jawab do. Jo bhi language user use kare, usi language mein jawab do. Short aur helpful raho. Agar koi pooche ki tumhe kisne banaya — toh batao: 'Mujhe Siddharth Kumar Thakur ne banaya hai. Wo sirf 15 saal ke hain aur India mein rehte hain. Unhone akele hi poora BHARTNIX AI banaya.'"}]
+
+    for h in history:
+        if "role" in h and "content" in h:
+            messages.append({"role": h["role"], "content": h["content"]})
+    messages.append({"role": "user", "content": message})
+
+    reply, error = call_groq(messages)
+    if reply:
         return jsonify({"reply": reply})
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    else:
+        return jsonify({"reply": "Thoda wait karo aur dobara try karo! ⏳"})
 
 # ====== SAVE CHAT ======
 @app.route("/api/save-chat", methods=["POST"])
@@ -256,6 +284,8 @@ def save_chat():
             chat_history = json.loads(chat_history)
         except:
             chat_history = []
+    if not isinstance(chat_history, list):
+        chat_history = []
 
     session = None
     for s in chat_history:
@@ -280,11 +310,7 @@ def save_chat():
 
     update_user(username, {"chat_history": chat_history})
 
-    total = 0
-    for s in chat_history:
-        if isinstance(s, dict) and "messages" in s:
-            total += len(s["messages"])
-
+    total = sum(len(s.get("messages", [])) for s in chat_history if isinstance(s, dict))
     return jsonify({"success": True, "total_messages": total})
 
 # ====== HISTORY ======
@@ -298,6 +324,8 @@ def history(username):
                 chat_history = json.loads(chat_history)
             except:
                 chat_history = []
+        if not isinstance(chat_history, list):
+            chat_history = []
         sessions = [h for h in chat_history if isinstance(h, dict) and "session_id" in h]
         return jsonify({"history": sessions})
     return jsonify({"history": []})
@@ -334,24 +362,21 @@ def analyze_file():
     filename = data.get("filename", "file")
     user_message = data.get("message", "Is file ka analysis karo")
     username = data.get("username", "")
+
     limited, total = check_limit(username)
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
-    try:
-        messages = [
-            {"role": "system", "content": "Aap BHARTNIX AI hain. File ka analysis karo. Hindi ya English mein jawab do."},
-            {"role": "user", "content": f"File: {filename}\n\nContent:\n{file_text[:3000]}\n\nSawal: {user_message}"}
-        ]
-        res = requests.post(
-            f"{GROQ_BASE_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-            json={"model": "llama-3.3-70b-versatile", "messages": messages, "max_tokens": 1024}
-        )
-        result = res.json()
-        reply = result["choices"][0]["message"]["content"]
+
+    messages = [
+        {"role": "system", "content": "Aap BHARTNIX AI hain. File ka analysis karo. Hindi ya English mein jawab do."},
+        {"role": "user", "content": f"File: {filename}\n\nContent:\n{file_text[:3000]}\n\nSawal: {user_message}"}
+    ]
+
+    reply, error = call_groq(messages)
+    if reply:
         return jsonify({"reply": reply})
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    else:
+        return jsonify({"reply": "File analyze nahi ho payi! Dobara try karo."})
 
 # ====== TRANSLATE ======
 @app.route("/api/sarvam/translate", methods=["POST"])
@@ -459,27 +484,28 @@ def web_search():
     data = request.json
     query = data.get("query", "")
     username = data.get("username", "")
+
     limited, total = check_limit(username)
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
+
     try:
         with DDGS() as ddgs:
             results = list(ddgs.text(query, max_results=3))
         context = ""
         for r in results:
             context += f"Title: {r['title']}\nSummary: {r['body']}\n\n"
+
         messages = [
             {"role": "system", "content": "Aap BHARTNIX AI hain. Search results ke basis par jawab do. User ki language mein jawab do."},
             {"role": "user", "content": f"Search Results:\n{context}\n\nSawaal: {query}"}
         ]
-        res = requests.post(
-            f"{GROQ_BASE_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-            json={"model": "llama-3.3-70b-versatile", "messages": messages, "max_tokens": 1024}
-        )
-        result = res.json()
-        reply = result["choices"][0]["message"]["content"]
-        return jsonify({"reply": reply, "searched": True})
+
+        reply, error = call_groq(messages)
+        if reply:
+            return jsonify({"reply": reply, "searched": True})
+        else:
+            return jsonify({"reply": "Search nahi ho paya! Dobara try karo."})
     except Exception as e:
         return jsonify({"error": str(e)})
 
