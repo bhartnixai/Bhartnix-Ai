@@ -29,7 +29,7 @@ const LANGS = {
 };
 
 function init() {
-if (!currentUser) {
+  if (!currentUser) {
     window.location.href = '/login';
     return;
   }
@@ -303,14 +303,80 @@ async function generateImageAndShow(prompt) {
   }
 }
 
-// === SEND CHAT ===
+// === SEND CHAT (WITH FILE HANDLING) ===
 async function sendChat() {
-  const input = document.getElementById("chatInput"); // ✅ correct id
+  const input = document.getElementById("chatInput");
   const message = input.value.trim();
+  
+  // ✅ AGAR FILE ATTACHED HAI TO PEHLE FILE ANALYSIS BHEJO
+  if (attachedFile) {
+    const typing = addTyping();
+    const sendBtn = document.getElementById("sendBtn");
+    sendBtn.disabled = true;
+    
+    try {
+      const res = await fetch(`${API}/analyze-file`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: attachedFile.data,
+          filename: attachedFile.name,
+          message: message || "Is file ka analysis karo",
+          username: currentUser,
+          file_type: attachedFile.type
+        })
+      });
+      
+      const data = await res.json();
+      typing.remove();
+      sendBtn.disabled = false;
+      
+      if (data.error === "LIMIT_REACHED") {
+        showLimitReached();
+        removeAttach();
+        return;
+      }
+      
+      if (data.reply) {
+        const userMsg = message ? `📎 ${attachedFile.name}\n\n${message}` : `📎 ${attachedFile.name}`;
+        addUserMessage(userMsg);
+        addBotMessage(data.reply);
+        
+        await fetch(`${API}/save-chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: currentUser,
+            session_id: sessionId,
+            message: `[File: ${attachedFile.name}] ${message || "File analysis"}`,
+            response: data.reply
+          })
+        });
+        
+        await loadLimitStatus();
+      } else {
+        addBotMessage("File analyze nahi ho payi! Dobara try karo.");
+      }
+      
+      removeAttach();
+      input.value = "";
+      return;
+      
+    } catch (err) {
+      typing.remove();
+      sendBtn.disabled = false;
+      addBotMessage("File analysis server error! " + err.message);
+      console.error(err);
+      input.value = "";
+      removeAttach();
+      return;
+    }
+  }
+  
+  // ✅ NORMAL CHAT (JAB KOI FILE NAHI HAI)
   if (!message) return;
-
+  
   input.value = "";
-
   addUserMessage(message);
   const typing = addTyping();
 
@@ -320,7 +386,7 @@ async function sendChat() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: message,
-        history: chatHistory, // ✅ correct history
+        history: chatHistory,
         username: currentUser
       })
     });
@@ -339,12 +405,21 @@ async function sendChat() {
     }
 
     addBotMessage(data.reply);
-
-    // ✅ correct history push
     chatHistory.push({ role: "user", content: message });
     chatHistory.push({ role: "assistant", content: data.reply });
 
-    saveAndUpdateLimit(message, data.reply);
+    await fetch(`${API}/save-chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: currentUser,
+        session_id: sessionId,
+        message: message,
+        response: data.reply
+      })
+    });
+
+    await loadLimitStatus();
 
   } catch (err) {
     typing.remove();
@@ -631,4 +706,3 @@ function stopMic() {
 }
 
 window.onload = init;
-         sendChat();
