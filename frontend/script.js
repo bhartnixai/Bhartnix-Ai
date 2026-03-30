@@ -1,3 +1,5 @@
+let history = [];
+
 const API = "https://bhartnix-ai-1.onrender.com/api";
 const FREE_LIMIT = 100;
 
@@ -303,128 +305,30 @@ async function generateImageAndShow(prompt) {
 
 // === SEND CHAT ===
 async function sendChat() {
-  const chatInput = document.getElementById("chatInput");
-  const sendBtn = document.getElementById("sendBtn");
-  const msg = chatInput.value.trim();
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    if (!message) return;
 
-  if (!msg && !attachedFile) return;
+    addMessage("user", message);
+    input.value = "";
 
-  if (!isPremium && totalMessages >= FREE_LIMIT) {
-    showLimitReached();
-    return;
-  }
+    history.push({ role: "user", content: message });
 
-  sendBtn.disabled = true;
+    const res = await fetch("/api/gemini/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+        message: message,
+        history: history,
+        username: currentUser   
+    })
+});
 
-  const imageKeywords = ["image banao", "image bana", "image generate", "photo banao", "picture banao", "image do", "photo do"];
-  const isImageRequest = !attachedFile && imageKeywords.some(k => msg.toLowerCase().includes(k));
-
-  if (isImageRequest) {
-    addUserMessage(msg);
-    chatInput.value = "";
-    let prompt = msg
-      .replace(/image banao[:\-]?/i, "").replace(/image bana[:\-]?/i, "")
-      .replace(/image generate[:\-]?/i, "").replace(/photo banao[:\-]?/i, "")
-      .replace(/picture banao[:\-]?/i, "").replace(/image do[:\-]?/i, "")
-      .replace(/photo do[:\-]?/i, "").trim();
-    if (!prompt) prompt = msg;
-    await generateImageAndShow(prompt);
-    sendBtn.disabled = false;
-    return;
-  }
-
-  if (attachedFile) {
-    const userMsg = msg || "Is file ka analysis karo";
-    if (attachedFile.type === 'image') {
-      addUserMessageWithImage(attachedFile.data, userMsg);
-    } else {
-      addUserMessage(`📄 ${attachedFile.name}\n${userMsg}`);
-    }
-    chatInput.value = "";
-    const fileData = { ...attachedFile };
-    removeAttach();
-    const typing = addTyping();
-    try {
-      const res = await fetch(`${API}/analyze-file`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: fileData.type === 'file' ? fileData.data : "",
-          filename: fileData.name,
-          message: userMsg,
-          username: currentUser,
-          image: fileData.type === 'image' ? fileData.data : null
-        })
-      });
-      const data = await res.json();
-      typing.remove();
-      if (data.error === "LIMIT_REACHED") { showLimitReached(); sendBtn.disabled = false; return; }
-      addBotMessage(data.reply || data.error || "Kuch samajh nahi aaya!");
-      await saveAndUpdateLimit(userMsg, data.reply || "");
-    } catch (e) {
-      typing.remove();
-      addBotMessage("File analyze nahi ho payi!");
-    }
-    sendBtn.disabled = false;
-    return;
-  }
-
-  const searchKeywords = ["aaj ka", "latest", "news", "mausam", "weather", "score", "result", "price", "kya hua", "abhi", "current", "today", "2026", "kaun jita", "stock"];
-  const isSearchRequest = searchKeywords.some(k => msg.toLowerCase().includes(k));
-
-  if (isSearchRequest) {
-    addUserMessage(msg);
-    chatInput.value = "";
-    const typing = addTyping();
-    try {
-      const res = await fetch(`${API}/web-search`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: msg, username: currentUser })
-      });
-      const data = await res.json();
-      typing.remove();
-      if (data.error === "LIMIT_REACHED") { showLimitReached(); sendBtn.disabled = false; return; }
-      if (data.reply) {
-        addBotMessage("🌐 " + data.reply);
-        await saveAndUpdateLimit(msg, data.reply);
-      } else {
-        addBotMessage("Search error: " + (data.error || "Unknown"));
-      }
-    } catch (e) {
-      typing.remove();
-      addBotMessage("Web search nahi ho paya!");
-    }
-    sendBtn.disabled = false;
-    return;
-  }
-
-  addUserMessage(msg);
-  chatInput.value = "";
-  const typing = addTyping();
-  try {
-    const res = await fetch(`${API}/gemini/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: msg, history: chatHistory, username: currentUser })
-    });
     const data = await res.json();
-    typing.remove();
-    if (data.error === "LIMIT_REACHED") { showLimitReached(); sendBtn.disabled = false; return; }
-    if (data.reply) {
-      chatHistory.push({ role: "user", content: msg });
-      chatHistory.push({ role: "model", content: data.reply });
-      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
-      addBotMessage(data.reply);
-      await saveAndUpdateLimit(msg, data.reply);
-    } else {
-      addBotMessage("Error: " + (data.error || "Unknown error"));
-    }
-  } catch (e) {
-    typing.remove();
-    addBotMessage("Backend se connect nahi ho paya. Flask server chalu hai?");
-  }
-  sendBtn.disabled = false;
+
+    addMessage("bot", data.reply);
+
+    history.push({ role: "assistant", content: data.reply });
 }
 
 async function saveAndUpdateLimit(message, response) {

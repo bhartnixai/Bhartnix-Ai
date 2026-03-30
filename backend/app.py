@@ -1,3 +1,5 @@
+import logging
+logging.basicConfig(level=logging.INFO)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from duckduckgo_search import DDGS
@@ -130,34 +132,37 @@ def check_limit(username):
     return total >= FREE_LIMIT, total
 
 def call_groq(messages_list, max_tokens=1024):
-    """Groq API call with retry on rate limit"""
-    for attempt in range(3):
-        try:
-            res = requests.post(
-                f"{GROQ_BASE_URL}/chat/completions",
-                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-                json={"model": "llama-3.3-70b-versatile", "messages": messages_list, "max_tokens": max_tokens},
-                timeout=30
-            )
-            result = res.json()
-            logging.warning(f"Groq status: {res.status_code}, response: {result}")
-            if "choices" in result and result["choices"]:
-                return result["choices"][0]["message"]["content"], None
-            elif "error" in result:
-                err = result["error"]
-                if isinstance(err, dict) and err.get("code") == "rate_limit_exceeded":
-                    time.sleep(2)
-                    continue
-                return None, str(err)
-            else:
-                return None, "Unknown error"
-        except Exception as e:
-            if attempt == 2:
-                return None, str(e)
-            time.sleep(1)
-    import logging
-    logging.warning(f"Groq full response: {result}")
-    return None, "Rate limit — thoda wait karo aur dobara try karo!"
+    try:
+        res = requests.post(
+            f"{GROQ_BASE_URL}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.3-70b-versatile",
+                "messages": messages_list,
+                "max_tokens": max_tokens,
+                "temperature": 0.7
+            },
+            timeout=60
+        )
+
+        if res.status_code != 200:
+            logging.error(f"Groq HTTP {res.status_code}: {res.text}")
+            return None, f"HTTP {res.status_code}"
+
+        result = res.json()
+
+        if "choices" in result and len(result["choices"]) > 0:
+            return result["choices"][0]["message"]["content"], None
+
+        logging.error(f"Groq Bad Response: {result}")
+        return None, "No choices"
+
+    except Exception as e:
+        logging.error(f"Groq Exception: {str(e)}")
+        return None, str(e)
 
 # ====== FRONTEND SERVE ======
 @app.route("/")
@@ -249,7 +254,7 @@ def check_limit_route():
 @app.route("/api/gemini/chat", methods=["POST"])
 def chat():
     data = request.json
-    message = data.get("message")
+    message = data.get("message", "")
     username = data.get("username", "")
     history = data.get("history", [])
 
@@ -257,18 +262,26 @@ def chat():
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
-    messages = [{"role": "system", "content": "Aap BHARTNIX AI hain — ek Indian AI assistant. IMPORTANT: Agar user Hindi mein likhe toh SIRF Hindi mein jawab do. Agar user English mein likhe toh SIRF English mein jawab do. Jo bhi language user use kare, usi language mein jawab do. Short aur helpful raho. Agar koi pooche ki tumhe kisne banaya — toh batao: 'Mujhe Siddharth Kumar Thakur ne banaya hai. Wo sirf 15 saal ke hain aur India mein rehte hain. Unhone akele hi poora BHARTNIX AI banaya.'"}]
+    messages = [{
+        "role": "system",
+        "content": "Aap BHARTNIX AI hain. User jis language me likhe usi language me jawab do. Short aur helpful raho."
+    }]
 
     for h in history:
-        if "role" in h and "content" in h:
-            messages.append({"role": h["role"], "content": h["content"]})
+        if isinstance(h, dict) and "role" in h and "content" in h:
+            messages.append({
+                "role": h["role"],
+                "content": h["content"]
+            })
+
     messages.append({"role": "user", "content": message})
 
     reply, error = call_groq(messages)
-    if reply:
-        return jsonify({"reply": reply})
-    else:
-        return jsonify({"reply": "sorry"})
+
+    if error:
+        return jsonify({"reply": f"Groq Error: {error}"})
+
+    return jsonify({"reply": reply})
 
 # ====== SAVE CHAT ======
 @app.route("/api/save-chat", methods=["POST"])
