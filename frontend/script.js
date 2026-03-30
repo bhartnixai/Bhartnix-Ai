@@ -242,25 +242,45 @@ function handleFileUpload(event) {
 
 function showAttachPreview() {
   let preview = document.getElementById("attachPreview");
+  
+  // Agar preview container nahi hai to banao
   if (!preview) {
     preview = document.createElement("div");
     preview.id = "attachPreview";
-    preview.style.cssText = `display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1e2535;border:1px solid #4f8ef7;border-radius:8px;margin-bottom:6px;font-size:0.8rem;color:#e8eaf0;`;
+    preview.style.cssText = `
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #1e2535;
+      border: 1px solid #4f8ef7;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: #e8eaf0;
+      flex-wrap: wrap;
+    `;
+    
+    // ✅ Textarea ke UPAR insert karo
     const inputArea = document.querySelector(".input-area");
     inputArea.insertBefore(preview, inputArea.firstChild);
   }
+  
+  // Preview content set karo
   if (attachedFile.type === 'image') {
-    preview.innerHTML = `<img src="${attachedFile.data}" style="height:40px;border-radius:6px;"><span>📎 ${attachedFile.name}</span><button onclick="removeAttach()" style="background:#e05c5c;border:none;color:#fff;border-radius:4px;padding:2px 7px;cursor:pointer;">✕</button>`;
+    preview.innerHTML = `
+      <img src="${attachedFile.data}" style="height:45px; width:45px; border-radius:8px; object-fit:cover;">
+      <span>📎 ${attachedFile.name}</span>
+      <button onclick="removeAttach()" style="background:#e05c5c; border:none; color:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; font-size:0.7rem;">✕ Remove</button>
+    `;
   } else {
-    preview.innerHTML = `<span>📄 ${attachedFile.name}</span><button onclick="removeAttach()" style="background:#e05c5c;border:none;color:#fff;border-radius:4px;padding:2px 7px;cursor:pointer;">✕</button>`;
+    preview.innerHTML = `
+      <span>📄 ${attachedFile.name}</span>
+      <button onclick="removeAttach()" style="background:#e05c5c; border:none; color:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; font-size:0.7rem;">✕ Remove</button>
+    `;
   }
-  document.getElementById("chatInput").placeholder = "Type here";
-}
-
-function removeAttach() {
-  attachedFile = null;
-  const preview = document.getElementById("attachPreview");
-  if (preview) preview.remove();
+  
+  // Textarea placeholder reset
   document.getElementById("chatInput").placeholder = "Type here";
 }
 
