@@ -305,30 +305,52 @@ async function generateImageAndShow(prompt) {
 
 // === SEND CHAT ===
 async function sendChat() {
-    const input = document.getElementById("chatInput");
-    const message = input.value.trim();
-    if (!message) return;
+  const input = document.getElementById("chatInput"); // ✅ correct id
+  const message = input.value.trim();
+  if (!message) return;
 
-    addMessage("user", message);
-    input.value = "";
+  input.value = "";
 
-    history.push({ role: "user", content: message });
+  addUserMessage(message);
+  const typing = addTyping();
 
-    const res = await fetch("/api/gemini/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+  try {
+    const res = await fetch(`${API}/gemini/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         message: message,
-        history: history,
-        username: currentUser   
-    })
-});
+        history: chatHistory, // ✅ correct history
+        username: currentUser
+      })
+    });
 
     const data = await res.json();
+    typing.remove();
 
-    addMessage("bot", data.reply);
+    if (data.error === "LIMIT_REACHED") {
+      showLimitReached();
+      return;
+    }
 
-    history.push({ role: "assistant", content: data.reply });
+    if (!data.reply) {
+      addBotMessage("Koi response nahi mila.");
+      return;
+    }
+
+    addBotMessage(data.reply);
+
+    // ✅ correct history push
+    chatHistory.push({ role: "user", content: message });
+    chatHistory.push({ role: "assistant", content: data.reply });
+
+    saveAndUpdateLimit(message, data.reply);
+
+  } catch (err) {
+    typing.remove();
+    addBotMessage("Server se connect nahi ho paya!");
+    console.error(err);
+  }
 }
 
 async function saveAndUpdateLimit(message, response) {
@@ -609,3 +631,4 @@ function stopMic() {
 }
 
 window.onload = init;
+         sendChat();
