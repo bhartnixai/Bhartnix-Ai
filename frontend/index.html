@@ -26,6 +26,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     .sidebar-overlay {
       display: none;
       position: fixed;
@@ -34,6 +35,7 @@
       background: rgba(0,0,0,0.4);
       z-index: 98;
     }
+
     .sidebar-close-btn {
       display: none;
       width: 100%;
@@ -53,6 +55,7 @@
 
     @media (max-width: 700px) {
       .hamburger-btn { display: flex !important; }
+
       .sidebar {
         position: fixed !important;
         top: 0; left: 0;
@@ -63,6 +66,7 @@
         transition: transform 0.3s ease;
         box-shadow: 4px 0 24px rgba(0,0,0,0.18);
       }
+
       .sidebar.open { transform: translateX(0) !important; }
       .sidebar-overlay.open { display: block !important; }
       .sidebar-close-btn { display: block !important; }
@@ -83,12 +87,166 @@
   </div>
 </header>
 
-<!-- (⚠️ Tumhara poora original HTML yahin same rahega — chat panel, translate, transliterate, sidebar, modal — kuch change nahi) -->
+<div class="toolbar">
+  <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">💬 Chat</button>
+  <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">🔄 Translate</button>
+  <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">✍️ Transliterate</button>
+</div>
 
-<!-- ⬇️ BAS YE NAYA SCRIPT BLOCK ADD HUA HAI END ME -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+
+    <div class="sidebar-close-btn">
+      <button onclick="closeSidebar()">✕</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Language</div>
+      <select class="lang-select" id="langSelect"></select>
+    </div>
+
+    <div class="sidebar-section">
+      <div id="limitBar" style="padding:8px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:0.75rem;"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <button onclick="newChat(); closeSidebar();" style="width:100%;background:var(--accent);border:none;color:#fff;padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">New Chat</button>
+      <button onclick="showHistory(); closeSidebar();" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">History</button>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.8;text-align:center;">
+        Made by Siddharth Kumar Thakur<br>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHAT CONTAINER -->
+  <div class="chat-container">
+
+    <!-- CHAT PANEL -->
+    <div id="panel-chat">
+      <div class="messages" id="messages"></div>
+
+      <div class="input-area">
+        <div class="plus-wrapper">
+          <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+          <div class="plus-menu" id="plusMenu">
+            <button onclick="triggerFileUpload()">📄 PDF / File / Image</button>
+          </div>
+        </div>
+
+        <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
+
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+        <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
+          style="display:none" onchange="handleFileUpload(event)">
+      </div>
+    </div>
+
+    <!-- TRANSLATE PANEL — saari 12 languages source aur target dono mein -->
+    <div id="panel-translate" class="panel hidden">
+      <div class="panel-row">
+
+        <!-- Translate FROM -->
+        <select class="lang-select" id="translateSource" style="flex:1">
+          <option value="en-IN">English →</option>
+          <option value="hi-IN">Hindi →</option>
+          <option value="bn-IN">Bengali →</option>
+          <option value="te-IN">Telugu →</option>
+          <option value="mr-IN">Marathi →</option>
+          <option value="ta-IN">Tamil →</option>
+          <option value="gu-IN">Gujarati →</option>
+          <option value="kn-IN">Kannada →</option>
+          <option value="ml-IN">Malayalam →</option>
+          <option value="pa-IN">Punjabi →</option>
+          <option value="or-IN">Odia →</option>
+          <option value="sa-IN">Sanskrit →</option>
+        </select>
+
+        <!-- Translate TO -->
+        <select class="lang-select" id="translateTarget" style="flex:1">
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="or-IN">Odia</option>
+          <option value="en-IN">English</option>
+          <option value="sa-IN">Sanskrit</option>
+        </select>
+
+      </div>
+      <textarea id="translateInput" placeholder="Type here"></textarea>
+      <button class="action-btn" onclick="runTranslate()">Translate →</button>
+      <div class="result-box hindi" id="translateResult">Results here</div>
+    </div>
+
+    <!-- TRANSLITERATE PANEL — saari 12 languages source aur target dono mein -->
+    <div id="panel-transliterate" class="panel hidden">
+      <div class="panel-row">
+
+        <!-- Transliterate FROM -->
+        <select class="lang-select" id="translitSource" style="flex:1">
+          <option value="en-IN">English (Roman)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="or-IN">Odia</option>
+          <option value="sa-IN">Sanskrit</option>
+        </select>
+
+        <!-- Transliterate TO -->
+        <select class="lang-select" id="translitTarget" style="flex:1">
+          <option value="hi-IN">Hindi (Devanagari)</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="or-IN">Odia</option>
+          <option value="en-IN">English (Roman)</option>
+          <option value="sa-IN">Sanskrit (Devanagari)</option>
+        </select>
+
+      </div>
+      <textarea id="translitInput" placeholder="Type here"></textarea>
+      <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
+      <div class="result-box hindi" id="translitResult">Results here</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div id="historyModal" class="modal"
+  onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-content">
+    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
+    <div id="historyContent"></div>
+  </div>
+</div>
 
 <script src="script.js"></script>
-
 <script>
   function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
@@ -98,19 +256,6 @@
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('open');
   }
-
-  // ✅ ENTER KEY FIX + PROPER WIRING
-  document.addEventListener("DOMContentLoaded", function () {
-    const input = document.getElementById("chatInput");
-    if (input) {
-      input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendChat();
-        }
-      });
-    }
-  });
 </script>
 
 </body>
