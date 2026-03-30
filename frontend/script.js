@@ -438,9 +438,6 @@ async function saveAndUpdateLimit(message, response) {
     if (data.total_messages !== undefined) {
       totalMessages = data.total_messages;
       updateLimitBar(totalMessages, isPremium);
-      if (!isPremium && totalMessages >= FREE_LIMIT - 100 && totalMessages < FREE_LIMIT) {
-        const remaining = FREE_LIMIT - totalMessages;
-      }
     }
   } catch (e) {}
 }
