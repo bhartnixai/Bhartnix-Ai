@@ -440,7 +440,6 @@ async function saveAndUpdateLimit(message, response) {
       updateLimitBar(totalMessages, isPremium);
       if (!isPremium && totalMessages >= FREE_LIMIT - 100 && totalMessages < FREE_LIMIT) {
         const remaining = FREE_LIMIT - totalMessages;
-        addBotMessage(`⚠️ Sirf **${remaining} messages** bache hain! Premium lo unlimited ke liye.`);
       }
     }
   } catch (e) {}
