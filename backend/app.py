@@ -265,7 +265,7 @@ def chat():
     if reply:
         return jsonify({"reply": reply})
     else:
-        return jsonify({"reply": "Thoda wait karo aur dobara try karo! ⏳"})
+        return jsonify({"reply": "sorry"})
 
 # ====== SAVE CHAT ======
 @app.route("/api/save-chat", methods=["POST"])
