@@ -172,14 +172,13 @@
           localStorage.setItem('user', data.username);
           localStorage.setItem('email', email);
           localStorage.setItem('name', name);
-          showMsg("✅ Login successful! Redirect ho raha hai...", false);
           setTimeout(() => { window.location.href = '/'; }, 800);
         } else {
           showMsg(data.message || "Login failed!", true);
           showLoading(false);
         }
       } catch (e) {
-        showMsg("Server error! Flask chalu hai?", true);
+        showMsg("Server error!", true);
         showLoading(false);
       }
     }
