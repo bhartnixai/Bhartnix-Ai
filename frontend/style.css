@@ -60,7 +60,6 @@ header {
   gap: 10px;
 }
 
-/* ✅ Hamburger Button */
 .hamburger-btn {
   display: none;
   background: var(--surface2);
@@ -125,7 +124,6 @@ header {
   position: relative;
 }
 
-/* ✅ Sidebar */
 .sidebar {
   width: 240px;
   background: var(--surface);
@@ -266,7 +264,6 @@ header {
 
 .msg-action-btn:hover { color: var(--accent); border-color: var(--accent); }
 
-/* ✅ Mobile Sidebar Overlay */
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -372,18 +369,120 @@ header {
 
 .result-box.hindi { font-family: var(--font-hindi); font-size: 1rem; }
 
+/* ===== INPUT AREA - PREVIEW UPAR, INPUT NICHE ===== */
 .input-area {
   background: var(--surface);
   border-top: 1px solid var(--border);
   padding: 12px 16px;
   display: flex;
-  gap: 10px;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
   flex-shrink: 0;
   box-shadow: 0 -2px 8px rgba(79,142,247,0.04);
 }
 
-.input-area textarea {
+/* Preview container - UPAR WALI LINE */
+#attachPreview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #1e2535;
+  border: 1px solid #4f8ef7;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  color: #e8eaf0;
+  width: fit-content;
+  margin-bottom: 4px;
+}
+
+#attachPreview img {
+  height: 28px;
+  width: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+#attachPreview span {
+  font-size: 0.75rem;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#attachPreview button {
+  background: #e05c5c;
+  border: none;
+  color: white;
+  border-radius: 20px;
+  padding: 2px 10px;
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+
+#attachPreview button:hover {
+  background: #c94c4c;
+}
+
+/* Input row - NICHE WALI LINE */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.plus-wrapper {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.plus-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plus-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.plus-menu {
+  display: none;
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 100;
+  min-width: 160px;
+  box-shadow: 0 4px 16px rgba(79,142,247,0.12);
+}
+
+.plus-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.plus-menu button:hover { background: var(--surface2); color: var(--accent); }
+
+.input-row textarea {
   flex: 1;
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -398,40 +497,37 @@ header {
   line-height: 1.5;
 }
 
-.input-area textarea:focus { border-color: var(--accent); }
-.input-area textarea::placeholder { color: #a0aab8; }
+.input-row textarea:focus { border-color: var(--accent); }
+.input-row textarea::placeholder { color: #a0aab8; }
 
-.send-btn {
-  background: var(--accent);
-  border: none;
-  color: #fff;
-  width: 42px; height: 42px;
+.mic-btn, .send-btn {
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all 0.2s;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  cursor: pointer;
 }
-
-.send-btn:hover { background: #3a7ae0; transform: scale(1.05); }
-.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .mic-btn {
   background: var(--surface2);
   border: 1px solid var(--border);
   color: var(--text-muted);
-  width: 42px; height: 42px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all 0.2s;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
 }
 
 .mic-btn:hover { border-color: var(--accent2); color: var(--accent2); }
 .mic-btn.recording { background: var(--accent2); color: #fff; border-color: var(--accent2); animation: pulse 1s infinite; }
+
+.send-btn {
+  background: var(--accent);
+  border: none;
+  color: #fff;
+}
+
+.send-btn:hover { background: #3a7ae0; transform: scale(1.05); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .typing-indicator {
   display: flex;
@@ -473,48 +569,6 @@ header {
 .action-btn:hover { background: #3a7ae0; }
 .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.plus-wrapper { position: relative; }
-
-.plus-btn {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  width: 36px; height: 36px;
-  border-radius: 8px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-}
-
-.plus-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-.plus-menu {
-  display: none;
-  position: absolute;
-  bottom: 44px; left: 0;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  z-index: 100;
-  min-width: 160px;
-  box-shadow: 0 4px 16px rgba(79,142,247,0.12);
-}
-
-.plus-menu button {
-  display: block;
-  width: 100%;
-  padding: 10px 16px;
-  background: none;
-  border: none;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.plus-menu button:hover { background: var(--surface2); color: var(--accent); }
-
 .header-right { display: flex; align-items: center; gap: 8px; }
 
 .header-btn {
@@ -534,15 +588,8 @@ header {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-/* ✅ MOBILE RESPONSIVE */
 @media (max-width: 700px) {
-
-  /* Hamburger button show karo */
-  .hamburger-btn {
-    display: flex !important;
-  }
-
-  /* Sidebar hide karo by default */
+  .hamburger-btn { display: flex !important; }
   .sidebar {
     position: fixed;
     top: 0; left: 0;
@@ -552,28 +599,14 @@ header {
     transform: translateX(-100%);
     box-shadow: 4px 0 20px rgba(0,0,0,0.15);
   }
-
-  /* Sidebar open hone pe */
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  /* Overlay show karo */
-  .sidebar-overlay.open {
-    display: block;
-  }
-
-  /* Sidebar ke andar close button */
-  .sidebar-close {
-    display: flex !important;
-  }
-
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
   .toolbar { gap: 4px; }
   .tool-btn { font-size: 0.62rem; padding: 4px 8px; }
   .msg-bubble { max-width: 85%; }
+  #attachPreview span { max-width: 100px; }
 }
 
-/* Sidebar close button — sirf mobile pe dikhega */
 .sidebar-close {
   display: none;
   justify-content: flex-end;
@@ -587,4 +620,8 @@ header {
   cursor: pointer;
   color: var(--text-muted);
   padding: 4px 8px;
+}
+
+@media (max-width: 700px) {
+  .sidebar-close { display: flex !important; }
 }

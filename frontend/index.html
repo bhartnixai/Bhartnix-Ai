@@ -133,27 +133,30 @@
       <div class="messages" id="messages"></div>
 
       <div class="input-area">
-        <div class="plus-wrapper">
-          <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
-          <div class="plus-menu" id="plusMenu">
-            <button onclick="triggerFileUpload()">📄 PDF / File / Image</button>
+        <!-- Preview will appear here dynamically -->
+        <div id="attachPreview" style="display: none;"></div>
+        
+        <div class="input-row">
+          <div class="plus-wrapper">
+            <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+            <div class="plus-menu" id="plusMenu">
+              <button onclick="triggerFileUpload()">📄 PDF / File / Image</button>
+            </div>
           </div>
+
+          <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
+
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎙</button>
+          <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+          <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
+            style="display:none" onchange="handleFileUpload(event)">
         </div>
-
-        <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
-
-        <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
-        <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
-        <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
-          style="display:none" onchange="handleFileUpload(event)">
       </div>
     </div>
 
-    <!-- TRANSLATE PANEL — saari 12 languages source aur target dono mein -->
+    <!-- TRANSLATE PANEL -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
-
-        <!-- Translate FROM -->
         <select class="lang-select" id="translateSource" style="flex:1">
           <option value="en-IN">English →</option>
           <option value="hi-IN">Hindi →</option>
@@ -168,8 +171,6 @@
           <option value="or-IN">Odia →</option>
           <option value="sa-IN">Sanskrit →</option>
         </select>
-
-        <!-- Translate TO -->
         <select class="lang-select" id="translateTarget" style="flex:1">
           <option value="hi-IN">Hindi</option>
           <option value="bn-IN">Bengali</option>
@@ -184,18 +185,15 @@
           <option value="en-IN">English</option>
           <option value="sa-IN">Sanskrit</option>
         </select>
-
       </div>
       <textarea id="translateInput" placeholder="Type here"></textarea>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box hindi" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL — saari 12 languages source aur target dono mein -->
+    <!-- TRANSLITERATE PANEL -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
-
-        <!-- Transliterate FROM -->
         <select class="lang-select" id="translitSource" style="flex:1">
           <option value="en-IN">English (Roman)</option>
           <option value="hi-IN">Hindi</option>
@@ -210,8 +208,6 @@
           <option value="or-IN">Odia</option>
           <option value="sa-IN">Sanskrit</option>
         </select>
-
-        <!-- Transliterate TO -->
         <select class="lang-select" id="translitTarget" style="flex:1">
           <option value="hi-IN">Hindi (Devanagari)</option>
           <option value="bn-IN">Bengali</option>
@@ -226,7 +222,6 @@
           <option value="en-IN">English (Roman)</option>
           <option value="sa-IN">Sanskrit (Devanagari)</option>
         </select>
-
       </div>
       <textarea id="translitInput" placeholder="Type here"></textarea>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
