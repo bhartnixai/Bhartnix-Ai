@@ -61,7 +61,7 @@ function init() {
     }
   });
   loadLimitStatus();
-  addBotMessage("How can I help youㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ");
+  addBotMessage("How can I help youㅤㅤㅤㅤㅤㅤㅤ");
 }
 
 async function loadLimitStatus() {
@@ -605,7 +605,7 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  addBotMessage("How can I help youㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ");
+  addBotMessage("How can I help youㅤㅤㅤㅤㅤㅤㅤ");
   switchMode("chat"); 
 }
 
