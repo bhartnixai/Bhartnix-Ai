@@ -61,7 +61,7 @@ function init() {
     }
   });
   loadLimitStatus();
-  addBotMessage("Namaste! Main **BHARTNIX AI** hun 🙏");
+  addBotMessage("How can I help you");
 }
 
 async function loadLimitStatus() {
@@ -82,7 +82,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: black;">  💎  Premium User</span>`;
+    bar.innerHTML = `<span style="color: black;"> 💎  Premium User  💎  </span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -109,7 +109,7 @@ function showLimitReached() {
         <p style="font-size:0.85rem;color:#e8eaf0">Aapne <b>${FREE_LIMIT} free messages</b> use kar liye hain.</p>
         <p style="font-size:0.82rem;color:#7a8499;margin-top:6px">Premium plan lo aur unlimited chat karo!</p>
         <button onclick="showPayment()" style="margin-top:12px;background:linear-gradient(90deg,#4f8ef7,#3dd68c);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:bold">
-          ⭐ Buy Premium — Unlimited Chat
+          ⭐ Buy Premium for Unlimited Chat
         </button>
       </div>
     </div>
@@ -133,7 +133,7 @@ async function showPayment() {
     });
     const order = await res.json();
     if (order.error) {
-      addBotMessage("Payment shuru nahi ho paya: " + order.error);
+      addBotMessage("Payment not started: " + order.error);
       return;
     }
 
@@ -585,7 +585,7 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  addBotMessage("Namaste! Main **BHARTNIX AI** hun 🙏");
+  addBotMessage("How can I help you");
   switchMode("chat");
 }
 

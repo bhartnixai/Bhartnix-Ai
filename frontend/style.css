@@ -59,7 +59,7 @@ header {
   font-size: 1.3rem;
   font-weight: 700;
   background: linear-gradient(135deg, #fff, var(--accent-light));
-  -webkit-background-clip: text;
+  -webkit-background-clips: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.5px;
 }
