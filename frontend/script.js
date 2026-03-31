@@ -1,7 +1,7 @@
 let history = [];
 
 const API = "https://bhartnix-ai-1.onrender.com/api";
-const FREE_LIMIT = 10;
+const FREE_LIMIT = 100;
 
 let currentMode = "chat";
 let chatHistory = [];
@@ -61,7 +61,7 @@ function init() {
     }
   });
   loadLimitStatus();
-  addBotMessage("How can I help youㅤㅤㅤㅤㅤ");
+  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
 }
 
 async function loadLimitStatus() {
@@ -86,7 +86,7 @@ function updateLimitBar(total, premium) {
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
-  const pct = Math.min(100, (total / FREE_LIMIT) * 10);
+  const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
   bar.innerHTML = `
     <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
@@ -106,8 +106,7 @@ function showLimitReached() {
     <div>
       <div class="msg-bubble" style="border:1px solid #e05c5c;background:#1a0f0f;">
         <p style="color:#e05c5c;font-size:1rem;margin-bottom:8px">🚫 Free Limit finished!</p>
-        <p style="font-size:0.85rem;color:#e8eaf0">Aapne <b>${FREE_LIMIT} free messages</b> use kar liye hain.</p>
-        <p style="font-size:0.82rem;color:#7a8499;margin-top:6px">Premium plan lo aur unlimited chat karo!</p>
+        <p style="font-size:0.85rem;color:#e8eaf0">You have used <b>${FREE_LIMIT} free messages</b></p>
         <button onclick="showPayment()" style="margin-top:12px;background:linear-gradient(90deg,#4f8ef7,#3dd68c);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:bold">
           ⭐ Buy Premium for Unlimited Chat
         </button>
@@ -335,7 +334,7 @@ async function generateImageAndShow(prompt) {
       messagesDiv.appendChild(div);
       scrollDown();
     } else {
-      addBotMessage("Image generate nahi hui. Try again!");
+      addBotMessage("Image not generated. Try again!");
     }
   } catch (e) {
     typing.remove();
@@ -438,7 +437,7 @@ async function sendChat() {
     }
 
     if (!data.reply) {
-      addBotMessage("Koi response nahi mila.");
+      addBotMessage("No response received.");
       return;
     }
 
@@ -461,7 +460,7 @@ async function sendChat() {
 
   } catch (err) {
     typing.remove();
-    addBotMessage("Server se connect nahi ho paya!");
+    addBotMessage("Could not connect to the server");
     console.error(err);
   }
 }
@@ -605,7 +604,7 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  addBotMessage("How can I help youㅤㅤㅤㅤㅤ");
+  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
   switchMode("chat"); 
 }
 
