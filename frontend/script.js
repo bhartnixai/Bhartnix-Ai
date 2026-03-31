@@ -261,7 +261,7 @@ function showAttachPreview() {
   if (attachedFile.type === 'image') {
     preview.innerHTML = `
       <img src="${attachedFile.data}" style="height:32px; width:32px; border-radius:6px; object-fit:cover;">
-      <span>🖼️ ${Image}</span>
+      <span> ${Image}</span>
       <button onclick="window.removeAttach()">✕</button>
     `;
   } else {
@@ -316,7 +316,7 @@ async function generateImageAndShow(prompt) {
     } else if (data.image) {
       addImageMessage(data.image, prompt);
     } else {
-      addBotMessage("Image generate nahi hui: " + (data.error || "Unknown error"));
+      addBotMessage("Image not generated: " + (data.error || "Unknown error"));
     }
   } catch (e) {
     typing.remove();
@@ -374,7 +374,7 @@ async function sendChat() {
         
         await loadLimitStatus();
       } else {
-        addBotMessage("File analyze nahi ho payi! Dobara try karo.");
+        addBotMessage("File not analyzed! try again.");
       }
       
       removeAttach();
