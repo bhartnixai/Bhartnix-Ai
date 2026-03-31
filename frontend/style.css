@@ -10,7 +10,7 @@
   --accent2: #e05c5c;
   --green: #3dd68c;
   --text: #1a2340;
-  --text-muted: #0054fc;
+  --text-muted: #395da7;
   --font-main: 'Inter', sans-serif;
   --radius: 16px;
   --radius-sm: 10px;
@@ -59,7 +59,7 @@ header {
   font-size: 1.3rem;
   font-weight: 700;
   background: linear-gradient(135deg, #fff, var(--accent-light));
-  -webkit-background-clips: text;
+  -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.5px;
 }
