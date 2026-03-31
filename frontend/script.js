@@ -82,7 +82,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color:#000000">⭐ Premium User</span>`;
+    bar.innerHTML = `<span style="color: white;">Premium User</span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -90,7 +90,7 @@ function updateLimitBar(total, premium) {
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
   bar.innerHTML = `
     <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
-      💬 ${remaining} messages remaining (${total}/${FREE_LIMIT})
+       ${remaining} messages remaining (${total}/${FREE_LIMIT})
     </div>
     <div style="background:#1e2535;border-radius:4px;height:4px;overflow:hidden">
       <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;transition:width 0.3s"></div>
@@ -109,7 +109,7 @@ function showLimitReached() {
         <p style="font-size:0.85rem;color:#e8eaf0">Aapne <b>${FREE_LIMIT} free messages</b> use kar liye hain.</p>
         <p style="font-size:0.82rem;color:#7a8499;margin-top:6px">Premium plan lo aur unlimited chat karo!</p>
         <button onclick="showPayment()" style="margin-top:12px;background:linear-gradient(90deg,#4f8ef7,#3dd68c);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:bold">
-          ⭐ Premium Lo — Unlimited Chat
+          ⭐ Buy Premium — Unlimited Chat
         </button>
       </div>
     </div>
@@ -163,9 +163,9 @@ async function showPayment() {
           document.getElementById("chatInput").disabled = false;
           document.getElementById("chatInput").placeholder = "Type here";
           document.getElementById("sendBtn").disabled = false;
-          addBotMessage("🎉 **Premium Active!** Ab unlimited chat karo!");
+          addBotMessage("**Premium Active**");
         } else {
-          addBotMessage("Payment verify nahi hui! Support se contact karo.");
+          addBotMessage("Payment not verified! contact Support no. 7549878837 ");
         }
       },
       prefill: { name: currentUser, email: localStorage.getItem('email') || "" },
@@ -222,6 +222,7 @@ function triggerFileUpload() {
   document.getElementById("fileInput").click();
 }
 
+// ✅ FIXED: handleFileUpload with force preview
 function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -232,6 +233,13 @@ function handleFileUpload(event) {
     attachedFile = isImage
       ? { type: 'image', name: file.name, data: data, dataType: file.type }
       : { type: 'file', name: file.name, data: data, dataType: file.type };
+    
+    // Force remove old preview first
+    const oldPreview = document.getElementById("attachPreview");
+    if (oldPreview) {
+      oldPreview.remove();
+    }
+    
     showAttachPreview();
   };
   if (isImage) reader.readAsDataURL(file);
@@ -239,6 +247,7 @@ function handleFileUpload(event) {
   event.target.value = "";
 }
 
+// ✅ FIXED: showAttachPreview with proper display
 function showAttachPreview() {
   let preview = document.getElementById("attachPreview");
   
@@ -252,7 +261,7 @@ function showAttachPreview() {
   if (attachedFile.type === 'image') {
     preview.innerHTML = `
       <img src="${attachedFile.data}" style="height:32px; width:32px; border-radius:6px; object-fit:cover;">
-      <span>📎 ${attachedFile.name}</span>
+      <span>🖼️ ${Image}</span>
       <button onclick="window.removeAttach()">✕ Remove</button>
     `;
   } else {
@@ -262,6 +271,7 @@ function showAttachPreview() {
     `;
   }
   
+  preview.style.display = "flex";
   document.getElementById("chatInput").placeholder = "Type here";
 }
 
@@ -347,7 +357,7 @@ async function sendChat() {
       }
       
       if (data.reply) {
-        const userMsg = message ? `📎 ${attachedFile.name}\n\n${message}` : `📎 ${attachedFile.name}`;
+        const userMsg = message ? `🖼️ ${Image}\n\n${message}` : `🖼️ ${Image}`;
         addUserMessage(userMsg);
         addBotMessage(data.reply);
         
@@ -481,7 +491,7 @@ function addImageMessage(base64, prompt) {
   div.innerHTML = `
     <div>
       <div class="msg-bubble">
-        <p style="margin-bottom:8px">🎨 Image banai: <b>${escapeHtml(prompt)}</b></p>
+        <p style="margin-bottom:8px">Image created: <b>${escapeHtml(prompt)}</b></p>
         <img src="data:image/jpeg;base64,${base64}" style="max-width:300px;border-radius:10px;display:block;">
       </div>
     </div>
@@ -583,7 +593,7 @@ async function showHistory() {
   try {
     const res = await fetch(`${API}/history/${currentUser}`);
     const data = await res.json();
-    let html = '<h2 style="margin-bottom:16px;color:#4f8ef7;">📜 Chat History</h2>';
+    let html = '<h2 style="margin-bottom:16px;color:#4f8ef7;">Chat History</h2>';
     if (!data.history || data.history.length === 0) {
       html += '<p style="color:#7a8499">Koi history nahi mili!</p>';
     } else {
@@ -707,7 +717,7 @@ function startMic() {
 function stopMic() {
   isRecording = false;
   const btn = document.getElementById("micBtn");
-  if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙"; }
+  if (btn) { btn.classList.remove("recording"); btn.textContent = "၊၊||၊"; }
   if (recognition) { recognition.stop(); recognition = null; }
 }
 
