@@ -82,7 +82,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: black;"> 💎  Premium Acount </span>`;
+    bar.innerHTML = `<span style="color: black;"> 💎  Premium Account </span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -311,16 +311,36 @@ async function generateImageAndShow(prompt) {
     });
     const data = await res.json();
     typing.remove();
-    if (data.image_url) {
-      addImageFromUrl(data.image_url, prompt);
-    } else if (data.image) {
-      addImageMessage(data.image, prompt);
+    
+    if (data.error) {
+      addBotMessage("❌ " + data.error);
+      return;
+    }
+    
+    if (data.image) {
+      // Hugging Face base64 image
+      const messagesDiv = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = "message bot";
+      div.innerHTML = `
+        <div>
+          <div class="msg-bubble">
+            <p style="margin-bottom:8px">🎨 <b>${escapeHtml(prompt)}</b></p>
+            <img src="data:image/jpeg;base64,${data.image}" 
+                 style="max-width:300px; max-height:300px; border-radius:12px; display:block; cursor:pointer;"
+                 onclick="window.open(this.src, '_blank')">
+          </div>
+        </div>
+      `;
+      messagesDiv.appendChild(div);
+      scrollDown();
     } else {
-      addBotMessage("Image not generated: " + (data.error || "Unknown error"));
+      addBotMessage("Image generate nahi hui. Try again!");
     }
   } catch (e) {
     typing.remove();
-    addBotMessage("Image server se connect nahi ho paya!");
+    addBotMessage("Image server error: " + e.message);
+    console.error(e);
   }
 }
 

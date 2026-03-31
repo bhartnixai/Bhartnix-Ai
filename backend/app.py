@@ -359,23 +359,53 @@ def history(username):
 def generate_image():
     data = request.json
     prompt = data.get("prompt", "")
+    
+    if not prompt:
+        return jsonify({"error": "Prompt is required"})
+    
     try:
         hf_key = os.getenv("HF_API_KEY", "")
-        res = requests.post(
+        
+        if not hf_key:
+            return jsonify({"error": "Hugging Face API key not found. Get one from https://huggingface.co/settings/tokens"})
+        
+        # Use FLUX.1-schnell model (fast, good quality)
+        headers = {
+            "Authorization": f"Bearer {hf_key}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "inputs": prompt,
+            "parameters": {
+                "negative_prompt": "blurry, low quality, distorted, ugly, bad anatomy",
+                "num_inference_steps": 20,
+                "guidance_scale": 7.5,
+                "width": 512,
+                "height": 512
+            }
+        }
+        
+        response = requests.post(
             "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-            headers={
-                "Authorization": f"Bearer {hf_key}",
-                "Content-Type": "application/json"
-            },
-            json={"inputs": prompt},
+            headers=headers,
+            json=payload,
             timeout=60
         )
-        if res.status_code == 200 and len(res.content) > 1000:
-            img_base64 = base64.b64encode(res.content).decode("utf-8")
-            return jsonify({"image": img_base64})
+        
+        print(f"Hugging Face Response Status: {response.status_code}")
+        
+        if response.status_code == 200:
+            import base64
+            img_base64 = base64.b64encode(response.content).decode("utf-8")
+            return jsonify({"image": img_base64, "prompt": prompt, "source": "huggingface"})
         else:
-            return jsonify({"error": f"Image nahi bani! Status: {res.status_code}"})
+            error_msg = f"API Error: {response.status_code} - {response.text[:200]}"
+            print(error_msg)
+            return jsonify({"error": error_msg})
+            
     except Exception as e:
+        logging.error(f"Image generation error: {str(e)}")
         return jsonify({"error": str(e)})
 
 # ====== FILE ANALYZE ======
