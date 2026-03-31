@@ -82,7 +82,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: white;">Premium User</span>`;
+    bar.innerHTML = `<span style="color: white;">     Premium User</span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -262,12 +262,12 @@ function showAttachPreview() {
     preview.innerHTML = `
       <img src="${attachedFile.data}" style="height:32px; width:32px; border-radius:6px; object-fit:cover;">
       <span>🖼️ ${Image}</span>
-      <button onclick="window.removeAttach()">✕ Remove</button>
+      <button onclick="window.removeAttach()">✕</button>
     `;
   } else {
     preview.innerHTML = `
-      <span>📄 ${attachedFile.name}</span>
-      <button onclick="window.removeAttach()">✕ Remove</button>
+      <span>📄 ${File}</span>
+      <button onclick="window.removeAttach()">✕</button>
     `;
   }
   

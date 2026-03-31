@@ -1,21 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap');
 
 :root {
-  --bg: #0a0a0f;
-  --surface: #14141e;
-  --surface2: #1e1e2a;
-  --border: #2a2a3a;
-  --accent: #6366f1;
-  --accent-light: #8183f3;
-  --accent2: #ef4444;
-  --green: #10b981;
-  --text: #f1f1f5;
-  --text-muted: #8a8a9e;
+  --bg: #f0f4ff;
+  --surface: #ffffff;
+  --surface2: #f5f8ff;
+  --border: #d0dff7;
+  --accent: #4f8ef7;
+  --accent-light: #6ba3ff;
+  --accent2: #e05c5c;
+  --green: #3dd68c;
+  --text: #1a2340;
+  --text-muted: #6b7a99;
   --font-main: 'Inter', sans-serif;
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 8px 32px rgba(0,0,0,0.3);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+  --shadow: 0 8px 32px rgba(79,142,247,0.10);
+  --shadow-sm: 0 2px 8px rgba(79,142,247,0.06);
   --transition: all 0.2s ease;
 }
 
