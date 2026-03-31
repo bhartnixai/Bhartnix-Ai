@@ -82,7 +82,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: black;"> 💎  Premium User  💎  </span>`;
+    bar.innerHTML = `<span style="color: black;"> 💎  Premium Acount </span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -105,7 +105,7 @@ function showLimitReached() {
   div.innerHTML = `
     <div>
       <div class="msg-bubble" style="border:1px solid #e05c5c;background:#1a0f0f;">
-        <p style="color:#e05c5c;font-size:1rem;margin-bottom:8px">🚫 Free Limit Khatam!</p>
+        <p style="color:#e05c5c;font-size:1rem;margin-bottom:8px">🚫 Free Limit finished!</p>
         <p style="font-size:0.85rem;color:#e8eaf0">Aapne <b>${FREE_LIMIT} free messages</b> use kar liye hain.</p>
         <p style="font-size:0.82rem;color:#7a8499;margin-top:6px">Premium plan lo aur unlimited chat karo!</p>
         <button onclick="showPayment()" style="margin-top:12px;background:linear-gradient(90deg,#4f8ef7,#3dd68c);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:bold">
@@ -117,7 +117,7 @@ function showLimitReached() {
   messagesDiv.appendChild(div);
   scrollDown();
   document.getElementById("chatInput").disabled = true;
-  document.getElementById("chatInput").placeholder = "🚫 Limit khatam — Premium lo!";
+  document.getElementById("chatInput").placeholder = "🚫 Limit finished!";
   document.getElementById("sendBtn").disabled = true;
 }
 
