@@ -739,4 +739,8 @@ function stopMic() {
   if (recognition) { recognition.stop(); recognition = null; }
 }
 
+function openLexica() {
+  window.open('https://lexica.art', '_blank');
+}
+
 window.onload = init;
