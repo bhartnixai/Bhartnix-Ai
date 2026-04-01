@@ -354,7 +354,7 @@ def history(username):
         return jsonify({"history": sessions})
     return jsonify({"history": []})
 
-# ====== IMAGE GENERATE ======
+# ====== IMAGE GENERATE (Hugging Face) ======
 @app.route("/api/generate-image", methods=["POST"])
 def generate_image():
     data = request.json
@@ -364,17 +364,48 @@ def generate_image():
         return jsonify({"error": "Prompt is required"})
     
     try:
-        import urllib.parse
-        encoded_prompt = urllib.parse.quote(prompt)
-        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+        hf_key = os.getenv("HF_API_KEY")
         
-        return jsonify({
-            "image_url": image_url,
-            "prompt": prompt
-        })
+        if not hf_key:
+            return jsonify({"error": "Hugging Face API key not found. Add HF_API_KEY in .env"})
+        
+        headers = {
+            "Authorization": f"Bearer {hf_key}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "inputs": prompt,
+            "parameters": {
+                "negative_prompt": "blurry, low quality, distorted, ugly, bad anatomy",
+                "num_inference_steps": 20,
+                "guidance_scale": 7.5,
+                "width": 512,
+                "height": 512
+            }
+        }
+        
+        response = requests.post(
+            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+            headers=headers,
+            json=payload,
+            timeout=60
+        )
+        
+        if response.status_code == 200 and len(response.content) > 1000:
+            import base64
+            img_base64 = base64.b64encode(response.content).decode("utf-8")
+            return jsonify({
+                "image": img_base64,
+                "prompt": prompt
+            })
+        else:
+            error_msg = f"API Error: {response.status_code} - {response.text[:200]}"
+            return jsonify({"error": error_msg})
+            
     except Exception as e:
+        logging.error(f"Image generation error: {str(e)}")
         return jsonify({"error": str(e)})
-
 # ====== FILE ANALYZE ======
 @app.route("/api/analyze-file", methods=["POST"])
 def analyze_file():

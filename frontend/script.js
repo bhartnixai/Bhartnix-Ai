@@ -311,7 +311,12 @@ async function generateImageAndShow(prompt) {
     const data = await res.json();
     typing.remove();
     
-    if (data.image_url) {
+    if (data.error) {
+      addBotMessage("❌ " + data.error);
+      return;
+    }
+    
+    if (data.image) {
       const messagesDiv = document.getElementById("messages");
       const div = document.createElement("div");
       div.className = "message bot";
@@ -319,24 +324,21 @@ async function generateImageAndShow(prompt) {
         <div>
           <div class="msg-bubble">
             <p style="margin-bottom:8px">🎨 <b>${escapeHtml(prompt)}</b></p>
-            <img src="${data.image_url}" 
-                 style="max-width:300px; border-radius:12px; display:block;"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-            <p style="display:none; color:#e05c5c; margin-top:8px;">
-              ❌ Image load nahi hui! 
-              <a href="${data.image_url}" target="_blank">Yahan click karo</a>
-            </p>
+            <img src="data:image/jpeg;base64,${data.image}" 
+                 style="max-width:300px; max-height:300px; border-radius:12px; display:block; cursor:pointer;"
+                 onclick="window.open(this.src, '_blank')">
           </div>
         </div>
       `;
       messagesDiv.appendChild(div);
       scrollDown();
     } else {
-      addBotMessage("Image generate nahi hui: " + (data.error || "Try again"));
+      addBotMessage("Image generate nahi hui. Try again!");
     }
   } catch (e) {
     typing.remove();
-    addBotMessage("Image server error!");
+    addBotMessage("Image server error: " + e.message);
+    console.error(e);
   }
 }
 
