@@ -392,10 +392,10 @@ def generate_image():
             timeout=60
         )
         
-        # --- YAHAN BADLAV KIYA GAYA HAI ---
-        content_type = response.headers.get("content-type")
+        # ✅ FIX: Check content type
+        content_type = response.headers.get("content-type", "")
         
-        if response.status_code == 200 and content_type and "image" in content_type:
+        if response.status_code == 200 and "image" in content_type:
             import base64
             img_base64 = base64.b64encode(response.content).decode("utf-8")
             return jsonify({
@@ -403,17 +403,16 @@ def generate_image():
                 "prompt": prompt
             })
         else:
-            # API se mile error ko sahi se dikhaye
+            # Try to get error message from API
             try:
                 error_payload = response.json()
-                error_msg = f"API Error: {error_payload.get('error', response.text[:200])}"
-            except ValueError:
-                error_msg = f"API Error: {response.status_code} - {response.text[:200]}"
+                error_msg = error_payload.get("error", response.text[:200])
+            except:
+                error_msg = response.text[:200]
             
-            return jsonify({"error": error_msg})
+            return jsonify({"error": f"API Error ({response.status_code}): {error_msg}"})
             
     except Exception as e:
-        import logging
         logging.error(f"Image generation error: {str(e)}")
         return jsonify({"error": str(e)})
 
