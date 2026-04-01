@@ -574,26 +574,6 @@ def verify_payment():
     except Exception as e:
         return jsonify({"error": "Payment verification failed: " + str(e)})
 
-@app.route("/api/generate-image", methods=["POST"])
-def generate_image():
-    data = request.json
-    prompt = data.get("prompt", "")
-    
-    if not prompt:
-        return jsonify({"error": "Prompt is required"})
-    
-    try:
-        import urllib.parse
-        encoded_prompt = urllib.parse.quote(prompt)
-        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
-        
-        return jsonify({
-            "image_url": image_url,
-            "prompt": prompt
-        })
-    except Exception as e:
-        return jsonify({"error": str(e)})
-
 @app.route("/api/health")
 def health():
     return jsonify({"status": "ok"})
