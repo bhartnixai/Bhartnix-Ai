@@ -364,48 +364,15 @@ def generate_image():
         return jsonify({"error": "Prompt is required"})
     
     try:
-        hf_key = os.getenv("HF_API_KEY", "")
+        import urllib.parse
+        encoded_prompt = urllib.parse.quote(prompt)
+        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
         
-        if not hf_key:
-            return jsonify({"error": "Hugging Face API key not found. Get one from https://huggingface.co/settings/tokens"})
-        
-        # Use FLUX.1-schnell model (fast, good quality)
-        headers = {
-            "Authorization": f"Bearer {hf_key}",
-            "Content-Type": "application/json"
-        }
-        
-        payload = {
-            "inputs": prompt,
-            "parameters": {
-                "negative_prompt": "blurry, low quality, distorted, ugly, bad anatomy",
-                "num_inference_steps": 20,
-                "guidance_scale": 7.5,
-                "width": 512,
-                "height": 512
-            }
-        }
-        
-        response = requests.post(
-            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-            headers=headers,
-            json=payload,
-            timeout=60
-        )
-        
-        print(f"Hugging Face Response Status: {response.status_code}")
-        
-        if response.status_code == 200:
-            import base64
-            img_base64 = base64.b64encode(response.content).decode("utf-8")
-            return jsonify({"image": img_base64, "prompt": prompt, "source": "huggingface"})
-        else:
-            error_msg = f"API Error: {response.status_code} - {response.text[:200]}"
-            print(error_msg)
-            return jsonify({"error": error_msg})
-            
+        return jsonify({
+            "image_url": image_url,
+            "prompt": prompt
+        })
     except Exception as e:
-        logging.error(f"Image generation error: {str(e)}")
         return jsonify({"error": str(e)})
 
 # ====== FILE ANALYZE ======
