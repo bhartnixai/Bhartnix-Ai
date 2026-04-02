@@ -1,0 +1,24 @@
+{
+  "name": "BHARTNIX AI",
+  "short_name": "BHARTNIX",
+  "description": "India ka apna AI assistant - 12+ Indian languages, voice chat, file upload",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f4ff",
+  "theme_color": "#005eff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
