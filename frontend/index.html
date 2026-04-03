@@ -91,7 +91,7 @@
   <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
   <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
   <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-  <button class="tool-btn" id="btn-image" onclick="switchMode('image')">🎨 Image</button>
+  <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
 </div>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
@@ -111,14 +111,14 @@
 
     <div class="sidebar-section" id="limitBar"></div>
 
-    <div class="sidebar-section">
-      <button onclick="newChat(); closeSidebar();">📝 New Chat</button>
-      <button onclick="showHistory(); closeSidebar();">📜 History</button>
-    </div>
+<div class="sidebar-section">
+  <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
+  <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
+</div>
 
     <div class="sidebar-section" style="margin-top:auto;">
       <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
-        Made by Siddharth
+        Made by Siddharth Kumar Thakur
       </div>
     </div>
   </div>

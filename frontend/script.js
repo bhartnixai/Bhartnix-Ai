@@ -788,7 +788,7 @@ async function runImageGen() {
   
   if (!prompt) {
     const resultBox = document.getElementById("imageResult");
-    resultBox.innerHTML = "⚠️ Kuch likho pehle!";
+    resultBox.innerHTML = "⚠️ type first!";
     resultBox.style.color = "#e05c5c";
     setTimeout(() => {
       resultBox.innerHTML = "Image will appear here...";
@@ -825,7 +825,7 @@ async function runImageGen() {
     if (data.image) {
       resultBox.innerHTML = `
         <div style="text-align:center">
-          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7">🎨 <b>${escapeHtml(prompt)}</b></p>
+          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
           <img src="data:image/jpeg;base64,${data.image}" 
                style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
                onclick="window.open(this.src, '_blank')">
@@ -835,17 +835,17 @@ async function runImageGen() {
     } else if (data.image_url) {
       resultBox.innerHTML = `
         <div style="text-align:center">
-          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7">🎨 <b>${escapeHtml(prompt)}</b></p>
+          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
           <img src="${data.image_url}" 
                style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
                onclick="window.open(this.src, '_blank')"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-          <p style="display:none; color:#e05c5c; margin-top:8px">❌ Image load nahi hui <a href="${data.image_url}" target="_blank" style="color:#4f8ef7">Click here</a></p>
+          <p style="display:none; color:#e05c5c; margin-top:8px">❌ Image not loaded <a href="${data.image_url}" target="_blank" style="color:#4f8ef7">Click here</a></p>
           <p style="margin-top:6px; font-size:0.65rem; color:#7a8499">✨ Click image to enlarge</p>
         </div>
       `;
     } else {
-      resultBox.innerHTML = "❌ Image generate nahi hui. Try again!";
+      resultBox.innerHTML = "❌ Image not generated. Try again!";
     }
     
     input.value = "";
