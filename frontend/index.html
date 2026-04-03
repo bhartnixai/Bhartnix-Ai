@@ -226,14 +226,15 @@
     </div>
 
     <!-- IMAGE PANEL - MINIMAL, SIRF GENERATION -->
-    <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="imageInput" placeholder="Describe image... (e.g., sunset over mountains)" rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem; outline:none;"></textarea>
-      <button class="action-btn" onclick="runImageGen()" style="padding:10px; font-size:0.85rem; font-weight:500; align-self:center; min-width:120px;">✨ Generate</button>
-      <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
-        <span style="color:var(--text-muted); font-size:0.8rem;">🖼️ Image will appear here</span>
-      </div>
-    </div>
-
+<div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
+  <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem;"></textarea>
+  <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">✨ Generate</button>
+  
+  <!-- Save button - initially hidden -->
+  <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none; background:var(--green); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer; align-self:center; gap:8px;">💾 Save Image</button>
+  
+  <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
+    <span style="color:var(--text-muted);">🖼️ Image will appear here</span>
   </div>
 </div>
 
@@ -242,6 +243,16 @@
   onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content">
     <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
+    <div id="historyContent"></div>
+  </div>
+</div><div id="historyModal" class="modal"
+  onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-content">
+    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="color:var(--accent); font-size:1.2rem; margin:0;">Chat History</h2>
+      <button onclick="deleteAllHistory()" style="background:#e05c5c; border:none; color:white; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:0.7rem;">Delete All</button>
+    </div>
     <div id="historyContent"></div>
   </div>
 </div>

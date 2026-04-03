@@ -600,6 +600,19 @@ def verify_payment():
 def health():
     return jsonify({"status": "ok"})
 
+@app.route("/api/delete-history", methods=["POST"])
+def delete_history():
+    data = request.json
+    username = data.get("username")
+    
+    user = get_user_by_username(username)
+    if not user:
+        return jsonify({"success": False, "message": "User not found"})
+    
+    update_user(username, {"chat_history": []})
+    
+    return jsonify({"success": True, "message": "History deleted"})
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)

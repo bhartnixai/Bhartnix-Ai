@@ -13,6 +13,8 @@ let lastInputWasMic = false;
 let totalMessages = 0;
 let isPremium = false;
 
+let currentGeneratedImage = null;  // Store current image for saving
+
 const LANGS = {
   "hi-IN": "Hindi",
   "bn-IN": "Bengali",
@@ -62,6 +64,15 @@ function init() {
   });
   loadLimitStatus();
   addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
+  
+  // ✅ Ensure correct sidebar visibility on page load
+  if (currentMode === "image") {
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.style.display = "none";
+  } else {
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.style.display = "flex";
+  }
 }
 
 async function loadLimitStatus() {
@@ -221,7 +232,6 @@ function triggerFileUpload() {
   document.getElementById("fileInput").click();
 }
 
-// ✅ FIXED: handleFileUpload with force preview
 function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -233,7 +243,6 @@ function handleFileUpload(event) {
       ? { type: 'image', name: file.name, data: data, dataType: file.type }
       : { type: 'file', name: file.name, data: data, dataType: file.type };
     
-    // Force remove old preview first
     const oldPreview = document.getElementById("attachPreview");
     if (oldPreview) {
       oldPreview.remove();
@@ -246,7 +255,6 @@ function handleFileUpload(event) {
   event.target.value = "";
 }
 
-// ✅ FIXED: showAttachPreview with proper display
 function showAttachPreview() {
   let preview = document.getElementById("attachPreview");
   
@@ -260,12 +268,12 @@ function showAttachPreview() {
   if (attachedFile.type === 'image') {
     preview.innerHTML = `
       <img src="${attachedFile.data}" style="height:32px; width:32px; border-radius:6px; object-fit:cover;">
-      <span> ${Image}</span>
+      <span> Image</span>
       <button onclick="window.removeAttach()">✕</button>
     `;
   } else {
     preview.innerHTML = `
-      <span>📄 ${File}</span>
+      <span>📄 File</span>
       <button onclick="window.removeAttach()">✕</button>
     `;
   }
@@ -290,26 +298,22 @@ function switchMode(mode) {
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
   document.getElementById(`btn-${mode}`).classList.add("active");
   
-  // Chat panel visibility
   const chatPanel = document.getElementById("panel-chat");
   if (chatPanel) {
     chatPanel.style.display = mode === "chat" ? "flex" : "none";
   }
   
-  // Hide all panels
   const panels = ["panel-translate", "panel-transliterate", "panel-image"];
   panels.forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
   
-  // Show selected panel
   if (mode !== "chat") {
     const target = document.getElementById(`panel-${mode}`);
     if (target) target.classList.remove("hidden");
   }
   
-  // ✅ CRITICAL: Image mode me sidebar hide, chat container full width
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
   
@@ -418,7 +422,7 @@ async function sendChat() {
       }
       
       if (data.reply) {
-        const userMsg = message ? `🖼️ ${Image}\n\n${message}` : `🖼️ ${Image}`;
+        const userMsg = message ? `🖼️ Image\n\n${message}` : `🖼️ Image`;
         addUserMessage(userMsg);
         addBotMessage(data.reply);
         
@@ -654,9 +658,9 @@ async function showHistory() {
   try {
     const res = await fetch(`${API}/history/${currentUser}`);
     const data = await res.json();
-    let html = '<h2 style="margin-bottom:16px;color:#4f8ef7;">Chat History</h2>';
+    let html = '';
     if (!data.history || data.history.length === 0) {
-      html += '<p style="color:#7a8499">Koi history nahi mili!</p>';
+      html = '<p style="color:#7a8499; text-align:center;">Koi history nahi mili!</p>';
     } else {
       window._historyData = data.history.reverse();
       window._historyData.forEach((session, i) => {
@@ -693,6 +697,64 @@ function loadSession(index) {
     chatHistory.push({ role: "model", content: m.response });
   });
   switchMode("chat");
+}
+
+// ========== DELETE ALL HISTORY ==========
+async function deleteAllHistory() {
+  if (!confirm("⚠️ Saari history delete ho jayegi! Confirm karo?")) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API}/delete-history`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: currentUser })
+    });
+    
+    const data = await res.json();
+    
+    if (data.success) {
+      alert("✅ All history deleted!");
+      document.getElementById('historyModal').style.display = 'none';
+      newChat();
+    } else {
+      alert("❌ Delete failed: " + data.message);
+    }
+  } catch (e) {
+    alert("❌ Error: " + e.message);
+  }
+}
+
+// ========== SAVE GENERATED IMAGE ==========
+function saveGeneratedImage() {
+  if (!currentGeneratedImage) {
+    alert("No image to save! Generate an image first.");
+    return;
+  }
+  
+  if (currentGeneratedImage.startsWith('data:') || currentGeneratedImage.includes('base64')) {
+    const link = document.createElement('a');
+    link.href = currentGeneratedImage;
+    link.download = `bhartnix_ai_${Date.now()}.png`;
+    link.click();
+  } 
+  else if (currentGeneratedImage.startsWith('http')) {
+    fetch(currentGeneratedImage)
+      .then(res => res.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `bhartnix_ai_${Date.now()}.png`;
+        link.click();
+        URL.revokeObjectURL(url);
+      })
+      .catch(() => alert("❌ Image save nahi hui! Right-click karke save karo."));
+  }
+  else {
+    alert("❌ Cannot save this image format.");
+  }
 }
 
 async function runTranslate() {
@@ -786,12 +848,17 @@ async function runImageGen() {
   const input = document.getElementById("imageInput");
   const prompt = input.value.trim();
   
+  // Hide save button when generating new image
+  const saveBtn = document.getElementById("saveImageBtn");
+  if (saveBtn) saveBtn.style.display = "none";
+  currentGeneratedImage = null;
+  
   if (!prompt) {
     const resultBox = document.getElementById("imageResult");
-    resultBox.innerHTML = "⚠️ type first!";
+    resultBox.innerHTML = "⚠️ Type first!";
     resultBox.style.color = "#e05c5c";
     setTimeout(() => {
-      resultBox.innerHTML = "Image will appear here...";
+      resultBox.innerHTML = "🖼️ Image will appear here";
       resultBox.style.color = "";
     }, 2000);
     return;
@@ -821,29 +888,32 @@ async function runImageGen() {
       return;
     }
     
-    // Display image in the Image panel itself (NOT in chat)
     if (data.image) {
+      currentGeneratedImage = `data:image/jpeg;base64,${data.image}`;
       resultBox.innerHTML = `
         <div style="text-align:center">
           <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
-          <img src="data:image/jpeg;base64,${data.image}" 
+          <img src="${currentGeneratedImage}" 
                style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
                onclick="window.open(this.src, '_blank')">
           <p style="margin-top:6px; font-size:0.65rem; color:#7a8499">✨ Click image to enlarge</p>
         </div>
       `;
+      if (saveBtn) saveBtn.style.display = "flex";
     } else if (data.image_url) {
+      currentGeneratedImage = data.image_url;
       resultBox.innerHTML = `
         <div style="text-align:center">
           <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
-          <img src="${data.image_url}" 
+          <img src="${currentGeneratedImage}" 
                style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
                onclick="window.open(this.src, '_blank')"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-          <p style="display:none; color:#e05c5c; margin-top:8px">❌ Image not loaded <a href="${data.image_url}" target="_blank" style="color:#4f8ef7">Click here</a></p>
+          <p style="display:none; color:#e05c5c; margin-top:8px">❌ Image not loaded <a href="${currentGeneratedImage}" target="_blank" style="color:#4f8ef7">Click here</a></p>
           <p style="margin-top:6px; font-size:0.65rem; color:#7a8499">✨ Click image to enlarge</p>
         </div>
       `;
+      if (saveBtn) saveBtn.style.display = "flex";
     } else {
       resultBox.innerHTML = "❌ Image not generated. Try again!";
     }
@@ -855,14 +925,5 @@ async function runImageGen() {
     console.error(e);
   }
 }
-
-  // ✅ Ensure correct sidebar visibility on page load
-  if (currentMode === "image") {
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar) sidebar.style.display = "none";
-  } else {
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar) sidebar.style.display = "flex";
-  }
 
 window.onload = init;
