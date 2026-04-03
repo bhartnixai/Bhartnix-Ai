@@ -91,12 +91,21 @@
   <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
   <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
   <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-  <button class="tool-btn" id="btn-image" onclick="openLexica()">Image</button>
+<button class="tool-btn" id="btn-image" onclick="switchMode('image')">🎨 Image</button>
 </div>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="main">
+
+<div id="panel-image" class="panel hidden">
+  <div class="panel-title">🎨 AI Image Generation — Cloudflare</div>
+  <textarea id="imageInput" placeholder="Describe image... (e.g., 'a beautiful sunset over mountains')" rows="2"></textarea>
+  <button class="action-btn" onclick="runImageGen()">🎨 Generate Image</button>
+  <div id="imageResult" class="result-box" style="min-height:200px; display:flex; align-items:center; justify-content:center;">
+    Image will appear here...
+  </div>
+</div>
 
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">

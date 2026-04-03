@@ -290,10 +290,15 @@ function switchMode(mode) {
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
   document.getElementById(`btn-${mode}`).classList.add("active");
   document.getElementById("panel-chat").style.display = mode === "chat" ? "flex" : "none";
-  ["panel-translate", "panel-transliterate"].forEach(p => {
+  
+  // Hide all panels
+  const panels = ["panel-translate", "panel-transliterate", "panel-image"];
+  panels.forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
+  
+  // Show selected panel
   if (mode !== "chat") {
     const target = document.getElementById(`panel-${mode}`);
     if (target) target.classList.remove("hidden");
@@ -306,7 +311,7 @@ async function generateImageAndShow(prompt) {
     const res = await fetch(`${API}/generate-image`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
+      body: JSON.stringify({ prompt, username: currentUser })
     });
     const data = await res.json();
     typing.remove();
@@ -327,6 +332,27 @@ async function generateImageAndShow(prompt) {
             <img src="data:image/jpeg;base64,${data.image}" 
                  style="max-width:300px; max-height:300px; border-radius:12px; display:block; cursor:pointer;"
                  onclick="window.open(this.src, '_blank')">
+          </div>
+        </div>
+      `;
+      messagesDiv.appendChild(div);
+      scrollDown();
+    } else if (data.image_url) {
+      const messagesDiv = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = "message bot";
+      div.innerHTML = `
+        <div>
+          <div class="msg-bubble">
+            <p style="margin-bottom:8px">🎨 <b>${escapeHtml(prompt)}</b></p>
+            <img src="${data.image_url}" 
+                 style="max-width:300px; border-radius:12px; display:block; cursor:pointer;"
+                 onclick="window.open(this.src, '_blank')"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+            <p style="display:none; color:#e05c5c; margin-top:8px;">
+              ❌ Image load nahi hui! 
+              <a href="${data.image_url}" target="_blank">Yahan click karo</a>
+            </p>
           </div>
         </div>
       `;
@@ -741,6 +767,21 @@ function stopMic() {
 
 function openLexica() {
   window.open('https://lexica.art', '_blank');
+}
+
+async function runImageGen() {
+  const input = document.getElementById("imageInput");
+  if (!input) {
+    addBotMessage("Please describe the image you want.");
+    return;
+  }
+  const prompt = input.value.trim();
+  if (!prompt) {
+    addBotMessage("Kuch likho!");
+    return;
+  }
+  await generateImageAndShow(prompt);
+  input.value = "";
 }
 
 window.onload = init;
