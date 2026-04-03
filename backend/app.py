@@ -364,56 +364,37 @@ def generate_image():
         return jsonify({"error": "Prompt is required"})
     
     try:
-        hf_key = os.getenv("HF_API_KEY")
+        import requests
         
-        if not hf_key:
-            return jsonify({"error": "Hugging Face API key not found. Add HF_API_KEY in .env"})
+        CLOUDFLARE_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
+        CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+        
+        url = f"https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         
         headers = {
-            "Authorization": f"Bearer {hf_key}",
+            "Authorization": f"Bearer {CLOUDFLARE_TOKEN}",
             "Content-Type": "application/json"
         }
         
         payload = {
-            "inputs": prompt,
-            "parameters": {
-                "negative_prompt": "blurry, low quality, distorted, ugly, bad anatomy",
-                "num_inference_steps": 20,
-                "guidance_scale": 7.5,
-                "width": 512,
-                "height": 512
-            }
+            "prompt": prompt,
+            "width": 1024,
+            "height": 1024,
+            "steps": 8
         }
         
-        response = requests.post(
-            "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-            headers=headers,
-            json=payload,
-            timeout=60
-        )
+        response = requests.post(url, headers=headers, json=payload, timeout=60)
+        result = response.json()
         
-        # ✅ FIX: Check content type
-        content_type = response.headers.get("content-type", "")
-        
-        if response.status_code == 200 and "image" in content_type:
-            import base64
-            img_base64 = base64.b64encode(response.content).decode("utf-8")
-            return jsonify({
-                "image": img_base64,
-                "prompt": prompt
-            })
+        if result.get("success"):
+            image_base64 = result.get("result", {}).get("image")
+            return jsonify({"image": image_base64, "prompt": prompt})
         else:
-            # Try to get error message from API
-            try:
-                error_payload = response.json()
-                error_msg = error_payload.get("error", response.text[:200])
-            except:
-                error_msg = response.text[:200]
-            
-            return jsonify({"error": f"API Error ({response.status_code}): {error_msg}"})
+            error_msg = result.get("errors", [{}])[0].get("message", "Generation failed")
+            return jsonify({"error": error_msg})
             
     except Exception as e:
-        logging.error(f"Image generation error: {str(e)}")
+        logging.error(f"Cloudflare AI error: {str(e)}")
         return jsonify({"error": str(e)})
 
 # ====== FILE ANALYZE ======
