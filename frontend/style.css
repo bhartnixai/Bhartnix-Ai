@@ -738,3 +738,104 @@ header {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(79,142,247,0.2);
 }
+
+/* Image Panel - Minimal, no extra text */
+#panel-image {
+  background: transparent !important;
+}
+
+#panel-image textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79,142,247,0.1);
+}
+
+#panel-image .action-btn {
+  background: var(--accent);
+  border: none;
+  color: white;
+  border-radius: 40px;
+  transition: all 0.2s;
+}
+
+#panel-image .action-btn:hover {
+  background: var(--accent-light);
+  transform: scale(1.02);
+}
+
+#imageResult img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* ===== SIDEBAR - BLANK AREA HATANE KE LIYE ===== */
+.sidebar {
+  gap: 0px !important;
+  padding: 12px !important;
+}
+
+.sidebar-section {
+  margin-bottom: 6px !important;
+  padding: 8px 10px !important;
+}
+
+.sidebar-section:last-child {
+  margin-bottom: 0 !important;
+}
+
+.sidebar-title {
+  margin-bottom: 4px !important;
+  font-size: 0.6rem !important;
+}
+
+.lang-select {
+  padding: 4px 6px !important;
+  font-size: 0.75rem !important;
+}
+
+#limitBar {
+  padding: 4px 6px !important;
+  margin-bottom: 0 !important;
+}
+
+.sidebar button {
+  padding: 5px 8px !important;
+  font-size: 0.7rem !important;
+  margin-bottom: 3px !important;
+}
+
+/* Chat panel bhi compact */
+.messages {
+  padding: 12px !important;
+  gap: 10px !important;
+}
+
+.input-area {
+  padding: 8px 12px !important;
+}
+
+.input-row textarea {
+  padding: 8px 12px !important;
+  font-size: 0.85rem !important;
+}
+
+.mic-btn, .send-btn, .plus-btn {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+/* ===== IMAGE MODE - SIDEBAR HIDE KARNE KE LIYE ===== */
+.main:has(#panel-image:not(.hidden)) .sidebar {
+  display: none !important;
+}
+
+.main:has(#panel-image:not(.hidden)) .chat-container {
+  width: 100% !important;
+  margin-left: 0 !important;
+}
+
+/* Jab image mode ho to panel full width */
+.main:has(#panel-image:not(.hidden)) .main {
+  gap: 0 !important;
+}

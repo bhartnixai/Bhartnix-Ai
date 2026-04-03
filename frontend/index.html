@@ -91,29 +91,15 @@
   <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
   <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
   <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-<button class="tool-btn" id="btn-image" onclick="switchMode('image')">🎨 Image</button>
+  <button class="tool-btn" id="btn-image" onclick="switchMode('image')">🎨 Image</button>
 </div>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="main">
 
-<div id="panel-image" class="panel hidden">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
-    <div class="panel-title" style="margin-bottom:0">🎨 AI Image Generation — Cloudflare</div>
-    <button onclick="document.getElementById('imageInput').value=''" style="background:none; border:1px solid var(--border); border-radius:8px; padding:4px 12px; cursor:pointer; font-size:0.7rem; color:var(--text-muted)">Clear</button>
-  </div>
-  <textarea id="imageInput" placeholder="Describe image... (e.g., 'a beautiful sunset over mountains, 4k, cinematic')" rows="3"></textarea>
-  <button class="action-btn" onclick="runImageGen()" style="align-self:flex-start">✨ Generate Image</button>
-  <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px;">
-    <span>🖼️</span>
-    <span style="font-size:0.8rem; color:var(--text-muted)">Your generated image will appear here</span>
-  </div>
-</div>
-
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
-
     <div class="sidebar-close-btn">
       <button onclick="closeSidebar()">✕</button>
     </div>
@@ -123,21 +109,18 @@
       <select class="lang-select" id="langSelect"></select>
     </div>
 
-    <div class="sidebar-section">
-      <div id="limitBar" style="padding:8px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:0.75rem;"></div>
-    </div>
+    <div class="sidebar-section" id="limitBar"></div>
 
     <div class="sidebar-section">
-      <button onclick="newChat(); closeSidebar();" style="width:100%;background:var(--accent);border:none;color:#fff;padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:8px;">New Chat</button>
-      <button onclick="showHistory(); closeSidebar();" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;">History</button>
+      <button onclick="newChat(); closeSidebar();">📝 New Chat</button>
+      <button onclick="showHistory(); closeSidebar();">📜 History</button>
     </div>
 
     <div class="sidebar-section" style="margin-top:auto;">
-      <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.8;text-align:center;">
-        Made by Siddharth Kumar Thakur<br>
+      <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
+        Made by Siddharth
       </div>
     </div>
-
   </div>
 
   <!-- CHAT CONTAINER -->
@@ -148,7 +131,6 @@
       <div class="messages" id="messages"></div>
 
       <div class="input-area">
-        <!-- Preview will appear here dynamically -->
         <div id="attachPreview" style="display: none;"></div>
         
         <div class="input-row">
@@ -241,6 +223,15 @@
       <textarea id="translitInput" placeholder="Type here"></textarea>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box hindi" id="translitResult">Results here</div>
+    </div>
+
+    <!-- IMAGE PANEL - MINIMAL, SIRF GENERATION -->
+    <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
+      <textarea id="imageInput" placeholder="Describe image... (e.g., sunset over mountains)" rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem; outline:none;"></textarea>
+      <button class="action-btn" onclick="runImageGen()" style="padding:10px; font-size:0.85rem; font-weight:500; align-self:center; min-width:120px;">✨ Generate</button>
+      <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
+        <span style="color:var(--text-muted); font-size:0.8rem;">🖼️ Image will appear here</span>
+      </div>
     </div>
 
   </div>

@@ -289,7 +289,12 @@ function switchMode(mode) {
   currentMode = mode;
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
   document.getElementById(`btn-${mode}`).classList.add("active");
-  document.getElementById("panel-chat").style.display = mode === "chat" ? "flex" : "none";
+  
+  // Chat panel visibility
+  const chatPanel = document.getElementById("panel-chat");
+  if (chatPanel) {
+    chatPanel.style.display = mode === "chat" ? "flex" : "none";
+  }
   
   // Hide all panels
   const panels = ["panel-translate", "panel-transliterate", "panel-image"];
@@ -302,6 +307,18 @@ function switchMode(mode) {
   if (mode !== "chat") {
     const target = document.getElementById(`panel-${mode}`);
     if (target) target.classList.remove("hidden");
+  }
+  
+  // ✅ CRITICAL: Image mode me sidebar hide, chat container full width
+  const sidebar = document.getElementById("sidebar");
+  const mainContainer = document.querySelector(".main");
+  
+  if (mode === "image") {
+    if (sidebar) sidebar.style.display = "none";
+    if (mainContainer) mainContainer.style.gap = "0";
+  } else {
+    if (sidebar) sidebar.style.display = "flex";
+    if (mainContainer) mainContainer.style.gap = "1px";
   }
 }
 
@@ -838,5 +855,14 @@ async function runImageGen() {
     console.error(e);
   }
 }
+
+  // ✅ Ensure correct sidebar visibility on page load
+  if (currentMode === "image") {
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.style.display = "none";
+  } else {
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.style.display = "flex";
+  }
 
 window.onload = init;
