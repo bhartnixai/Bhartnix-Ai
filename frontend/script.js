@@ -926,4 +926,31 @@ async function runImageGen() {
   }
 }
 
+// ========== DELETE ALL HISTORY ==========
+async function deleteAllHistory() {
+  if (!confirm("⚠️ Saari history delete ho jayegi! Confirm karo?")) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API}/delete-history`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: currentUser })
+    });
+    
+    const data = await res.json();
+    
+    if (data.success) {
+      alert("✅ All history deleted!");
+      document.getElementById('historyModal').style.display = 'none';
+      newChat();
+    } else {
+      alert("❌ Delete failed: " + (data.message || "Unknown error"));
+    }
+  } catch (e) {
+    alert("❌ Error: " + e.message);
+  }
+}
+
 window.onload = init;
