@@ -702,3 +702,39 @@ header {
     max-width: 85%;
   }
 }
+
+/* Image Panel Styling */
+#panel-image .result-box {
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface2);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+#panel-image .result-box img {
+  transition: transform 0.2s ease;
+}
+
+#panel-image .result-box img:hover {
+  transform: scale(1.02);
+}
+
+#imageInput {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 80px;
+}
+
+#imageInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79,142,247,0.2);
+}

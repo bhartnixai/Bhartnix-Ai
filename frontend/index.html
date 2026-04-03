@@ -99,11 +99,15 @@
 <div class="main">
 
 <div id="panel-image" class="panel hidden">
-  <div class="panel-title">🎨 AI Image Generation — Cloudflare</div>
-  <textarea id="imageInput" placeholder="Describe image... (e.g., 'a beautiful sunset over mountains')" rows="2"></textarea>
-  <button class="action-btn" onclick="runImageGen()">🎨 Generate Image</button>
-  <div id="imageResult" class="result-box" style="min-height:200px; display:flex; align-items:center; justify-content:center;">
-    Image will appear here...
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+    <div class="panel-title" style="margin-bottom:0">🎨 AI Image Generation — Cloudflare</div>
+    <button onclick="document.getElementById('imageInput').value=''" style="background:none; border:1px solid var(--border); border-radius:8px; padding:4px 12px; cursor:pointer; font-size:0.7rem; color:var(--text-muted)">Clear</button>
+  </div>
+  <textarea id="imageInput" placeholder="Describe image... (e.g., 'a beautiful sunset over mountains, 4k, cinematic')" rows="3"></textarea>
+  <button class="action-btn" onclick="runImageGen()" style="align-self:flex-start">✨ Generate Image</button>
+  <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px;">
+    <span>🖼️</span>
+    <span style="font-size:0.8rem; color:var(--text-muted)">Your generated image will appear here</span>
   </div>
 </div>
 

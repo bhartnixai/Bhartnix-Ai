@@ -660,7 +660,7 @@ async function showHistory() {
     document.getElementById('historyContent').innerHTML = html;
     document.getElementById('historyModal').style.display = 'flex';
   } catch (e) {
-    alert('History load nahi hui!');
+    alert('History did not load');
   }
 }
 
@@ -765,23 +765,78 @@ function stopMic() {
   if (recognition) { recognition.stop(); recognition = null; }
 }
 
-function openLexica() {
-  window.open('https://lexica.art', '_blank');
-}
-
 async function runImageGen() {
   const input = document.getElementById("imageInput");
-  if (!input) {
-    addBotMessage("Please describe the image you want.");
-    return;
-  }
   const prompt = input.value.trim();
+  
   if (!prompt) {
-    addBotMessage("Kuch likho!");
+    const resultBox = document.getElementById("imageResult");
+    resultBox.innerHTML = "⚠️ Kuch likho pehle!";
+    resultBox.style.color = "#e05c5c";
+    setTimeout(() => {
+      resultBox.innerHTML = "Image will appear here...";
+      resultBox.style.color = "";
+    }, 2000);
     return;
   }
-  await generateImageAndShow(prompt);
-  input.value = "";
+  
+  const resultBox = document.getElementById("imageResult");
+  resultBox.innerHTML = `
+    <div style="text-align:center">
+      <div class="typing-indicator" style="margin:0 auto">
+        <span></span><span></span><span></span>
+      </div>
+      <p style="margin-top:8px; font-size:0.75rem; color:#7a8499">Generating image...</p>
+    </div>
+  `;
+  
+  try {
+    const res = await fetch(`${API}/generate-image`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, username: currentUser })
+    });
+    
+    const data = await res.json();
+    
+    if (data.error) {
+      resultBox.innerHTML = `❌ ${data.error}`;
+      return;
+    }
+    
+    // Display image in the Image panel itself (NOT in chat)
+    if (data.image) {
+      resultBox.innerHTML = `
+        <div style="text-align:center">
+          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7">🎨 <b>${escapeHtml(prompt)}</b></p>
+          <img src="data:image/jpeg;base64,${data.image}" 
+               style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
+               onclick="window.open(this.src, '_blank')">
+          <p style="margin-top:6px; font-size:0.65rem; color:#7a8499">✨ Click image to enlarge</p>
+        </div>
+      `;
+    } else if (data.image_url) {
+      resultBox.innerHTML = `
+        <div style="text-align:center">
+          <p style="margin-bottom:8px; font-size:0.8rem; color:#4f8ef7">🎨 <b>${escapeHtml(prompt)}</b></p>
+          <img src="${data.image_url}" 
+               style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2)"
+               onclick="window.open(this.src, '_blank')"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+          <p style="display:none; color:#e05c5c; margin-top:8px">❌ Image load nahi hui <a href="${data.image_url}" target="_blank" style="color:#4f8ef7">Click here</a></p>
+          <p style="margin-top:6px; font-size:0.65rem; color:#7a8499">✨ Click image to enlarge</p>
+        </div>
+      `;
+    } else {
+      resultBox.innerHTML = "❌ Image generate nahi hui. Try again!";
+    }
+    
+    input.value = "";
+    
+  } catch (e) {
+    resultBox.innerHTML = `❌ Server error: ${e.message}`;
+    console.error(e);
+  }
 }
 
 window.onload = init;
