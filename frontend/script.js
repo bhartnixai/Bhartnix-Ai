@@ -129,30 +129,18 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `
-      <div style="text-align:center; padding:4px 0;">
-        <span style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:0.75rem; font-weight:700; background:linear-gradient(135deg, #f5a623, #e05c5c); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
-          💎 PREMIUM MEMBER
-        </span>
-        <div style="font-size:0.6rem; color:#3dd68c; margin-top:4px;">✓ Unlimited Chats</div>
-        <div style="font-size:0.55rem; color:var(--text-muted); margin-top:2px;">✓ Priority Support</div>
-      </div>
-    `;
+    bar.innerHTML = `<span style="color: #3dd68c;"> 💎 Premium Account</span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
   const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
   bar.innerHTML = `
-    <div style="font-size:0.7rem; margin-bottom:6px; font-weight:500;">
-       ✨ <span class="remaining-highlight">${remaining}</span> messages remaining
+    <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
+       ${remaining} messages remaining (${total}/${FREE_LIMIT})
     </div>
-    <div style="background:#e8ecf3; border-radius:20px; height:6px; overflow:hidden;">
-      <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, var(--accent), ${color}); border-radius:20px; transition:width 0.5s ease;"></div>
-    </div>
-    <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.55rem; color:var(--text-muted);">
-      <span>📊 ${total} used</span>
-      <span>🎯 ${FREE_LIMIT - total} left</span>
+    <div style="background:#1e2535;border-radius:4px;height:4px;overflow:hidden">
+      <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;transition:width 0.3s"></div>
     </div>
   `;
 }
