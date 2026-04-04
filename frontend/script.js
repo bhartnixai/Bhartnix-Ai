@@ -129,7 +129,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: #3dd68c;"> 💎 Premium Account</span>`;
+    bar.innerHTML = `<span style="color: #3dd68c;"> Premium Account </span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
