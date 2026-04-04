@@ -797,3 +797,83 @@ header {
     display: flex !important;
   }
 }
+
+/* ===== PREMIUM & LIMIT CARD - ROUND & STYLISH ===== */
+
+/* Premium Account Box */
+#limitBar {
+  background: linear-gradient(135deg, var(--surface2), var(--surface)) !important;
+  border-radius: 20px !important;
+  padding: 12px !important;
+  margin-bottom: 8px !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+  transition: all 0.3s ease !important;
+}
+
+#limitBar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(79,142,247,0.12);
+  border-color: var(--accent);
+}
+
+/* Premium text styling */
+#limitBar span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  background: linear-gradient(135deg, #f5a623, #e05c5c) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Premium Account - Special Diamond Badge */
+#limitBar span::before {
+  content: "💎";
+  font-size: 1rem;
+  background: none;
+  -webkit-text-fill-color: initial;
+}
+
+/* Limit progress bar - rounder */
+#limitBar div:first-child {
+  font-size: 0.7rem !important;
+  color: var(--text-muted) !important;
+  margin-bottom: 6px !important;
+  font-weight: 500 !important;
+}
+
+#limitBar div:last-child {
+  background: #e8ecf3 !important;
+  border-radius: 20px !important;
+  height: 6px !important;
+  overflow: hidden !important;
+}
+
+#limitBar div:last-child div {
+  background: linear-gradient(90deg, var(--accent), var(--green)) !important;
+  border-radius: 20px !important;
+  height: 100% !important;
+  transition: width 0.5s ease !important;
+}
+
+/* Free limit - remaining messages highlight */
+#limitBar .remaining-highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Premium glow effect */
+@keyframes premiumGlow {
+  0% { box-shadow: 0 0 0 0 rgba(16,163,127,0.2); }
+  50% { box-shadow: 0 0 0 3px rgba(16,163,127,0.1); }
+  100% { box-shadow: 0 0 0 0 rgba(16,163,127,0.2); }
+}
+
+.sidebar-section:has(#limitBar span) {
+  animation: premiumGlow 2s infinite;
+}
