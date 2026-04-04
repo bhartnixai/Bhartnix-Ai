@@ -65,13 +65,49 @@ function init() {
   loadLimitStatus();
   addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
   
-  // ✅ Ensure correct sidebar visibility on page load
+  // Ensure correct sidebar visibility on page load
   if (currentMode === "image") {
     const sidebar = document.getElementById("sidebar");
     if (sidebar) sidebar.style.display = "none";
+  }
+}
+
+// ========== TOGGLE SIDEBAR FOR DESKTOP & MOBILE ==========
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  
+  if (window.innerWidth <= 700) {
+    // Mobile: use open class for slide animation
+    sidebar.classList.toggle('open');
+    if (overlay) overlay.classList.toggle('open');
   } else {
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar) sidebar.style.display = "flex";
+    // Desktop: directly hide/show using hidden-sidebar class
+    sidebar.classList.toggle('hidden-sidebar');
+  }
+}
+
+function openSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  
+  if (window.innerWidth <= 700) {
+    sidebar.classList.add('open');
+    if (overlay) overlay.classList.add('open');
+  } else {
+    sidebar.classList.remove('hidden-sidebar');
+  }
+}
+
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  
+  if (window.innerWidth <= 700) {
+    sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
+  } else {
+    sidebar.classList.add('hidden-sidebar');
   }
 }
 
@@ -93,7 +129,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: black;"> 💎  Premium Account </span>`;
+    bar.innerHTML = `<span style="color: #3dd68c;"> 💎 Premium Account</span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -321,7 +357,14 @@ function switchMode(mode) {
     if (sidebar) sidebar.style.display = "none";
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
-    if (sidebar) sidebar.style.display = "flex";
+    if (sidebar && window.innerWidth > 700) {
+      // Only restore on desktop, mobile handles via class
+      if (!sidebar.classList.contains('hidden-sidebar')) {
+        sidebar.style.display = "flex";
+      }
+    } else if (sidebar && window.innerWidth <= 700) {
+      sidebar.style.display = "flex";
+    }
     if (mainContainer) mainContainer.style.gap = "1px";
   }
 }
@@ -719,7 +762,7 @@ async function deleteAllHistory() {
       document.getElementById('historyModal').style.display = 'none';
       newChat();
     } else {
-      alert("❌ Delete failed: " + data.message);
+      alert("❌ Delete failed: " + (data.message || "Unknown error"));
     }
   } catch (e) {
     alert("❌ Error: " + e.message);
@@ -848,7 +891,6 @@ async function runImageGen() {
   const input = document.getElementById("imageInput");
   const prompt = input.value.trim();
   
-  // Hide save button when generating new image
   const saveBtn = document.getElementById("saveImageBtn");
   if (saveBtn) saveBtn.style.display = "none";
   currentGeneratedImage = null;
@@ -923,33 +965,6 @@ async function runImageGen() {
   } catch (e) {
     resultBox.innerHTML = `❌ Server error: ${e.message}`;
     console.error(e);
-  }
-}
-
-// ========== DELETE ALL HISTORY ==========
-async function deleteAllHistory() {
-  if (!confirm("⚠️ Saari history delete ho jayegi! Confirm karo?")) {
-    return;
-  }
-  
-  try {
-    const res = await fetch(`${API}/delete-history`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: currentUser })
-    });
-    
-    const data = await res.json();
-    
-    if (data.success) {
-      alert("✅ All history deleted!");
-      document.getElementById('historyModal').style.display = 'none';
-      newChat();
-    } else {
-      alert("❌ Delete failed: " + (data.message || "Unknown error"));
-    }
-  } catch (e) {
-    alert("❌ Error: " + e.message);
   }
 }
 
