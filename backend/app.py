@@ -171,8 +171,7 @@ def landing():
     return send_from_directory(FRONTEND_DIR, 'landing.html')
 
 @app.route("/chat")
-def chat():
-    """Actual AI Assistant - login required"""
+def chat_interface():
     return send_from_directory(FRONTEND_DIR, 'index.html')
 
 @app.route("/login")
