@@ -166,7 +166,13 @@ def call_groq(messages_list, max_tokens=1024):
 
 # ====== FRONTEND SERVE ======
 @app.route("/")
-def index():
+def landing():
+    """Landing page - pehle yeh dikhega"""
+    return send_from_directory(FRONTEND_DIR, 'landing.html')
+
+@app.route("/chat")
+def chat():
+    """Actual AI Assistant - login required"""
     return send_from_directory(FRONTEND_DIR, 'index.html')
 
 @app.route("/login")

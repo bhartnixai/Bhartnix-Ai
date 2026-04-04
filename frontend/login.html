@@ -172,7 +172,7 @@
           localStorage.setItem('user', data.username);
           localStorage.setItem('email', email);
           localStorage.setItem('name', name);
-          setTimeout(() => { window.location.href = '/'; }, 800);
+          setTimeout(() => { window.location.href = '/chat'; }, 800);
         } else {
           showMsg(data.message || "Login failed!", true);
           showLoading(false);
