@@ -380,9 +380,19 @@
     <p style="margin-top: 6px;">© 2026 BHARTNIX AI — India's Own AI Assistant</p>
   </div>
 
-  <script>
+<script>
+    // ✅ Agar pehle se logged in hai to direct chat pe bhejo
+    if (localStorage.getItem('user')) {
+      window.location.href = '/chat';
+    }
+
     function goToLogin() {
-      window.location.href = '/login';
+      // Extra check: agar already logged in hai to direct chat pe
+      if (localStorage.getItem('user')) {
+        window.location.href = '/chat';
+      } else {
+        window.location.href = '/login';
+      }
     }
 
     function showFeatures() {

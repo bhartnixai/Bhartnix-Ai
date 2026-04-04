@@ -92,7 +92,7 @@
   <div class="container">
     <img src="logo.png" class="logo-img" onerror="this.style.display='none'">
     <h1>BHARTNIX AI</h1>
-    <p class="subtitle">“Proudly made in India · AI Assistant</p>
+    <p class="subtitle">"Proudly made in India · AI Assistant"</p>
 
     <button class="google-btn" onclick="googleLogin()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
@@ -101,6 +101,7 @@
 
     <div class="loading" id="loading">⏳ Logging in…</div>
     <div class="msg" id="msg"></div>
+  </div>
 
   <!-- Google One Tap -->
   <div id="g_id_onload"
@@ -110,11 +111,11 @@
   </div>
 
   <script>
-    const API = '';  // Empty — same server se serve ho raha hai
+    const API = '';
 
-    // Pehle se logged in hai?
+    // ✅ FIXED: Agar pehle se logged in hai to CHAT pe bhejo, landing pe nahi
     if (localStorage.getItem('user')) {
-      window.location.href = '/';
+      window.location.href = '/chat';
     }
 
     // ✅ Google Button Click
@@ -172,6 +173,7 @@
           localStorage.setItem('user', data.username);
           localStorage.setItem('email', email);
           localStorage.setItem('name', name);
+          // ✅ FIXED: Login success ke baad CHAT pe bhejo
           setTimeout(() => { window.location.href = '/chat'; }, 800);
         } else {
           showMsg(data.message || "Login failed!", true);
