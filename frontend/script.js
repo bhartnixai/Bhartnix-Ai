@@ -968,4 +968,142 @@ async function runImageGen() {
   }
 }
 
+// Translate Mic Functions
+let isTranslateRecording = false;
+let translateRecognition = null;
+
+function toggleTranslateMic() {
+  if (isTranslateRecording) {
+    stopTranslateMic();
+  } else {
+    startTranslateMic();
+  }
+}
+
+function startTranslateMic() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert("Your browser doesn't support voice input! Use Chrome.");
+    return;
+  }
+  
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  translateRecognition = new SpeechRecognition();
+  
+  const sourceLang = document.getElementById("translateSource").value;
+  translateRecognition.lang = sourceLang || 'hi-IN';
+  translateRecognition.continuous = false;
+  translateRecognition.interimResults = false;
+  
+  translateRecognition.onstart = () => {
+    isTranslateRecording = true;
+    const btn = document.getElementById("micBtnTranslate");
+    if (btn) {
+      btn.style.background = "#e05c5c";
+      btn.style.color = "white";
+      btn.textContent = "⏹️";
+    }
+  };
+  
+  translateRecognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("translateInput").value = transcript;
+    stopTranslateMic();
+    setTimeout(() => runTranslate(), 100);
+  };
+  
+  translateRecognition.onerror = (event) => {
+    console.error("Translate mic error:", event.error);
+    stopTranslateMic();
+  };
+  
+  translateRecognition.onend = () => {
+    stopTranslateMic();
+  };
+  
+  translateRecognition.start();
+}
+
+function stopTranslateMic() {
+  isTranslateRecording = false;
+  const btn = document.getElementById("micBtnTranslate");
+  if (btn) {
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.textContent = "၊၊||၊";
+  }
+  if (translateRecognition) {
+    translateRecognition.stop();
+    translateRecognition = null;
+  }
+}
+
+// Transliterate Mic Functions
+let isTransliterateRecording = false;
+let transliterateRecognition = null;
+
+function toggleTransliterateMic() {
+  if (isTransliterateRecording) {
+    stopTransliterateMic();
+  } else {
+    startTransliterateMic();
+  }
+}
+
+function startTransliterateMic() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert("Your browser doesn't support voice input! Use Chrome.");
+    return;
+  }
+  
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  transliterateRecognition = new SpeechRecognition();
+  
+  const sourceLang = document.getElementById("translitSource").value;
+  transliterateRecognition.lang = sourceLang || 'hi-IN';
+  transliterateRecognition.continuous = false;
+  transliterateRecognition.interimResults = false;
+  
+  transliterateRecognition.onstart = () => {
+    isTransliterateRecording = true;
+    const btn = document.getElementById("micBtnTransliterate");
+    if (btn) {
+      btn.style.background = "#e05c5c";
+      btn.style.color = "white";
+      btn.textContent = "⏹️";
+    }
+  };
+  
+  transliterateRecognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("translitInput").value = transcript;
+    stopTransliterateMic();
+    setTimeout(() => runTransliterate(), 100);
+  };
+  
+  transliterateRecognition.onerror = (event) => {
+    console.error("Transliterate mic error:", event.error);
+    stopTransliterateMic();
+  };
+  
+  transliterateRecognition.onend = () => {
+    stopTransliterateMic();
+  };
+  
+  transliterateRecognition.start();
+}
+
+function stopTransliterateMic() {
+  isTransliterateRecording = false;
+  const btn = document.getElementById("micBtnTransliterate");
+  if (btn) {
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.textContent = "၊၊||၊";
+  }
+  if (transliterateRecognition) {
+    transliterateRecognition.stop();
+    transliterateRecognition = null;
+  }
+}
+
 window.onload = init;

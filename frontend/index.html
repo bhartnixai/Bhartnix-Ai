@@ -113,10 +113,10 @@
 
     <div class="sidebar-section" id="limitBar"></div>
 
-<div class="sidebar-section">
-  <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
-  <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
-</div>
+    <div class="sidebar-section">
+      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
+      <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
+    </div>
 
     <div class="sidebar-section" style="margin-top:auto;">
       <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
@@ -153,7 +153,7 @@
       </div>
     </div>
 
-    <!-- TRANSLATE PANEL -->
+    <!-- TRANSLATE PANEL WITH MIC -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translateSource" style="flex:1">
@@ -185,12 +185,15 @@
           <option value="sa-IN">Sanskrit</option>
         </select>
       </div>
-      <textarea id="translateInput" placeholder="Type here"></textarea>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
+        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:1.2rem; transition:all 0.2s;">၊၊||၊</button>
+      </div>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box hindi" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL -->
+    <!-- TRANSLITERATE PANEL WITH MIC -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translitSource" style="flex:1">
@@ -222,33 +225,29 @@
           <option value="sa-IN">Sanskrit (Devanagari)</option>
         </select>
       </div>
-      <textarea id="translitInput" placeholder="Type here"></textarea>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
+        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:1.2rem; transition:all 0.2s;">၊၊||၊</button>
+      </div>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box hindi" id="translitResult">Results here</div>
     </div>
 
-    <!-- IMAGE PANEL - MINIMAL, SIRF GENERATION -->
-<div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-  <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem;"></textarea>
-  <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">✨ Generate</button>
-  
-  <!-- Save button - initially hidden -->
-  <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none; background:var(--green); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer; align-self:center; gap:8px;">💾 Save Image</button>
-  
-  <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
-    <span style="color:var(--text-muted);">🖼️ Image will appear here</span>
+    <!-- IMAGE PANEL -->
+    <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
+      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem;"></textarea>
+      <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">✨ Generate</button>
+      <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none; background:var(--green); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer; align-self:center; gap:8px;">💾 Save Image</button>
+      <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
+        <span style="color:var(--text-muted);">🖼️ Image will appear here</span>
+      </div>
+    </div>
+
   </div>
 </div>
 
 <!-- HISTORY MODAL -->
-<div id="historyModal" class="modal"
-  onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal-content">
-    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
-    <div id="historyContent"></div>
-  </div>
-</div><div id="historyModal" class="modal"
-  onclick="if(event.target===this)this.style.display='none'">
+<div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content">
     <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
@@ -261,10 +260,22 @@
 
 <script src="script.js"></script>
 <script>
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (window.innerWidth <= 700) {
+      sidebar.classList.toggle('open');
+      if (overlay) overlay.classList.toggle('open');
+    } else {
+      sidebar.classList.toggle('hidden-sidebar');
+    }
+  }
+
   function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('sidebarOverlay').classList.add('open');
   }
+  
   function closeSidebar() {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('open');

@@ -971,3 +971,14 @@ html, body {
     padding: 8px 16px;
   }
 }
+
+/* Mic buttons for translate/transliterate */
+.mic-btn-translate, .mic-btn-transliterate {
+  transition: all 0.2s ease;
+}
+
+.mic-btn-translate:hover, .mic-btn-transliterate:hover {
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  transform: scale(1.02);
+}
