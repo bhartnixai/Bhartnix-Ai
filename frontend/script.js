@@ -1,7 +1,7 @@
-// === पूरा fixed script.js – यहाँ से कॉपी शुरू करें ===
 let history = [];
 
 const API = "https://bhartnix-ai-1.onrender.com/api";
+const FREE_LIMIT = 100;
 
 let currentMode = "chat";
 let chatHistory = [];
@@ -10,15 +10,10 @@ let currentUser = localStorage.getItem('user');
 let sessionId = "session_" + Date.now();
 let attachedFile = null;
 let lastInputWasMic = false;
-let currentGeneratedImage = null;
+let totalMessages = 0;
 let isPremium = false;
 
-let accessStatus = {
-  allowed: true,
-  plan: "first_month_free",
-  daysLeft: 30,
-  needTopup: false
-};
+let currentGeneratedImage = null;  // Store current image for saving
 
 const LANGS = {
   "hi-IN": "Hindi",
@@ -67,114 +62,69 @@ function init() {
       menu.style.display = "none";
     }
   });
-  checkAccessAndPremium();
+  loadLimitStatus();
   addBotMessage("How can I help you today");
-  
-  if (currentMode === "image") {
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar) sidebar.style.display = "none";
-  }
 }
 
-async function checkAccessAndPremium() {
-  console.log("Checking access for user:", currentUser);
+async function loadLimitStatus() {
   try {
-    const limitRes = await fetch(`${API}/check-limit`, {
+    const res = await fetch(`${API}/check-limit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: currentUser })
     });
-    const limitData = await limitRes.json();
-    isPremium = limitData.is_premium || false;
-    console.log("isPremium:", isPremium);
-    
-    const accessRes = await fetch(`${API}/check-access`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: currentUser })
-    });
-    const accessData = await accessRes.json();
-    accessStatus = accessData;
-    console.log("accessStatus:", accessStatus);
-    
-    updateAccessUI();
-  } catch (e) {
-    console.error("Check failed:", e);
-    const bar = document.getElementById("limitBar");
-    if (bar) bar.innerHTML = `<div style="background:#1e2535; border-radius:12px; padding:8px; text-align:center;">⚠️ Error loading plan</div>`;
-  }
+    const data = await res.json();
+    totalMessages = data.total_messages || 0;
+    isPremium = data.is_premium || false;
+    updateLimitBar(totalMessages, isPremium);
+  } catch (e) {}
 }
 
-function updateAccessUI() {
+function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
-  
-  if (isPremium === true) {
-    bar.innerHTML = `
-      <div style="background:linear-gradient(135deg, #1a2a3a, #0d1c2a); border-radius:16px; padding:12px; text-align:center; border:1px solid gold;">
+  if (premium) {
+    bar.innerHTML = `<div style="background:linear-gradient(135deg, #1a2a3a, #0d1c2a); border-radius:16px; padding:12px; text-align:center; border:1px solid gold;">
         <span style="color:gold; font-size:1rem;">👑 PREMIUM MEMBER</span>
         <div style="color:#ccc; font-size:0.7rem;">✓ Unlimited Chats</div>
-        <div style="color:#ccc; font-size:0.7rem;">✓ Priority Support</div>
-      </div>
-    `;
-    document.getElementById("chatInput").disabled = false;
-    document.getElementById("sendBtn").disabled = false;
+      </div>`;
     return;
   }
-  
-  if (accessStatus.allowed && accessStatus.plan === "first_month_free") {
-    bar.innerHTML = `
-      <div style="background:linear-gradient(135deg, #005eff, #3dd68c); border-radius:16px; padding:12px; text-align:center; color:white;">
-        <span style="font-size:1rem;">🎉 1 MONTH FREE!</span>
-        <div style="font-size:0.7rem;">${accessStatus.daysLeft} days left</div>
-        <div style="font-size:0.65rem;">Then ₹299 → 3 months FREE</div>
-      </div>
-    `;
-    document.getElementById("chatInput").disabled = false;
-    document.getElementById("sendBtn").disabled = false;
-    return;
-  }
-  
-  if (accessStatus.allowed && accessStatus.plan === "topup_free") {
-    bar.innerHTML = `
-      <div style="background:linear-gradient(135deg, #1a3a2a, #0d2a1a); border-radius:16px; padding:12px; text-align:center; border:1px solid #3dd68c;">
-        <span style="color:#3dd68c;">✅ TOP-UP ACTIVE</span>
-        <div style="color:#ccc; font-size:0.7rem;">${accessStatus.daysLeft} days left</div>
-        <div style="color:#aaa; font-size:0.65rem;">Paid ₹299 → 3 months FREE</div>
-      </div>
-    `;
-    document.getElementById("chatInput").disabled = false;
-    document.getElementById("sendBtn").disabled = false;
-    return;
-  }
-  
-  if (accessStatus.needTopup) {
-    bar.innerHTML = `
-      <div style="background:#2a1a1a; border-radius:16px; padding:12px; text-align:center; border:1px solid #e05c5c;">
-        <span style="color:#e05c5c;">⚠️ Trial Expired</span>
-        <div style="font-size:0.7rem;">Pay ₹299 → 3 months FREE</div>
-        <button onclick="showTopupDialog()" style="margin-top:8px; width:100%; background:#005eff; color:white; border:none; border-radius:8px; padding:6px; cursor:pointer;">
-          🔥 Top-up Now (₹299)
-        </button>
-      </div>
-    `;
-    document.getElementById("chatInput").disabled = true;
-    document.getElementById("sendBtn").disabled = true;
-    return;
-  }
-  
-  bar.innerHTML = `<div style="background:#1e2535; border-radius:12px; padding:8px; text-align:center;">Loading...</div>`;
+  const remaining = Math.max(0, FREE_LIMIT - total);
+  const pct = Math.min(100, (total / FREE_LIMIT) * 100);
+  const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+  bar.innerHTML = `
+    <div style="background:linear-gradient(135deg, #005eff, #3dd68c); border-radius:16px; padding:12px; text-align:center; color:white;">
+      <div style="font-size:0.8rem;">✨ FREE PLAN</div>
+      <div style="font-size:0.7rem;">${remaining} messages left</div>
+      <div style="font-size:0.65rem;">${total}/${FREE_LIMIT} used</div>
+      <button onclick="showPayment()" style="margin-top:8px; background:#fff; color:#005eff; border:none; border-radius:8px; padding:4px 8px; cursor:pointer; font-size:0.7rem;">Upgrade ₹99</button>
+    </div>
+  `;
 }
 
-function showTopupDialog() {
-  if (confirm("आपका पहला महीना FREE खत्म हो गया है।\n\n₹299 का Top-up करके अगले 3 महीने फिर से FREE एक्सेस पाएं।\n\nक्या आप आगे बढ़ना चाहेंगे?")) {
-    initiateTopupPayment();
-  }
+function showLimitReached() {
+  const messagesDiv = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "message bot";
+  div.innerHTML = `
+    <div>
+      <div class="msg-bubble" style="border:1px solid #e05c5c;background:#1a0f0f;">
+        <p style="color:#e05c5c;">🚫 Free limit finished!</p>
+        <p>You've used ${FREE_LIMIT} free messages.</p>
+        <button onclick="showPayment()" style="margin-top:8px; background:#005eff; color:white; border:none; border-radius:8px; padding:6px 12px; cursor:pointer;">⭐ Buy Premium ₹99</button>
+      </div>
+    </div>
+  `;
+  messagesDiv.appendChild(div);
+  scrollDown();
+  document.getElementById("chatInput").disabled = true;
+  document.getElementById("sendBtn").disabled = true;
 }
 
-async function initiateTopupPayment() {
+async function showPayment() {
   try {
-    const res = await fetch(`${API}/create-topup-order`, {
+    const res = await fetch(`${API}/create-order`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: currentUser })
@@ -184,15 +134,16 @@ async function initiateTopupPayment() {
       addBotMessage("Payment error: " + order.error);
       return;
     }
+
     const options = {
       key: order.key,
       amount: order.amount,
       currency: "INR",
       name: "BHARTNIX AI",
-      description: "3 Months FREE Top-up",
+      description: "Premium Plan – Unlimited Chat",
       order_id: order.order_id,
       handler: async function(response) {
-        const verifyRes = await fetch(`${API}/verify-topup`, {
+        const verifyRes = await fetch(`${API}/verify-payment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -204,10 +155,14 @@ async function initiateTopupPayment() {
         });
         const verifyData = await verifyRes.json();
         if (verifyData.success) {
-          addBotMessage("✅ Top-up successful! 3 months FREE access.");
-          checkAccessAndPremium();
+          isPremium = true;
+          totalMessages = 0;
+          updateLimitBar(0, true);
+          document.getElementById("chatInput").disabled = false;
+          document.getElementById("sendBtn").disabled = false;
+          addBotMessage("**Premium Activated!**");
         } else {
-          addBotMessage("Payment verification failed.");
+          addBotMessage("Payment verification failed. Contact support.");
         }
       },
       prefill: { name: currentUser, email: localStorage.getItem('email') || "" },
@@ -219,6 +174,9 @@ async function initiateTopupPayment() {
     addBotMessage("Payment error: " + e.message);
   }
 }
+
+// ========== REST OF YOUR EXISTING FUNCTIONS (speakText, togglePlusMenu, file upload, switchMode, sendChat, etc.) ==========
+// (I'll include the essential ones – you already have them, but to avoid any missing function, I'll keep the core ones)
 
 function speakText(text) {
   if (!('speechSynthesis' in window)) return;
@@ -258,7 +216,9 @@ function handleFileUpload(event) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const data = e.target.result;
-    attachedFile = isImage ? { type: 'image', name: file.name, data: data, dataType: file.type } : { type: 'file', name: file.name, data: data, dataType: file.type };
+    attachedFile = isImage
+      ? { type: 'image', name: file.name, data: data, dataType: file.type }
+      : { type: 'file', name: file.name, data: data, dataType: file.type };
     const oldPreview = document.getElementById("attachPreview");
     if (oldPreview) oldPreview.remove();
     showAttachPreview();
@@ -321,13 +281,9 @@ function switchMode(mode) {
 }
 
 async function sendChat() {
-  if (!accessStatus.allowed && !isPremium) {
-    if (accessStatus.needTopup) showTopupDialog();
-    else addBotMessage("Access denied. Please check your plan.");
-    return;
-  }
   const input = document.getElementById("chatInput");
   const message = input.value.trim();
+  
   if (attachedFile) {
     const typing = addTyping();
     const sendBtn = document.getElementById("sendBtn");
@@ -336,76 +292,133 @@ async function sendChat() {
       const res = await fetch(`${API}/analyze-file`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: attachedFile.data, filename: attachedFile.name, message: message || "Analyze file", username: currentUser, file_type: attachedFile.type })
+        body: JSON.stringify({
+          text: attachedFile.data,
+          filename: attachedFile.name,
+          message: message || "Is file ka analysis karo",
+          username: currentUser,
+          file_type: attachedFile.type
+        })
       });
       const data = await res.json();
       typing.remove();
       sendBtn.disabled = false;
+      if (data.error === "LIMIT_REACHED") {
+        showLimitReached();
+        removeAttach();
+        return;
+      }
       if (data.reply) {
         addUserMessage(message ? `🖼️ Image\n${message}` : `🖼️ Image`);
         addBotMessage(data.reply);
-        await fetch(`${API}/save-chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser, session_id: sessionId, message: `[File] ${message || "Analysis"}`, response: data.reply }) });
-      } else addBotMessage("File analysis failed.");
+        await fetch(`${API}/save-chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: currentUser,
+            session_id: sessionId,
+            message: `[File: ${attachedFile.name}] ${message || "File analysis"}`,
+            response: data.reply
+          })
+        });
+        await loadLimitStatus();
+      } else {
+        addBotMessage("File not analyzed! try again.");
+      }
       removeAttach();
       input.value = "";
+      return;
     } catch (err) {
       typing.remove();
       sendBtn.disabled = false;
-      addBotMessage("Error: " + err.message);
+      addBotMessage("File analysis server error! " + err.message);
+      input.value = "";
+      removeAttach();
+      return;
     }
-    return;
   }
+  
   if (!message) return;
   input.value = "";
   addUserMessage(message);
   const typing = addTyping();
+
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history: chatHistory, username: currentUser })
+      body: JSON.stringify({
+        message: message,
+        history: chatHistory,
+        username: currentUser
+      })
     });
     const data = await res.json();
     typing.remove();
-    if (!data.reply) { addBotMessage("No reply"); return; }
+    if (data.error === "LIMIT_REACHED") {
+      showLimitReached();
+      return;
+    }
+    if (!data.reply) {
+      addBotMessage("No response received.");
+      return;
+    }
     addBotMessage(data.reply);
-    chatHistory.push({ role: "user", content: message }, { role: "assistant", content: data.reply });
-    await fetch(`${API}/save-chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser, session_id: sessionId, message, response: data.reply }) });
+    chatHistory.push({ role: "user", content: message });
+    chatHistory.push({ role: "assistant", content: data.reply });
+    await fetch(`${API}/save-chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: currentUser,
+        session_id: sessionId,
+        message: message,
+        response: data.reply
+      })
+    });
+    await loadLimitStatus();
   } catch (err) {
     typing.remove();
-    addBotMessage("Server error.");
+    addBotMessage("Could not connect to the server");
+    console.error(err);
   }
 }
 
 function addUserMessage(text) {
+  const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message user";
   div.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
-  document.getElementById("messages").appendChild(div);
+  messagesDiv.appendChild(div);
   scrollDown();
 }
 
 function addBotMessage(text) {
+  const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message bot";
   div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
-  document.getElementById("messages").appendChild(div);
+  messagesDiv.appendChild(div);
   scrollDown();
-  if (lastInputWasMic) { lastInputWasMic = false; speakText(text); }
+  if (lastInputWasMic) {
+    lastInputWasMic = false;
+    speakText(text);
+  }
 }
 
 function addTyping() {
+  const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message bot";
   div.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
-  document.getElementById("messages").appendChild(div);
+  messagesDiv.appendChild(div);
   scrollDown();
   return div;
 }
 
 function scrollDown() {
-  const msgDiv = document.getElementById("messages");
-  msgDiv.scrollTop = msgDiv.scrollHeight;
+  const messagesDiv = document.getElementById("messages");
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
 function formatText(text) {
@@ -431,12 +444,13 @@ function newChat() {
   window.speechSynthesis.cancel();
   const preview = document.getElementById("attachPreview");
   if (preview) preview.remove();
-  document.getElementById("chatInput").disabled = false;
-  document.getElementById("chatInput").placeholder = "Type here";
+  const chatInput = document.getElementById("chatInput");
+  chatInput.disabled = false;
+  chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
   addBotMessage("How can I help you today");
   switchMode("chat");
-  checkAccessAndPremium();
+  loadLimitStatus();
 }
 
 async function showHistory() {
@@ -444,46 +458,67 @@ async function showHistory() {
     const res = await fetch(`${API}/history/${currentUser}`);
     const data = await res.json();
     let html = '';
-    if (!data.history || data.history.length === 0) html = '<p style="text-align:center;">No history</p>';
-    else {
+    if (!data.history || data.history.length === 0) {
+      html = '<p style="color:#7a8499; text-align:center;">Koi history nahi mili!</p>';
+    } else {
       window._historyData = data.history.reverse();
-      window._historyData.forEach((s, i) => {
-        const firstMsg = s.messages[0];
-        html += `<div onclick="loadSession(${i})" style="margin-bottom:12px;padding:12px;background:#1e2535;border-radius:8px;cursor:pointer;">
-          <b>💬 ${s.messages.length} msgs</b><br>${firstMsg.message.substring(0,60)}...<br><small>${s.started_at}</small>
+      window._historyData.forEach((session, i) => {
+        const firstMsg = session.messages[0];
+        const count = session.messages.length;
+        html += `<div onclick="loadSession(${i})" style="margin-bottom:12px;padding:12px;background:#1e2535;border:1px solid #2a3347;border-radius:8px;cursor:pointer;">
+          <p style="color:#4f8ef7;"><b>💬 ${count} messages</b></p>
+          <p>${firstMsg.message.substring(0, 60)}${firstMsg.message.length > 60 ? '...' : ''}</p>
+          <small style="color:#7a8499;">${session.started_at}</small>
         </div>`;
       });
     }
     document.getElementById('historyContent').innerHTML = html;
     document.getElementById('historyModal').style.display = 'flex';
-  } catch(e) { alert('Error loading history'); }
+  } catch (e) {
+    alert('History did not load');
+  }
 }
 
-function loadSession(idx) {
-  const session = window._historyData[idx];
+function loadSession(index) {
+  const session = window._historyData[index];
   document.getElementById('historyModal').style.display = 'none';
   document.getElementById("messages").innerHTML = "";
   chatHistory = [];
   session.messages.forEach(m => {
     addUserMessage(m.message);
     addBotMessage(m.response);
-    chatHistory.push({ role: "user", content: m.message }, { role: "assistant", content: m.response });
+    chatHistory.push({ role: "user", content: m.message });
+    chatHistory.push({ role: "assistant", content: m.response });
   });
   switchMode("chat");
 }
 
 async function deleteAllHistory() {
-  if (!confirm("Delete all history?")) return;
+  if (!confirm("⚠️ Saari history delete ho jayegi! Confirm karo?")) return;
   try {
-    const res = await fetch(`${API}/delete-history`, { method: "POST", headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser }) });
+    const res = await fetch(`${API}/delete-history`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: currentUser })
+    });
     const data = await res.json();
-    if (data.success) { alert("Deleted"); document.getElementById('historyModal').style.display = 'none'; newChat(); }
-    else alert("Failed");
-  } catch(e) { alert("Error"); }
+    if (data.success) {
+      alert("✅ All history deleted!");
+      document.getElementById('historyModal').style.display = 'none';
+      newChat();
+    } else {
+      alert("❌ Delete failed: " + (data.message || "Unknown error"));
+    }
+  } catch (e) {
+    alert("❌ Error: " + e.message);
+  }
 }
 
 function saveGeneratedImage() {
-  if (!currentGeneratedImage) { alert("No image"); return; }
+  if (!currentGeneratedImage) {
+    alert("No image to save! Generate an image first.");
+    return;
+  }
   const link = document.createElement('a');
   link.href = currentGeneratedImage;
   link.download = `bhartnix_ai_${Date.now()}.png`;
@@ -494,34 +529,55 @@ async function runTranslate() {
   const input = document.getElementById("translateInput").value.trim();
   const source = document.getElementById("translateSource").value;
   const target = document.getElementById("translateTarget").value;
-  if (!input) return;
   const resultBox = document.getElementById("translateResult");
+  if (!input) return;
   resultBox.textContent = "Translating...";
   try {
-    const res = await fetch(`${API}/sarvam/translate`, { method: "POST", headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input, source, target }) });
+    const res = await fetch(`${API}/sarvam/translate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input, source, target })
+    });
     const data = await res.json();
-    resultBox.textContent = data.translated_text || data.error || "Error";
-  } catch(e) { resultBox.textContent = "Error"; }
+    resultBox.textContent = data.translated_text || data.error || "No result";
+  } catch (e) {
+    resultBox.textContent = "Error: " + e.message;
+  }
 }
 
 async function runTransliterate() {
   const input = document.getElementById("translitInput").value.trim();
   const source = document.getElementById("translitSource").value;
   const target = document.getElementById("translitTarget").value;
-  if (!input) return;
   const resultBox = document.getElementById("translitResult");
+  if (!input) return;
   resultBox.textContent = "Processing...";
   try {
-    const res = await fetch(`${API}/sarvam/transliterate`, { method: "POST", headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input, source, target }) });
+    const res = await fetch(`${API}/sarvam/transliterate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input, source, target })
+    });
     const data = await res.json();
-    resultBox.textContent = data.transliterated_text || data.error || "Error";
-  } catch(e) { resultBox.textContent = "Error"; }
+    resultBox.textContent = data.transliterated_text || data.error || "No result";
+  } catch (e) {
+    resultBox.textContent = "Error: " + e.message;
+  }
 }
 
-let isRecording = false, recognition = null;
-function toggleMic() { isRecording ? stopMic() : startMic(); }
+let isRecording = false;
+let recognition = null;
+
+function toggleMic() {
+  if (isRecording) stopMic();
+  else startMic();
+}
+
 function startMic() {
-  if (!('webkitSpeechRecognition' in window)) { alert("Mic not supported"); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert("Tumhara browser mic support nahi karta! Chrome use karo.");
+    return;
+  }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
   recognition.lang = selectedLang || 'hi-IN';
@@ -529,21 +585,24 @@ function startMic() {
   recognition.interimResults = false;
   recognition.onstart = () => {
     isRecording = true;
-    const btn = document.getElementById("micBtn");
-    btn.classList.add("recording");
-    btn.textContent = "⏹️";
+    document.getElementById("micBtn").classList.add("recording");
+    document.getElementById("micBtn").textContent = "⏹️";
   };
-  recognition.onresult = (e) => {
-    const transcript = e.results[0][0].transcript;
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
     document.getElementById("chatInput").value = transcript;
     stopMic();
     lastInputWasMic = true;
     sendChat();
   };
-  recognition.onerror = () => stopMic();
-  recognition.onend = () => stopMic();
+  recognition.onerror = (event) => {
+    stopMic();
+    addBotMessage("Mic error: " + event.error);
+  };
+  recognition.onend = () => { stopMic(); };
   recognition.start();
 }
+
 function stopMic() {
   isRecording = false;
   const btn = document.getElementById("micBtn");
@@ -559,83 +618,154 @@ async function runImageGen() {
   currentGeneratedImage = null;
   if (!prompt) {
     const resultBox = document.getElementById("imageResult");
-    resultBox.innerHTML = "⚠️ Enter prompt";
-    setTimeout(() => resultBox.innerHTML = "Image will appear here", 2000);
+    resultBox.innerHTML = "⚠️ Type first!";
+    resultBox.style.color = "#e05c5c";
+    setTimeout(() => {
+      resultBox.innerHTML = "🖼️ Image will appear here";
+      resultBox.style.color = "";
+    }, 2000);
     return;
   }
   const resultBox = document.getElementById("imageResult");
-  resultBox.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div><p>Generating...</p>`;
+  resultBox.innerHTML = `<div style="text-align:center"><div class="typing-indicator" style="margin:0 auto"><span></span><span></span><span></span></div><p>Generating image...</p></div>`;
   try {
-    const res = await fetch(`${API}/generate-image`, { method: "POST", headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, username: currentUser }) });
+    const res = await fetch(`${API}/generate-image`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, username: currentUser })
+    });
     const data = await res.json();
-    if (data.error) { resultBox.innerHTML = `❌ ${data.error}`; return; }
+    if (data.error) {
+      resultBox.innerHTML = `❌ ${data.error}`;
+      return;
+    }
     if (data.image) {
       currentGeneratedImage = `data:image/jpeg;base64,${data.image}`;
-      resultBox.innerHTML = `<img src="${currentGeneratedImage}" style="max-width:100%; max-height:300px; border-radius:12px;" onclick="window.open(this.src)"><p>Click to enlarge</p>`;
+      resultBox.innerHTML = `<div style="text-align:center"><img src="${currentGeneratedImage}" style="max-width:100%; max-height:300px; border-radius:12px; cursor:pointer;" onclick="window.open(this.src, '_blank')"><p>✨ Click to enlarge</p></div>`;
       if (saveBtn) saveBtn.style.display = "flex";
     } else if (data.image_url) {
       currentGeneratedImage = data.image_url;
-      resultBox.innerHTML = `<img src="${currentGeneratedImage}" style="max-width:100%;" onclick="window.open(this.src)">`;
+      resultBox.innerHTML = `<div style="text-align:center"><img src="${currentGeneratedImage}" style="max-width:100%; max-height:300px; border-radius:12px;" onclick="window.open(this.src)"><p>Click to enlarge</p></div>`;
       if (saveBtn) saveBtn.style.display = "flex";
-    } else resultBox.innerHTML = "Failed";
+    } else {
+      resultBox.innerHTML = "❌ Image not generated. Try again!";
+    }
     input.value = "";
-  } catch(e) { resultBox.innerHTML = "Server error"; }
+  } catch (e) {
+    resultBox.innerHTML = `❌ Server error: ${e.message}`;
+  }
 }
 
-let isTranslateRecording = false, translateRecognition = null;
-function toggleTranslateMic() { isTranslateRecording ? stopTranslateMic() : startTranslateMic(); }
+let isTranslateRecording = false;
+let translateRecognition = null;
+
+function toggleTranslateMic() {
+  if (isTranslateRecording) stopTranslateMic();
+  else startTranslateMic();
+}
+
 function startTranslateMic() {
-  if (!('webkitSpeechRecognition' in window)) { alert("Mic not supported"); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert("Your browser doesn't support voice input! Use Chrome.");
+    return;
+  }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   translateRecognition = new SpeechRecognition();
-  translateRecognition.lang = document.getElementById("translateSource").value || 'hi-IN';
+  const sourceLang = document.getElementById("translateSource").value;
+  translateRecognition.lang = sourceLang || 'hi-IN';
+  translateRecognition.continuous = false;
+  translateRecognition.interimResults = false;
   translateRecognition.onstart = () => {
     isTranslateRecording = true;
     const btn = document.getElementById("micBtnTranslate");
-    if (btn) { btn.style.background = "#e05c5c"; btn.textContent = "⏹️"; }
+    if (btn) {
+      btn.style.background = "#e05c5c";
+      btn.style.color = "white";
+      btn.textContent = "⏹️";
+    }
   };
-  translateRecognition.onresult = (e) => {
-    document.getElementById("translateInput").value = e.results[0][0].transcript;
+  translateRecognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("translateInput").value = transcript;
     stopTranslateMic();
     setTimeout(() => runTranslate(), 100);
   };
-  translateRecognition.onerror = () => stopTranslateMic();
-  translateRecognition.onend = () => stopTranslateMic();
+  translateRecognition.onerror = (event) => {
+    console.error("Translate mic error:", event.error);
+    stopTranslateMic();
+  };
+  translateRecognition.onend = () => { stopTranslateMic(); };
   translateRecognition.start();
 }
+
 function stopTranslateMic() {
   isTranslateRecording = false;
   const btn = document.getElementById("micBtnTranslate");
-  if (btn) { btn.style.background = ""; btn.textContent = "🎤"; }
-  if (translateRecognition) { translateRecognition.stop(); translateRecognition = null; }
+  if (btn) {
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.textContent = "၊၊||၊";
+  }
+  if (translateRecognition) {
+    translateRecognition.stop();
+    translateRecognition = null;
+  }
 }
 
-let isTransliterateRecording = false, transliterateRecognition = null;
-function toggleTransliterateMic() { isTransliterateRecording ? stopTransliterateMic() : startTransliterateMic(); }
+let isTransliterateRecording = false;
+let transliterateRecognition = null;
+
+function toggleTransliterateMic() {
+  if (isTransliterateRecording) stopTransliterateMic();
+  else startTransliterateMic();
+}
+
 function startTransliterateMic() {
-  if (!('webkitSpeechRecognition' in window)) { alert("Mic not supported"); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert("Your browser doesn't support voice input! Use Chrome.");
+    return;
+  }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   transliterateRecognition = new SpeechRecognition();
-  transliterateRecognition.lang = document.getElementById("translitSource").value || 'hi-IN';
+  const sourceLang = document.getElementById("translitSource").value;
+  transliterateRecognition.lang = sourceLang || 'hi-IN';
+  transliterateRecognition.continuous = false;
+  transliterateRecognition.interimResults = false;
   transliterateRecognition.onstart = () => {
     isTransliterateRecording = true;
     const btn = document.getElementById("micBtnTransliterate");
-    if (btn) { btn.style.background = "#e05c5c"; btn.textContent = "⏹️"; }
+    if (btn) {
+      btn.style.background = "#e05c5c";
+      btn.style.color = "white";
+      btn.textContent = "⏹️";
+    }
   };
-  transliterateRecognition.onresult = (e) => {
-    document.getElementById("translitInput").value = e.results[0][0].transcript;
+  transliterateRecognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("translitInput").value = transcript;
     stopTransliterateMic();
     setTimeout(() => runTransliterate(), 100);
   };
-  transliterateRecognition.onerror = () => stopTransliterateMic();
-  transliterateRecognition.onend = () => stopTransliterateMic();
+  transliterateRecognition.onerror = (event) => {
+    console.error("Transliterate mic error:", event.error);
+    stopTransliterateMic();
+  };
+  transliterateRecognition.onend = () => { stopTransliterateMic(); };
   transliterateRecognition.start();
 }
+
 function stopTransliterateMic() {
   isTransliterateRecording = false;
   const btn = document.getElementById("micBtnTransliterate");
-  if (btn) { btn.style.background = ""; btn.textContent = "🎤"; }
-  if (transliterateRecognition) { transliterateRecognition.stop(); transliterateRecognition = null; }
+  if (btn) {
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.textContent = "၊၊||၊";
+  }
+  if (transliterateRecognition) {
+    transliterateRecognition.stop();
+    transliterateRecognition = null;
+  }
 }
 
 window.onload = init;
