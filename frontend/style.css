@@ -982,8 +982,3 @@ html, body {
   border-color: var(--accent) !important;
   transform: scale(1.02);
 }
-
-#limitBar {
-  margin-bottom: 12px;
-  min-height: 100px;
-}

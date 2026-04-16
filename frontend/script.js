@@ -63,7 +63,6 @@ function init() {
     }
   });
   loadLimitStatus();
-  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
   
   // Ensure correct sidebar visibility on page load
   if (currentMode === "image") {
@@ -693,7 +692,6 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
   switchMode("chat"); 
 }
 
