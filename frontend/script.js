@@ -10,8 +10,9 @@ let sessionId = "session_" + Date.now();
 let attachedFile = null;
 let lastInputWasMic = false;
 let currentGeneratedImage = null;
+let isPremium = false;  // Premium status from backend
 
-// नया Variable – Access Status के लिए
+// Access Status
 let accessStatus = {
   allowed: true,
   plan: "first_month_free",
@@ -66,8 +67,8 @@ function init() {
       menu.style.display = "none";
     }
   });
-  checkAccessStatus();
-  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
+  checkAccessAndPremium();
+  addBotMessage("How can I help you today");
   
   if (currentMode === "image") {
     const sidebar = document.getElementById("sidebar");
@@ -75,19 +76,30 @@ function init() {
   }
 }
 
-// ========== नया Access Check Function ==========
-async function checkAccessStatus() {
+// Combined function to check both access and premium status
+async function checkAccessAndPremium() {
   try {
-    const res = await fetch(`${API}/check-access`, {
+    // Get premium status from /api/check-limit
+    const limitRes = await fetch(`${API}/check-limit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: currentUser })
     });
-    const data = await res.json();
-    accessStatus = data;
+    const limitData = await limitRes.json();
+    isPremium = limitData.is_premium || false;
+    
+    // Get access status from /api/check-access
+    const accessRes = await fetch(`${API}/check-access`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: currentUser })
+    });
+    const accessData = await accessRes.json();
+    accessStatus = accessData;
+    
     updateAccessUI();
   } catch (e) {
-    console.error("Access check failed:", e);
+    console.error("Check failed:", e);
   }
 }
 
@@ -95,28 +107,67 @@ function updateAccessUI() {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   
-  if (accessStatus.allowed) {
-    if (accessStatus.plan === "first_month_free") {
-      bar.innerHTML = `<div style="background:#e8ecf3; border-radius:12px; padding:8px; text-align:center;">
-        <span style="color:#005eff;">🎉 First Month FREE!</span>
-        <div style="font-size:0.7rem;">${accessStatus.daysLeft} days remaining</div>
-      </div>`;
-    } else if (accessStatus.plan === "topup_free") {
-      bar.innerHTML = `<div style="background:#e8ecf3; border-radius:12px; padding:8px; text-align:center;">
-        <span style="color:#3dd68c;">✅ Top-up Active</span>
-        <div style="font-size:0.7rem;">${accessStatus.daysLeft} days remaining</div>
-      </div>`;
-    }
-  } else if (accessStatus.needTopup) {
-    bar.innerHTML = `<div style="background:#e8ecf3; border-radius:12px; padding:8px; text-align:center;">
-      <span style="color:#e05c5c;">⚠️ Free trial expired</span>
-      <button onclick="showTopupDialog()" style="display:block; width:100%; margin-top:8px; background:#005eff; color:white; border:none; border-radius:8px; padding:6px; cursor:pointer;">
-        ₹299 Top-up → 3 Months FREE
-      </button>
-    </div>`;
+  // Case 1: Premium User
+  if (isPremium === true) {
+    bar.innerHTML = `
+      <div style="background:linear-gradient(135deg, #1a2a3a, #0d1c2a); border-radius:16px; padding:12px; text-align:center; border:1px solid gold;">
+        <span style="color:gold; font-size:1rem;">👑 PREMIUM MEMBER</span>
+        <div style="color:#ccc; font-size:0.7rem; margin-top:4px;">✓ Unlimited Chats</div>
+        <div style="color:#ccc; font-size:0.7rem;">✓ Priority Support</div>
+      </div>
+    `;
+    // Enable chat
+    document.getElementById("chatInput").disabled = false;
+    document.getElementById("sendBtn").disabled = false;
+    return;
+  }
+  
+  // Case 2: First Month FREE (New user)
+  if (accessStatus.allowed && accessStatus.plan === "first_month_free") {
+    bar.innerHTML = `
+      <div style="background:linear-gradient(135deg, #005eff, #3dd68c); border-radius:16px; padding:12px; text-align:center; color:white;">
+        <span style="font-size:1rem;">🎉 1 MONTH FREE!</span>
+        <div style="font-size:0.7rem; margin-top:4px;">${accessStatus.daysLeft} days remaining</div>
+        <div style="font-size:0.65rem; margin-top:2px;">After that ₹299 → 3 months FREE</div>
+      </div>
+    `;
+    document.getElementById("chatInput").disabled = false;
+    document.getElementById("sendBtn").disabled = false;
+    return;
+  }
+  
+  // Case 3: Top-up Active (Paid ₹299)
+  if (accessStatus.allowed && accessStatus.plan === "topup_free") {
+    bar.innerHTML = `
+      <div style="background:linear-gradient(135deg, #1a3a2a, #0d2a1a); border-radius:16px; padding:12px; text-align:center; border:1px solid #3dd68c;">
+        <span style="color:#3dd68c; font-size:1rem;">✅ TOP-UP ACTIVE</span>
+        <div style="color:#ccc; font-size:0.7rem; margin-top:4px;">${accessStatus.daysLeft} days remaining</div>
+        <div style="color:#aaa; font-size:0.65rem;">Paid ₹299 → 3 months FREE</div>
+      </div>
+    `;
+    document.getElementById("chatInput").disabled = false;
+    document.getElementById("sendBtn").disabled = false;
+    return;
+  }
+  
+  // Case 4: Trial Expired – Need Top-up
+  if (accessStatus.needTopup) {
+    bar.innerHTML = `
+      <div style="background:#2a1a1a; border-radius:16px; padding:12px; text-align:center; border:1px solid #e05c5c;">
+        <span style="color:#e05c5c; font-size:1rem;">⚠️ Trial Expired</span>
+        <div style="font-size:0.7rem; margin-top:4px;">Pay ₹299 → 3 months FREE</div>
+        <button onclick="showTopupDialog()" style="margin-top:8px; width:100%; background:#005eff; color:white; border:none; border-radius:8px; padding:6px; cursor:pointer;">
+          🔥 Top-up Now (₹299)
+        </button>
+      </div>
+    `;
     document.getElementById("chatInput").disabled = true;
     document.getElementById("sendBtn").disabled = true;
+    return;
   }
+  
+  // Fallback
+  bar.innerHTML = `<div style="background:#1e2535; border-radius:16px; padding:12px; text-align:center;">Loading...</div>`;
 }
 
 function showTopupDialog() {
@@ -159,9 +210,7 @@ async function initiateTopupPayment() {
         const verifyData = await verifyRes.json();
         if (verifyData.success) {
           addBotMessage("✅ Top-up successful! You have 3 months FREE access.");
-          checkAccessStatus();
-          document.getElementById("chatInput").disabled = false;
-          document.getElementById("sendBtn").disabled = false;
+          checkAccessAndPremium();
         } else {
           addBotMessage("Payment verification failed. Contact support.");
         }
@@ -289,8 +338,8 @@ function switchMode(mode) {
 }
 
 async function sendChat() {
-  // पहले Access Check करो
-  if (!accessStatus.allowed) {
+  // Access check
+  if (!accessStatus.allowed && !isPremium) {
     if (accessStatus.needTopup) {
       showTopupDialog();
     } else {
@@ -455,9 +504,9 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  addBotMessage("How can I help you todayㅤㅤㅤㅤㅤㅤㅤ");
+  addBotMessage("How can I help you today");
   switchMode("chat"); 
-  checkAccessStatus();
+  checkAccessAndPremium();
 }
 
 async function showHistory() {
