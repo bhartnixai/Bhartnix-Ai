@@ -30,6 +30,27 @@ const LANGS = {
   "sa-IN": "Sanskrit"
 };
 
+// ========== WELCOME MESSAGE FUNCTIONS ==========
+function showWelcomeMessage() {
+  const messagesDiv = document.getElementById("messages");
+  if (!messagesDiv) return;
+  // Remove existing welcome message if any
+  const existing = document.getElementById("welcomeMsg");
+  if (existing) existing.remove();
+  // Create new centered welcome message
+  const welcomeDiv = document.createElement("div");
+  welcomeDiv.id = "welcomeMsg";
+  welcomeDiv.className = "welcome-message";
+  welcomeDiv.innerText = "How can I help you today?";
+  messagesDiv.appendChild(welcomeDiv);
+}
+
+function hideWelcomeMessage() {
+  const welcome = document.getElementById("welcomeMsg");
+  if (welcome) welcome.remove();
+}
+// ==============================================
+
 function init() {
   if (!currentUser) {
     window.location.href = '/login';
@@ -63,6 +84,9 @@ function init() {
     }
   });
   loadLimitStatus();
+  
+  // Show welcome message instead of a bot message
+  showWelcomeMessage();
   
   // Ensure correct sidebar visibility on page load
   if (currentMode === "image") {
@@ -435,6 +459,9 @@ async function sendChat() {
   const input = document.getElementById("chatInput");
   const message = input.value.trim();
   
+  // Hide welcome message as soon as user sends something
+  hideWelcomeMessage();
+  
   if (attachedFile) {
     const typing = addTyping();
     const sendBtn = document.getElementById("sendBtn");
@@ -692,6 +719,8 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
+  // Show welcome message again
+  showWelcomeMessage();
   switchMode("chat"); 
 }
 
@@ -737,6 +766,8 @@ function loadSession(index) {
     chatHistory.push({ role: "user", content: m.message });
     chatHistory.push({ role: "model", content: m.response });
   });
+  // When loading a session, there are messages, so no welcome message needed
+  hideWelcomeMessage();
   switchMode("chat");
 }
 
