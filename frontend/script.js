@@ -250,13 +250,28 @@ async function showPayment() {
 
 function speakText(text) {
   if (!('speechSynthesis' in window)) return;
+  
+  // Cancel any ongoing speech
   window.speechSynthesis.cancel();
+  
   const cleanText = text
     .replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s/g, '')
     .trim();
+    
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.rate = 1.3;
-  utterance.pitch = 1.1;
+  
+  // ✅ Detect if mobile device
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  
+  // ✅ Set different rate for mobile vs desktop
+  if (isMobile) {
+    utterance.rate = 0.85;   // Slower for mobile
+    utterance.pitch = 0.95;   // Slightly lower pitch for mobile
+  } else {
+    utterance.rate = 1.2;     // Normal for desktop
+    utterance.pitch = 1.1;
+  }
+  
   utterance.lang = selectedLang || 'hi-IN';
 
   function setVoiceAndSpeak() {
@@ -278,7 +293,8 @@ function speakText(text) {
     window.speechSynthesis.speak(utterance);
   }
 
-  setVoiceAndSpeak();
+  // Small delay to ensure cancel is processed
+  setTimeout(setVoiceAndSpeak, 50);
 }
 
 function togglePlusMenu() {
