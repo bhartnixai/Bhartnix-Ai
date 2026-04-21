@@ -1,15 +1,11 @@
 {
-  "name": "BHARTNIX AI",
-  "short_name": "Bhartnix",
-  "start_url": "/",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "standalone",
-  "background_color": "#f0f4ff",
-  "theme_color": "#4f8ef7",
-  "icons": [
-    {
-      "src": "logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    }
-  ]
+  "name": "bhartnix-ai-1.onrender",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "bhartnix-ai-1.onrender",
+  "start_url": "https://bhartnix-ai-1.onrender.com",
+  "theme_color": "#ffffff"
 }
