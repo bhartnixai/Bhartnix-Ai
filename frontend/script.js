@@ -34,10 +34,8 @@ const LANGS = {
 function showWelcomeMessage() {
   const messagesDiv = document.getElementById("messages");
   if (!messagesDiv) return;
-  // Remove existing welcome message if any
   const existing = document.getElementById("welcomeMsg");
   if (existing) existing.remove();
-  // Create new centered welcome message
   const welcomeDiv = document.createElement("div");
   welcomeDiv.id = "welcomeMsg";
   welcomeDiv.className = "welcome-message";
@@ -48,6 +46,15 @@ function showWelcomeMessage() {
 function hideWelcomeMessage() {
   const welcome = document.getElementById("welcomeMsg");
   if (welcome) welcome.remove();
+}
+
+// ========== FIX SPACING FUNCTION ==========
+function fixSpacing(text) {
+  // Fix English spaced letters: "B H A R T N I X" → "BHARTNIX"
+  let fixed = text.replace(/([A-Za-z])\s+(?=[A-Za-z])/g, '$1');
+  // Fix Hindi spaced letters: "आ ई" → "आई"
+  fixed = fixed.replace(/([\u0900-\u097F])\s+(?=[\u0900-\u097F])/g, '$1');
+  return fixed;
 }
 // ==============================================
 
@@ -84,28 +91,21 @@ function init() {
     }
   });
   loadLimitStatus();
-  
-  // Show welcome message instead of a bot message
   showWelcomeMessage();
   
-  // Ensure correct sidebar visibility on page load
   if (currentMode === "image") {
     const sidebar = document.getElementById("sidebar");
     if (sidebar) sidebar.style.display = "none";
   }
 }
 
-// ========== TOGGLE SIDEBAR FOR DESKTOP & MOBILE ==========
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
-  
   if (window.innerWidth <= 700) {
-    // Mobile: use open class for slide animation
     sidebar.classList.toggle('open');
     if (overlay) overlay.classList.toggle('open');
   } else {
-    // Desktop: directly hide/show using hidden-sidebar class
     sidebar.classList.toggle('hidden-sidebar');
   }
 }
@@ -113,7 +113,6 @@ function toggleSidebar() {
 function openSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
-  
   if (window.innerWidth <= 700) {
     sidebar.classList.add('open');
     if (overlay) overlay.classList.add('open');
@@ -125,7 +124,6 @@ function openSidebar() {
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
-  
   if (window.innerWidth <= 700) {
     sidebar.classList.remove('open');
     if (overlay) overlay.classList.remove('open');
@@ -193,7 +191,6 @@ function showLimitReached() {
 async function showPayment() {
   const btn = document.querySelector('[onclick="showPayment()"]');
   if (btn) btn.disabled = true;
-
   try {
     const res = await fetch(`${API}/create-order`, {
       method: "POST",
@@ -205,7 +202,6 @@ async function showPayment() {
       addBotMessage("Payment not started: " + order.error);
       return;
     }
-
     const options = {
       key: order.key,
       amount: order.amount,
@@ -240,7 +236,6 @@ async function showPayment() {
       prefill: { name: currentUser, email: localStorage.getItem('email') || "" },
       theme: { color: "#4f8ef7" }
     };
-
     const rzp = new Razorpay(options);
     rzp.open();
   } catch (e) {
@@ -250,28 +245,19 @@ async function showPayment() {
 
 function speakText(text) {
   if (!('speechSynthesis' in window)) return;
-  
-  // Cancel any ongoing speech
   window.speechSynthesis.cancel();
-  
   const cleanText = text
     .replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s/g, '')
     .trim();
-    
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  
-  // ✅ Detect if mobile device
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  
-  // ✅ Set different rate for mobile vs desktop
   if (isMobile) {
-    utterance.rate = 0.85;   // Slower for mobile
-    utterance.pitch = 0.95;   // Slightly lower pitch for mobile
+    utterance.rate = 0.85;
+    utterance.pitch = 0.95;
   } else {
-    utterance.rate = 1.2;     // Normal for desktop
+    utterance.rate = 1.2;
     utterance.pitch = 1.1;
   }
-  
   utterance.lang = selectedLang || 'hi-IN';
 
   function setVoiceAndSpeak() {
@@ -292,8 +278,6 @@ function speakText(text) {
     if (chosenVoice) utterance.voice = chosenVoice;
     window.speechSynthesis.speak(utterance);
   }
-
-  // Small delay to ensure cancel is processed
   setTimeout(setVoiceAndSpeak, 50);
 }
 
@@ -317,12 +301,8 @@ function handleFileUpload(event) {
     attachedFile = isImage
       ? { type: 'image', name: file.name, data: data, dataType: file.type }
       : { type: 'file', name: file.name, data: data, dataType: file.type };
-    
     const oldPreview = document.getElementById("attachPreview");
-    if (oldPreview) {
-      oldPreview.remove();
-    }
-    
+    if (oldPreview) oldPreview.remove();
     showAttachPreview();
   };
   if (isImage) reader.readAsDataURL(file);
@@ -332,14 +312,12 @@ function handleFileUpload(event) {
 
 function showAttachPreview() {
   let preview = document.getElementById("attachPreview");
-  
   if (!preview) {
     preview = document.createElement("div");
     preview.id = "attachPreview";
     const inputArea = document.querySelector(".input-area");
     inputArea.insertBefore(preview, inputArea.firstChild);
   }
-  
   if (attachedFile.type === 'image') {
     preview.innerHTML = `
       <img src="${attachedFile.data}" style="height:32px; width:32px; border-radius:6px; object-fit:cover;">
@@ -352,7 +330,6 @@ function showAttachPreview() {
       <button onclick="window.removeAttach()">✕</button>
     `;
   }
-  
   preview.style.display = "flex";
   document.getElementById("chatInput").placeholder = "Type here";
 }
@@ -360,47 +337,34 @@ function showAttachPreview() {
 function removeAttach() {
   attachedFile = null;
   const preview = document.getElementById("attachPreview");
-  if (preview) {
-    preview.remove();
-  }
+  if (preview) preview.remove();
   document.getElementById("chatInput").placeholder = "Type here";
 }
-
 window.removeAttach = removeAttach;
 
 function switchMode(mode) {
   currentMode = mode;
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
   document.getElementById(`btn-${mode}`).classList.add("active");
-  
   const chatPanel = document.getElementById("panel-chat");
-  if (chatPanel) {
-    chatPanel.style.display = mode === "chat" ? "flex" : "none";
-  }
-  
+  if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
   const panels = ["panel-translate", "panel-transliterate", "panel-image"];
   panels.forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
-  
   if (mode !== "chat") {
     const target = document.getElementById(`panel-${mode}`);
     if (target) target.classList.remove("hidden");
   }
-  
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
-  
   if (mode === "image") {
     if (sidebar) sidebar.style.display = "none";
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
-    if (sidebar && window.innerWidth > 700) {
-      // Only restore on desktop, mobile handles via class
-      if (!sidebar.classList.contains('hidden-sidebar')) {
-        sidebar.style.display = "flex";
-      }
+    if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) {
+      sidebar.style.display = "flex";
     } else if (sidebar && window.innerWidth <= 700) {
       sidebar.style.display = "flex";
     }
@@ -418,12 +382,10 @@ async function generateImageAndShow(prompt) {
     });
     const data = await res.json();
     typing.remove();
-    
     if (data.error) {
       addBotMessage("❌ " + data.error);
       return;
     }
-    
     if (data.image) {
       const messagesDiv = document.getElementById("messages");
       const div = document.createElement("div");
@@ -473,16 +435,14 @@ async function generateImageAndShow(prompt) {
 
 async function sendChat() {
   const input = document.getElementById("chatInput");
-  const message = input.value.trim();
+  const originalMessage = input.value.trim();
   
-  // Hide welcome message as soon as user sends something
   hideWelcomeMessage();
   
   if (attachedFile) {
     const typing = addTyping();
     const sendBtn = document.getElementById("sendBtn");
     sendBtn.disabled = true;
-    
     try {
       const res = await fetch(`${API}/analyze-file`, {
         method: "POST",
@@ -490,47 +450,40 @@ async function sendChat() {
         body: JSON.stringify({
           text: attachedFile.data,
           filename: attachedFile.name,
-          message: message || "Is file ka analysis karo",
+          message: originalMessage || "Is file ka analysis karo",
           username: currentUser,
           file_type: attachedFile.type
         })
       });
-      
       const data = await res.json();
       typing.remove();
       sendBtn.disabled = false;
-      
       if (data.error === "LIMIT_REACHED") {
         showLimitReached();
         removeAttach();
         return;
       }
-      
       if (data.reply) {
-        const userMsg = message ? `🖼️ Image\n\n${message}` : `🖼️ Image`;
+        const userMsg = originalMessage ? `🖼️ Image\n\n${originalMessage}` : `🖼️ Image`;
         addUserMessage(userMsg);
         addBotMessage(data.reply);
-        
         await fetch(`${API}/save-chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             username: currentUser,
             session_id: sessionId,
-            message: `[File: ${attachedFile.name}] ${message || "File analysis"}`,
+            message: `[File: ${attachedFile.name}] ${originalMessage || "File analysis"}`,
             response: data.reply
           })
         });
-        
         await loadLimitStatus();
       } else {
         addBotMessage("File not analyzed! try again.");
       }
-      
       removeAttach();
       input.value = "";
       return;
-      
     } catch (err) {
       typing.remove();
       sendBtn.disabled = false;
@@ -542,10 +495,13 @@ async function sendChat() {
     }
   }
   
-  if (!message) return;
+  if (!originalMessage) return;
+  
+  // ✅ Fix spacing issue
+  const fixedMessage = fixSpacing(originalMessage);
   
   input.value = "";
-  addUserMessage(message);
+  addUserMessage(originalMessage);  // Show what user typed
   const typing = addTyping();
 
   try {
@@ -553,7 +509,7 @@ async function sendChat() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: message,
+        message: fixedMessage,  // Send fixed message to API
         history: chatHistory,
         username: currentUser
       })
@@ -573,7 +529,7 @@ async function sendChat() {
     }
 
     addBotMessage(data.reply);
-    chatHistory.push({ role: "user", content: message });
+    chatHistory.push({ role: "user", content: fixedMessage });
     chatHistory.push({ role: "assistant", content: data.reply });
 
     await fetch(`${API}/save-chat`, {
@@ -582,7 +538,7 @@ async function sendChat() {
       body: JSON.stringify({
         username: currentUser,
         session_id: sessionId,
-        message: message,
+        message: fixedMessage,
         response: data.reply
       })
     });
@@ -735,7 +691,6 @@ function newChat() {
   chatInput.disabled = false;
   chatInput.placeholder = "Type here";
   document.getElementById("sendBtn").disabled = false;
-  // Show welcome message again
   showWelcomeMessage();
   switchMode("chat"); 
 }
@@ -782,26 +737,21 @@ function loadSession(index) {
     chatHistory.push({ role: "user", content: m.message });
     chatHistory.push({ role: "model", content: m.response });
   });
-  // When loading a session, there are messages, so no welcome message needed
   hideWelcomeMessage();
   switchMode("chat");
 }
 
-// ========== DELETE ALL HISTORY ==========
 async function deleteAllHistory() {
   if (!confirm("⚠️ Saari history delete ho jayegi! Confirm karo?")) {
     return;
   }
-  
   try {
     const res = await fetch(`${API}/delete-history`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: currentUser })
     });
-    
     const data = await res.json();
-    
     if (data.success) {
       alert("✅ All history deleted!");
       document.getElementById('historyModal').style.display = 'none';
@@ -814,13 +764,11 @@ async function deleteAllHistory() {
   }
 }
 
-// ========== SAVE GENERATED IMAGE ==========
 function saveGeneratedImage() {
   if (!currentGeneratedImage) {
     alert("No image to save! Generate an image first.");
     return;
   }
-  
   if (currentGeneratedImage.startsWith('data:') || currentGeneratedImage.includes('base64')) {
     const link = document.createElement('a');
     link.href = currentGeneratedImage;
@@ -935,11 +883,9 @@ function stopMic() {
 async function runImageGen() {
   const input = document.getElementById("imageInput");
   const prompt = input.value.trim();
-  
   const saveBtn = document.getElementById("saveImageBtn");
   if (saveBtn) saveBtn.style.display = "none";
   currentGeneratedImage = null;
-  
   if (!prompt) {
     const resultBox = document.getElementById("imageResult");
     resultBox.innerHTML = "⚠️ Type first!";
@@ -950,7 +896,6 @@ async function runImageGen() {
     }, 2000);
     return;
   }
-  
   const resultBox = document.getElementById("imageResult");
   resultBox.innerHTML = `
     <div style="text-align:center">
@@ -960,21 +905,17 @@ async function runImageGen() {
       <p style="margin-top:8px; font-size:0.75rem; color:#7a8499">Generating image...</p>
     </div>
   `;
-  
   try {
     const res = await fetch(`${API}/generate-image`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt, username: currentUser })
     });
-    
     const data = await res.json();
-    
     if (data.error) {
       resultBox.innerHTML = `❌ ${data.error}`;
       return;
     }
-    
     if (data.image) {
       currentGeneratedImage = `data:image/jpeg;base64,${data.image}`;
       resultBox.innerHTML = `
@@ -1004,25 +945,19 @@ async function runImageGen() {
     } else {
       resultBox.innerHTML = "❌ Image not generated. Try again!";
     }
-    
     input.value = "";
-    
   } catch (e) {
     resultBox.innerHTML = `❌ Server error: ${e.message}`;
     console.error(e);
   }
 }
 
-// Translate Mic Functions
 let isTranslateRecording = false;
 let translateRecognition = null;
 
 function toggleTranslateMic() {
-  if (isTranslateRecording) {
-    stopTranslateMic();
-  } else {
-    startTranslateMic();
-  }
+  if (isTranslateRecording) stopTranslateMic();
+  else startTranslateMic();
 }
 
 function startTranslateMic() {
@@ -1030,15 +965,12 @@ function startTranslateMic() {
     alert("Your browser doesn't support voice input! Use Chrome.");
     return;
   }
-  
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   translateRecognition = new SpeechRecognition();
-  
   const sourceLang = document.getElementById("translateSource").value;
   translateRecognition.lang = sourceLang || 'hi-IN';
   translateRecognition.continuous = false;
   translateRecognition.interimResults = false;
-  
   translateRecognition.onstart = () => {
     isTranslateRecording = true;
     const btn = document.getElementById("micBtnTranslate");
@@ -1048,23 +980,17 @@ function startTranslateMic() {
       btn.textContent = "⏹️";
     }
   };
-  
   translateRecognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript;
     document.getElementById("translateInput").value = transcript;
     stopTranslateMic();
     setTimeout(() => runTranslate(), 100);
   };
-  
   translateRecognition.onerror = (event) => {
     console.error("Translate mic error:", event.error);
     stopTranslateMic();
   };
-  
-  translateRecognition.onend = () => {
-    stopTranslateMic();
-  };
-  
+  translateRecognition.onend = () => { stopTranslateMic(); };
   translateRecognition.start();
 }
 
@@ -1082,16 +1008,12 @@ function stopTranslateMic() {
   }
 }
 
-// Transliterate Mic Functions
 let isTransliterateRecording = false;
 let transliterateRecognition = null;
 
 function toggleTransliterateMic() {
-  if (isTransliterateRecording) {
-    stopTransliterateMic();
-  } else {
-    startTransliterateMic();
-  }
+  if (isTransliterateRecording) stopTransliterateMic();
+  else startTransliterateMic();
 }
 
 function startTransliterateMic() {
@@ -1099,15 +1021,12 @@ function startTransliterateMic() {
     alert("Your browser doesn't support voice input! Use Chrome.");
     return;
   }
-  
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   transliterateRecognition = new SpeechRecognition();
-  
   const sourceLang = document.getElementById("translitSource").value;
   transliterateRecognition.lang = sourceLang || 'hi-IN';
   transliterateRecognition.continuous = false;
   transliterateRecognition.interimResults = false;
-  
   transliterateRecognition.onstart = () => {
     isTransliterateRecording = true;
     const btn = document.getElementById("micBtnTransliterate");
@@ -1117,23 +1036,17 @@ function startTransliterateMic() {
       btn.textContent = "⏹️";
     }
   };
-  
   transliterateRecognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript;
     document.getElementById("translitInput").value = transcript;
     stopTransliterateMic();
     setTimeout(() => runTransliterate(), 100);
   };
-  
   transliterateRecognition.onerror = (event) => {
     console.error("Transliterate mic error:", event.error);
     stopTransliterateMic();
   };
-  
-  transliterateRecognition.onend = () => {
-    stopTransliterateMic();
-  };
-  
+  transliterateRecognition.onend = () => { stopTransliterateMic(); };
   transliterateRecognition.start();
 }
 
