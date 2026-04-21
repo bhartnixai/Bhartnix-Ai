@@ -1,11 +1,18 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
+  "name": "BHARTNIX AI",
+  "short_name": "BHARTNIX",
+  "description": "India's own AI assistant for 12+ languages with voice, file upload, and image generation.",
   "display": "standalone",
-  "name": "bhartnix-ai-1.onrender",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "bhartnix-ai-1.onrender",
+  "background_color": "#f0f4ff",
   "start_url": "https://bhartnix-ai-1.onrender.com",
-  "theme_color": "#ffffff"
+  "theme_color": "#005eff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "72x72 96x96 128x128 192x192 256x256 384x384 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
