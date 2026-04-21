@@ -246,7 +246,9 @@ async function showPayment() {
 function speakText(text) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const cleanText = text
+    const cleanText = text
+    .replace(/BHARTNIX AI/gi, 'Bhartnix A I')
+    .replace(/BHARTNIX/gi, 'Bhartnix')
     .replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s/g, '')
     .trim();
   const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -415,7 +417,7 @@ async function generateImageAndShow(prompt) {
                  onclick="window.open(this.src, '_blank')"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
             <p style="display:none; color:#e05c5c; margin-top:8px;">
-              ❌ Image load nahi hui! 
+              ❌ Image not loaded! 
               <a href="${data.image_url}" target="_blank">Yahan click karo</a>
             </p>
           </div>
@@ -424,7 +426,7 @@ async function generateImageAndShow(prompt) {
       messagesDiv.appendChild(div);
       scrollDown();
     } else {
-      addBotMessage("Image generate nahi hui. Try again!");
+      addBotMessage("Image not generated. Try again!");
     }
   } catch (e) {
     typing.remove();
@@ -580,7 +582,7 @@ function addImageFromUrl(url, prompt) {
              onload="this.style.background=''"
              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
         <p style="display:none;color:#e05c5c;margin-top:8px">
-          ❌ Image load nahi hui!
+          ❌ Image not loaded!
           <a href="${url}" target="_blank" style="color:#4f8ef7">Yahan click karo</a>
         </p>
       </div>
@@ -786,7 +788,7 @@ function saveGeneratedImage() {
         link.click();
         URL.revokeObjectURL(url);
       })
-      .catch(() => alert("❌ Image save nahi hui! Right-click karke save karo."));
+      .catch(() => alert("❌ Image not saved! Right-click and save."));
   }
   else {
     alert("❌ Cannot save this image format.");
@@ -845,7 +847,7 @@ function toggleMic() {
 
 function startMic() {
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    alert("Tumhara browser mic support nahi karta! Chrome use karo.");
+    alert("Your browser does not support Mic! use Chrome.");
     return;
   }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
