@@ -57,33 +57,13 @@ function fixSpacing(text) {
 
 // ========== CHECK IF WEB SEARCH IS NEEDED ==========
 function needsWebSearch(message) {
-  const msg = message.toLowerCase();
-
-  const noSearchKeywords = [
-    'what month', 'current month', 'today date', 'current date',
-    'what day', 'day of week',
-    // Hindi equivalents kept for voice input compatibility
-    'kaun sa mahina', 'mahina', 'aaj ki tarikh', 'kaun sa din'
+  const keywords = [
+    'aaj', 'today', 'news', 'latest', 'current', 'kal', 'aaj ka',
+    'आज', 'कल', 'खबर', 'ताजा', 'who is', 'what is', 'weather',
+    'score', 'match', 'mukhya mantri', 'cm', 'minister', 'election',
+    'new', 'update', 'breaking', 'result', 'winner', 'price', 'stock'
   ];
-
-  const searchKeywords = [
-    'news', 'latest', 'breaking', "today's", 'yesterday',
-    'mukhya mantri', 'cm', 'minister', 'election',
-    'weather', 'score', 'match', 'result', 'winner',
-    'price', 'stock', 'share market',
-    // Hindi equivalents kept for voice input compatibility
-    'khabar', 'taza', 'mausam', 'chunav'
-  ];
-
-  for (const kw of noSearchKeywords) {
-    if (msg.includes(kw)) return false;
-  }
-
-  for (const kw of searchKeywords) {
-    if (msg.includes(kw)) return true;
-  }
-
-  return false;
+  return keywords.some(keyword => message.toLowerCase().includes(keyword));
 }
 
 // ========== ADD BOT MESSAGE WITH ID (for temporary messages) ==========
