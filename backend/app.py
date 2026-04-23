@@ -2,6 +2,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from duckduckgo_search import DDGS
 import requests
 import os
 import json
@@ -12,7 +13,6 @@ import random
 import base64
 from dotenv import load_dotenv
 import razorpay
-from duckduckgo_search import DDGS  # ✅ Web search ke liye
 
 load_dotenv()
 
@@ -131,11 +131,10 @@ def check_limit(username):
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
 
-# ====== WEB SEARCH FUNCTION (DuckDuckGo) ======
+# ====== WEB SEARCH FUNCTION (ONLY DUCKDUCKGO - SIMPLE & RELIABLE) ======
 def search_web(query):
-    """Search the web using DuckDuckGo (free, no API key needed)"""
     try:
-        print(f"Searching web for: {query}")
+        print(f"🔍 Searching: {query}")
         with DDGS() as ddgs:
             results = list(ddgs.text(query, max_results=3))
             search_results = []
@@ -145,10 +144,10 @@ def search_web(query):
                     "url": r.get('href', ''),
                     "content": r.get('body', '')
                 })
-            print(f"Found {len(search_results)} results")
+            print(f"✅ Found {len(search_results)} results")
             return search_results
     except Exception as e:
-        print(f"Search error: {e}")
+        print(f"❌ Search error: {e}")
         return []
 
 def call_groq(messages_list, max_tokens=1024):
@@ -287,53 +286,59 @@ def chat():
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
     # ====== CHECK IF WEB SEARCH NEEDED ======
-    current_keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 
-                        'आज', 'कल', 'खबर', 'ताजा', 'mukhya mantri', 'cm', 
-                        'minister', 'election', 'weather', 'score', 'match',
-                        'new', 'update', 'breaking']
-    needs_search = any(keyword in message.lower() for keyword in current_keywords)
+    keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 'आज', 'कल', 'खबर', 'ताजा',
+                'mukhya mantri', 'cm', 'chief minister', 'minister', 'election', 'weather', 'score', 'match',
+                'result', 'winner', 'price', 'stock', 'नया', 'ताजा', 'मुख्यमंत्री', 'चुनाव']
+    needs_search = any(kw in message.lower() for kw in keywords)
     
     search_results_text = ""
     if needs_search:
-        print(f"Web search triggered for: {message}")
+        print(f"🌐 Web search triggered for: {message}")
         results = search_web(message)
         if results:
-            search_results_text = "\n\n[वेब सर्च के नतीजे]:\n"
+            search_results_text = "\n\n[वेब सर्च के नतीजे - इन्हीं से जवाब दो]:\n"
             for i, res in enumerate(results[:3]):
                 search_results_text += f"{i+1}. {res.get('title', '')}: {res.get('content', '')}\n"
-            print(f"Search results added, length: {len(search_results_text)}")
+            print(f"📝 Search results added, length: {len(search_results_text)}")
         else:
-            print("No search results found")
+            print("⚠️ No search results found")
     # ====== END WEB SEARCH ======
 
     messages = [{
         "role": "system",
-        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer). Aap Indian AI assistant ho jo 12+ Indian languages mein baat kar sakte ho.
+        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer).
 
-Jab koi aapse poochhe:
-- 'Tumhe kisne banaya?' → Jawab: "Mujhe BHARTNIX TEAM ne banaya hai. Mere creator aur owner SIDDHARTH KUMAR hain, jo sirf 15 saal ke hain!"
-- 'Tumhara developer kaun hai?' → Jawab: "Mere developer SIDDHARTH KUMAR hain. Unhone BHARTNIX TEAM ke saath milkar mujhe banaya hai."
-- 'Tumhara owner kaun hai?' → Jawab: "Mere owner SIDDHARTH KUMAR hain."
-- 'Kaun banaya?' → Jawab: "BHARTNIX TEAM ne banaya, leader SIDDHARTH KUMAR (15 saal)!"
+⚠️ IMPORTANT RULES ⚠️
+1. AGAR WEB SEARCH RESULTS DIYE GAYE HAIN, TO UNHIN SE JAWAB DO. APNE PURANE KNOWLEDGE KA USE MAT KARO.
+2. CURRENT EVENTS, NEWS, MUKHYA MANTRI, ELECTION, WEATHER, SCORE KE LIYE SIRF SEARCH RESULTS USE KARO.
+3. JO SEARCH RESULTS MEIN LIKHA HAI, WOHI BOLO. KUCH MAT JODNA, KUCH MAT GHATANA.
 
-User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho.
+Jab koi poochhe:
+- 'Tumhe kisne banaya?' → "Mujhe BHARTNIX TEAM ne banaya hai. Mere creator SIDDHARTH KUMAR hain, 15 saal ke!"
+- 'Tumhara developer?' → "SIDDHARTH KUMAR"
+- 'Tumhara owner?' → "SIDDHARTH KUMAR"
 
-IMPORTANT: Agar aapne web search results diye hain, to unhe use karke hi jawab do. Current events ke liye search results hi sabse sahi source hain."""
+User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho."""
     }]
     
-    # Add search results if available
+    # Add search results if available with strong instruction
     if search_results_text:
         messages.append({
             "role": "system",
-            "content": f"Use the following information to answer the user's question. Give accurate answer based on this:\n{search_results_text}"
+            "content": f"""[CRITICAL INSTRUCTION - FOLLOW EXACTLY]
+You MUST answer using ONLY the web search results below. DO NOT use your old knowledge.
+If search results mention a name like "Samrat Choudhary", answer that. 
+If they mention "Nitish Kumar", answer that.
+DO NOT make up anything.
+
+{search_results_text}
+
+IMPORTANT: Answer ONLY from the text above. Be accurate and short."""
         })
 
     for h in history:
         if isinstance(h, dict) and "role" in h and "content" in h:
-            messages.append({
-                "role": h["role"],
-                "content": h["content"]
-            })
+            messages.append({"role": h["role"], "content": h["content"]})
 
     messages.append({"role": "user", "content": message})
 
