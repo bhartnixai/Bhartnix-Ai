@@ -13,7 +13,7 @@ let lastInputWasMic = false;
 let totalMessages = 0;
 let isPremium = false;
 
-let currentGeneratedImage = null;  // Store current image for saving
+let currentGeneratedImage = null;
 
 const LANGS = {
   "hi-IN": "Hindi",
@@ -50,13 +50,44 @@ function hideWelcomeMessage() {
 
 // ========== FIX SPACING FUNCTION ==========
 function fixSpacing(text) {
-  // Fix English spaced letters: "B H A R T N I X" → "BHARTNIX"
   let fixed = text.replace(/([A-Za-z])\s+(?=[A-Za-z])/g, '$1');
-  // Fix Hindi spaced letters: "आ ई" → "आई"
   fixed = fixed.replace(/([\u0900-\u097F])\s+(?=[\u0900-\u097F])/g, '$1');
   return fixed;
 }
-// ==============================================
+
+// ========== CHECK IF WEB SEARCH NEEDED ==========
+function needsWebSearch(message) {
+  const keywords = [
+    'aaj', 'today', 'news', 'latest', 'current', 'kal', 'aaj ka',
+    'आज', 'कल', 'खबर', 'ताजा', 'who is', 'what is', 'weather',
+    'score', 'match', 'mukhya mantri', 'cm', 'minister', 'election',
+    'new', 'update', 'breaking', 'result', 'winner', 'price', 'stock'
+  ];
+  return keywords.some(keyword => message.toLowerCase().includes(keyword));
+}
+
+// ========== ADD BOT MESSAGE WITH ID ==========
+function addBotMessageWithId(text) {
+  const messagesDiv = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "message bot";
+  const id = "msg_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6);
+  div.id = id;
+  const formatted = formatText(text);
+  div.innerHTML = `<div class="msg-bubble">${formatted}</div>`;
+  messagesDiv.appendChild(div);
+  scrollDown();
+  if (lastInputWasMic) {
+    lastInputWasMic = false;
+    speakText(text);
+  }
+  return id;
+}
+
+function removeMessageById(id) {
+  const msg = document.getElementById(id);
+  if (msg) msg.remove();
+}
 
 function init() {
   if (!currentUser) {
@@ -246,7 +277,7 @@ async function showPayment() {
 function speakText(text) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-    const cleanText = text
+  const cleanText = text
     .replace(/BHARTNIX AI/gi, 'Bhartnix A I')
     .replace(/BHARTNIX/gi, 'Bhartnix')
     .replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s/g, '')
@@ -435,6 +466,7 @@ async function generateImageAndShow(prompt) {
   }
 }
 
+// ========== MAIN SEND CHAT FUNCTION WITH SEARCH INDICATOR ==========
 async function sendChat() {
   const input = document.getElementById("chatInput");
   const originalMessage = input.value.trim();
@@ -499,11 +531,17 @@ async function sendChat() {
   
   if (!originalMessage) return;
   
-  // ✅ Fix spacing issue
   const fixedMessage = fixSpacing(originalMessage);
   
   input.value = "";
-  addUserMessage(originalMessage);  // Show what user typed
+  addUserMessage(originalMessage);
+  
+  // 🔥 Check if web search is needed and show indicator
+  let searchMsgId = null;
+  if (needsWebSearch(originalMessage)) {
+    searchMsgId = addBotMessageWithId("🔍 Searching the web for latest information...");
+  }
+  
   const typing = addTyping();
 
   try {
@@ -511,13 +549,19 @@ async function sendChat() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: fixedMessage,  // Send fixed message to API
+        message: fixedMessage,
         history: chatHistory,
         username: currentUser
       })
     });
 
     const data = await res.json();
+    
+    // Remove searching indicator if it exists
+    if (searchMsgId) {
+      removeMessageById(searchMsgId);
+    }
+    
     typing.remove();
 
     if (data.error === "LIMIT_REACHED") {
@@ -548,6 +592,9 @@ async function sendChat() {
     await loadLimitStatus();
 
   } catch (err) {
+    if (searchMsgId) {
+      removeMessageById(searchMsgId);
+    }
     typing.remove();
     addBotMessage("Could not connect to the server");
     console.error(err);
@@ -636,11 +683,7 @@ function addBotMessage(text) {
   const div = document.createElement("div");
   div.className = "message bot";
   const formatted = formatText(text);
-  div.innerHTML = `
-    <div>
-      <div class="msg-bubble">${formatted}</div>
-    </div>
-  `;
+  div.innerHTML = `<div class="msg-bubble">${formatted}</div>`;
   messagesDiv.appendChild(div);
   scrollDown();
   if (lastInputWasMic) {
