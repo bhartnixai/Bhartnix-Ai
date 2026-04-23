@@ -14,6 +14,14 @@ import base64
 from dotenv import load_dotenv
 import razorpay
 
+# ====== OLLAMA WEB SEARCH ======
+try:
+    import ollama
+    OLLAMA_AVAILABLE = True
+except ImportError:
+    OLLAMA_AVAILABLE = False
+    print("Warning: ollama library not installed. Web search will use DuckDuckGo fallback.")
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -27,6 +35,8 @@ SARVAM_BASE_URL = "https://api.sarvam.ai"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
+
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY")
 
 FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
@@ -131,6 +141,38 @@ def check_limit(username):
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
 
+# ====== WEB SEARCH FUNCTION (Ollama + Fallback) ======
+def search_web(query):
+    """Search the web using Ollama API (or fallback to DuckDuckGo)"""
+    results = []
+    
+    # Try Ollama first if available
+    if OLLAMA_AVAILABLE and OLLAMA_API_KEY:
+        try:
+            # Set API key for Ollama
+            ollama_client = ollama.Client(host='https://api.ollama.com')
+            response = ollama_client.web_search(query)
+            results = response.get("results", [])
+            if results:
+                return results[:3]
+        except Exception as e:
+            logging.error(f"Ollama search error: {e}")
+    
+    # Fallback to DuckDuckGo
+    try:
+        with DDGS() as ddgs:
+            ddgs_results = list(ddgs.text(query, max_results=3))
+            for r in ddgs_results:
+                results.append({
+                    "title": r.get('title', ''),
+                    "url": r.get('href', ''),
+                    "content": r.get('body', '')
+                })
+    except Exception as e:
+        logging.error(f"DuckDuckGo search error: {e}")
+    
+    return results
+
 def call_groq(messages_list, max_tokens=1024):
     try:
         res = requests.post(
@@ -167,7 +209,6 @@ def call_groq(messages_list, max_tokens=1024):
 # ====== FRONTEND SERVE ======
 @app.route("/")
 def landing():
-    """Landing page - pehle yeh dikhega"""
     return send_from_directory(FRONTEND_DIR, 'landing.html')
 
 @app.route("/chat")
@@ -255,7 +296,7 @@ def check_limit_route():
         "remaining": max(0, FREE_LIMIT - total) if not is_premium else 999999
     })
 
-# ====== CHAT ======
+# ====== CHAT WITH WEB SEARCH ======
 @app.route("/api/gemini/chat", methods=["POST"])
 def chat():
     data = request.json
@@ -267,9 +308,26 @@ def chat():
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
+    # Check if web search is needed
+    search_keywords = ['aaj', 'today', 'news', 'latest', 'new', 'current', 
+                       'kal', 'aaj ka', 'आज', 'कल', 'खबर', 'ताजा', 
+                       'who is', 'what is', 'weather', 'score', 'match',
+                       'mukhya mantri', 'cm', 'minister', 'election']
+    needs_search = any(keyword in message.lower() for keyword in search_keywords)
+    
+    search_results_text = ""
+    if needs_search:
+        results = search_web(message)
+        if results:
+            search_results_text = "\n\n[Web Search Results]:\n"
+            for i, res in enumerate(results[:3]):
+                title = res.get('title', 'No title')
+                content = res.get('content', 'No content')[:500]
+                search_results_text += f"{i+1}. {title}: {content}\n"
+
     messages = [{
-    "role": "system",
-    "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer). Aap Indian AI assistant ho jo 12+ Indian languages mein baat kar sakte ho.
+        "role": "system",
+        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer). Aap Indian AI assistant ho jo 12+ Indian languages mein baat kar sakte ho.
 
 Jab koi aapse poochhe:
 - 'Tumhe kisne banaya?' → Jawab: "Mujhe BHARTNIX TEAM ne banaya hai. Mere creator aur owner SIDDHARTH KUMAR hain, jo sirf 15 saal ke hain!"
@@ -277,8 +335,17 @@ Jab koi aapse poochhe:
 - 'Tumhara owner kaun hai?' → Jawab: "Mere owner SIDDHARTH KUMAR hain."
 - 'Kaun banaya?' → Jawab: "BHARTNIX TEAM ne banaya, leader SIDDHARTH KUMAR (15 saal)!"
 
-User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho."""
-}]
+User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho.
+
+IMPORTANT: Agar user koi current affair, news, ya real-time information puche, toh web search results use karke updated answer do."""
+    }]
+    
+    # Add search results if available
+    if search_results_text:
+        messages.append({
+            "role": "system",
+            "content": f"Use the information below to answer the user's question. Be accurate and cite the source if needed:\n{search_results_text}"
+        })
 
     for h in history:
         if isinstance(h, dict) and "role" in h and "content" in h:
@@ -359,7 +426,7 @@ def history(username):
         return jsonify({"history": sessions})
     return jsonify({"history": []})
 
-# ====== IMAGE GENERATE (Hugging Face) ======
+# ====== IMAGE GENERATE ======
 @app.route("/api/generate-image", methods=["POST"])
 def generate_image():
     data = request.json
@@ -369,8 +436,6 @@ def generate_image():
         return jsonify({"error": "Prompt is required"})
     
     try:
-        import requests
-        
         CLOUDFLARE_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
         CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
         
@@ -526,36 +591,13 @@ def set_premium():
     update_user(username, update)
     return jsonify({"success": True})
 
-# ====== WEB SEARCH ======
+# ====== WEB SEARCH API (Direct endpoint) ======
 @app.route("/api/web-search", methods=["POST"])
-def web_search():
+def web_search_endpoint():
     data = request.json
     query = data.get("query", "")
-    username = data.get("username", "")
-
-    limited, total = check_limit(username)
-    if limited:
-        return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
-
-    try:
-        with DDGS() as ddgs:
-            results = list(ddgs.text(query, max_results=3))
-        context = ""
-        for r in results:
-            context += f"Title: {r['title']}\nSummary: {r['body']}\n\n"
-
-        messages = [
-            {"role": "system", "content": "Aap BHARTNIX AI hain. Search results ke basis par jawab do. User ki language mein jawab do."},
-            {"role": "user", "content": f"Search Results:\n{context}\n\nSawaal: {query}"}
-        ]
-
-        reply, error = call_groq(messages)
-        if reply:
-            return jsonify({"reply": reply, "searched": True})
-        else:
-            return jsonify({"reply": "Search nahi ho paya! Dobara try karo."})
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    results = search_web(query)
+    return jsonify({"results": results})
 
 # ====== PAYMENT ======
 @app.route("/api/create-order", methods=["POST"])
