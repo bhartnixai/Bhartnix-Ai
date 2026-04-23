@@ -998,3 +998,45 @@ html, body {
   background: transparent;
   pointer-events: none;
 }
+
+/* ===== CUSTOM HAMBURGER ICON ===== */
+.hamburger-btn.custom {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+
+.hamburger-btn.custom .line {
+  height: 3px;
+  background-color: var(--text);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+/* पहली लाइन – पूरी */
+.hamburger-btn.custom .top {
+  width: 100%;
+}
+
+/* दूसरी लाइन – छोटी, थोड़ी दायें से शुरू */
+.hamburger-btn.custom .middle {
+  width: 55%;
+}
+
+/* तीसरी लाइन – पूरी */
+.hamburger-btn.custom .bottom {
+  width: 100%;
+}
+
+/* Hover पर रंग बदले */
+.hamburger-btn.custom:hover .line {
+  background-color: var(--accent);
+}
