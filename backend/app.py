@@ -14,6 +14,25 @@ import base64
 from dotenv import load_dotenv
 import razorpay
 
+# ====== WEB SEARCH FUNCTION ======
+from duckduckgo_search import DDGS
+def search_web(query):
+    """Search the web using DuckDuckGo (free, no API key needed)"""
+    try:
+        with DDGS() as ddgs:
+            results = list(ddgs.text(query, max_results=3))
+            search_results = []
+            for r in results:
+                search_results.append({
+                    "title": r.get('title', ''),
+                    "url": r.get('href', ''),
+                    "content": r.get('body', '')
+                })
+            return search_results
+    except Exception as e:
+        print(f"Search error: {e}")
+        return []
+
 # ====== OLLAMA WEB SEARCH ======
 try:
     import ollama
@@ -308,12 +327,10 @@ def chat():
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
-    # Check if web search is needed
-    search_keywords = ['aaj', 'today', 'news', 'latest', 'new', 'current', 
-                       'kal', 'aaj ka', 'आज', 'कल', 'खबर', 'ताजा', 
-                       'who is', 'what is', 'weather', 'score', 'match',
-                       'mukhya mantri', 'cm', 'minister', 'election']
-    needs_search = any(keyword in message.lower() for keyword in search_keywords)
+    # ====== WEB SEARCH ======
+    current_keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 'आज', 'कल', 'खबर', 'ताजा', 
+                        'mukhya mantri', 'cm', 'minister', 'election', 'weather', 'score', 'match']
+    needs_search = any(keyword in message.lower() for keyword in current_keywords)
     
     search_results_text = ""
     if needs_search:
@@ -321,9 +338,8 @@ def chat():
         if results:
             search_results_text = "\n\n[Web Search Results]:\n"
             for i, res in enumerate(results[:3]):
-                title = res.get('title', 'No title')
-                content = res.get('content', 'No content')[:500]
-                search_results_text += f"{i+1}. {title}: {content}\n"
+                search_results_text += f"{i+1}. {res.get('title', '')}: {res.get('content', '')}\n"
+    # ====== END WEB SEARCH ======
 
     messages = [{
         "role": "system",
@@ -335,16 +351,14 @@ Jab koi aapse poochhe:
 - 'Tumhara owner kaun hai?' → Jawab: "Mere owner SIDDHARTH KUMAR hain."
 - 'Kaun banaya?' → Jawab: "BHARTNIX TEAM ne banaya, leader SIDDHARTH KUMAR (15 saal)!"
 
-User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho.
-
-IMPORTANT: Agar user koi current affair, news, ya real-time information puche, toh web search results use karke updated answer do."""
+User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho."""
     }]
     
     # Add search results if available
     if search_results_text:
         messages.append({
             "role": "system",
-            "content": f"Use the information below to answer the user's question. Be accurate and cite the source if needed:\n{search_results_text}"
+            "content": f"Use the following information to answer the user's question. Be accurate:\n{search_results_text}"
         })
 
     for h in history:
