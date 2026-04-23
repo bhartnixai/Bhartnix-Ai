@@ -2,7 +2,6 @@ import logging
 logging.basicConfig(level=logging.INFO)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from duckduckgo_search import DDGS
 import requests
 import os
 import json
@@ -13,33 +12,7 @@ import random
 import base64
 from dotenv import load_dotenv
 import razorpay
-
-# ====== WEB SEARCH FUNCTION ======
-from duckduckgo_search import DDGS
-def search_web(query):
-    """Search the web using DuckDuckGo (free, no API key needed)"""
-    try:
-        with DDGS() as ddgs:
-            results = list(ddgs.text(query, max_results=3))
-            search_results = []
-            for r in results:
-                search_results.append({
-                    "title": r.get('title', ''),
-                    "url": r.get('href', ''),
-                    "content": r.get('body', '')
-                })
-            return search_results
-    except Exception as e:
-        print(f"Search error: {e}")
-        return []
-
-# ====== OLLAMA WEB SEARCH ======
-try:
-    import ollama
-    OLLAMA_AVAILABLE = True
-except ImportError:
-    OLLAMA_AVAILABLE = False
-    print("Warning: ollama library not installed. Web search will use DuckDuckGo fallback.")
+from duckduckgo_search import DDGS  # ✅ Web search ke liye
 
 load_dotenv()
 
@@ -54,8 +27,6 @@ SARVAM_BASE_URL = "https://api.sarvam.ai"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
-
-OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY")
 
 FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
@@ -160,37 +131,25 @@ def check_limit(username):
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
 
-# ====== WEB SEARCH FUNCTION (Ollama + Fallback) ======
+# ====== WEB SEARCH FUNCTION (DuckDuckGo) ======
 def search_web(query):
-    """Search the web using Ollama API (or fallback to DuckDuckGo)"""
-    results = []
-    
-    # Try Ollama first if available
-    if OLLAMA_AVAILABLE and OLLAMA_API_KEY:
-        try:
-            # Set API key for Ollama
-            ollama_client = ollama.Client(host='https://api.ollama.com')
-            response = ollama_client.web_search(query)
-            results = response.get("results", [])
-            if results:
-                return results[:3]
-        except Exception as e:
-            logging.error(f"Ollama search error: {e}")
-    
-    # Fallback to DuckDuckGo
+    """Search the web using DuckDuckGo (free, no API key needed)"""
     try:
+        print(f"Searching web for: {query}")
         with DDGS() as ddgs:
-            ddgs_results = list(ddgs.text(query, max_results=3))
-            for r in ddgs_results:
-                results.append({
+            results = list(ddgs.text(query, max_results=3))
+            search_results = []
+            for r in results:
+                search_results.append({
                     "title": r.get('title', ''),
                     "url": r.get('href', ''),
                     "content": r.get('body', '')
                 })
+            print(f"Found {len(search_results)} results")
+            return search_results
     except Exception as e:
-        logging.error(f"DuckDuckGo search error: {e}")
-    
-    return results
+        print(f"Search error: {e}")
+        return []
 
 def call_groq(messages_list, max_tokens=1024):
     try:
@@ -327,18 +286,24 @@ def chat():
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
-    # ====== WEB SEARCH ======
-    current_keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 'आज', 'कल', 'खबर', 'ताजा', 
-                        'mukhya mantri', 'cm', 'minister', 'election', 'weather', 'score', 'match']
+    # ====== CHECK IF WEB SEARCH NEEDED ======
+    current_keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 
+                        'आज', 'कल', 'खबर', 'ताजा', 'mukhya mantri', 'cm', 
+                        'minister', 'election', 'weather', 'score', 'match',
+                        'new', 'update', 'breaking']
     needs_search = any(keyword in message.lower() for keyword in current_keywords)
     
     search_results_text = ""
     if needs_search:
+        print(f"Web search triggered for: {message}")
         results = search_web(message)
         if results:
-            search_results_text = "\n\n[Web Search Results]:\n"
+            search_results_text = "\n\n[वेब सर्च के नतीजे]:\n"
             for i, res in enumerate(results[:3]):
                 search_results_text += f"{i+1}. {res.get('title', '')}: {res.get('content', '')}\n"
+            print(f"Search results added, length: {len(search_results_text)}")
+        else:
+            print("No search results found")
     # ====== END WEB SEARCH ======
 
     messages = [{
@@ -351,14 +316,16 @@ Jab koi aapse poochhe:
 - 'Tumhara owner kaun hai?' → Jawab: "Mere owner SIDDHARTH KUMAR hain."
 - 'Kaun banaya?' → Jawab: "BHARTNIX TEAM ne banaya, leader SIDDHARTH KUMAR (15 saal)!"
 
-User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho."""
+User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho.
+
+IMPORTANT: Agar aapne web search results diye hain, to unhe use karke hi jawab do. Current events ke liye search results hi sabse sahi source hain."""
     }]
     
     # Add search results if available
     if search_results_text:
         messages.append({
             "role": "system",
-            "content": f"Use the following information to answer the user's question. Be accurate:\n{search_results_text}"
+            "content": f"Use the following information to answer the user's question. Give accurate answer based on this:\n{search_results_text}"
         })
 
     for h in history:
@@ -604,14 +571,6 @@ def set_premium():
         update["premium_expiry"] = None
     update_user(username, update)
     return jsonify({"success": True})
-
-# ====== WEB SEARCH API (Direct endpoint) ======
-@app.route("/api/web-search", methods=["POST"])
-def web_search_endpoint():
-    data = request.json
-    query = data.get("query", "")
-    results = search_web(query)
-    return jsonify({"results": results})
 
 # ====== PAYMENT ======
 @app.route("/api/create-order", methods=["POST"])
