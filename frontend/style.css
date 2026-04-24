@@ -1040,29 +1040,3 @@ html, body {
 .hamburger-btn.custom:hover .line {
   background-color: var(--accent);
 }
-
-/* ===== LOGOUT BUTTON IN SIDEBAR ===== */
-.logout-btn {
-  background: transparent !important;
-  border: 1px solid var(--border) !important;
-  color: var(--accent2) !important;
-  width: 100%;
-  padding: 8px 12px !important;
-  border-radius: var(--radius-sm) !important;
-  font-size: 0.75rem !important;
-  font-weight: 500 !important;
-  cursor: pointer;
-  transition: var(--transition);
-  margin-top: 8px;
-}
-
-.logout-btn:hover {
-  background: var(--accent2) !important;
-  color: white !important;
-  border-color: var(--accent2) !important;
-}
-
-/* Remove old header logout button styling if any */
-.header-right button {
-  display: none !important;
-}
