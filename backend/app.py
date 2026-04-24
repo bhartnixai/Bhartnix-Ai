@@ -289,55 +289,46 @@ def chat():
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
-    # ====== CHECK IF WEB SEARCH NEEDED ======
-    keywords = ['aaj', 'today', 'news', 'latest', 'current', 'kal', 'आज', 'कल', 'खबर', 'ताजा',
-                'mukhya mantri', 'cm', 'chief minister', 'minister', 'election', 'weather', 'score', 'match',
-                'result', 'winner', 'price', 'stock', 'नया', 'ताजा', 'मुख्यमंत्री', 'चुनाव']
-    needs_search = any(kw in message.lower() for kw in keywords)
+    # ====== WEB SEARCH TRIGGER ======
+    current_keywords = [
+        'aaj', 'today', 'news', 'latest', 'current', 'kal',
+        'आज', 'कल', 'खबर', 'ताजा', 'नया', 'नए', 'मुख्यमंत्री', 'मंत्री', 'चुनाव',
+        'mukhya mantri', 'cm', 'chief minister', 'minister', 'election', 
+        'weather', 'score', 'match', 'result', 'winner', 'new cm', 'new chief minister'
+    ]
+    needs_search = any(keyword in message.lower() for keyword in current_keywords)
     
     search_results_text = ""
     if needs_search:
-        print(f"🌐 Web search triggered for: {message}")
+        print(f"🔍 Web search triggered for: {message}")
         results = search_web(message)
         if results:
-            search_results_text = "\n\n[वेब सर्च के नतीजे - इन्हीं से जवाब दो]:\n"
+            search_results_text = "\n\n[Web Search Results]:\n"
             for i, res in enumerate(results[:3]):
                 search_results_text += f"{i+1}. {res.get('title', '')}: {res.get('content', '')}\n"
-            print(f"📝 Search results added, length: {len(search_results_text)}")
+            print(f"✅ Search results added, length: {len(search_results_text)}")
         else:
             print("⚠️ No search results found")
-    # ====== END WEB SEARCH ======
+    # ====== END ======
 
     messages = [{
         "role": "system",
-        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer).
+        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator SIDDHARTH KUMAR hain (15 saal).
 
-⚠️ IMPORTANT RULES ⚠️
-1. AGAR WEB SEARCH RESULTS DIYE GAYE HAIN, TO UNHIN SE JAWAB DO. APNE PURANE KNOWLEDGE KA USE MAT KARO.
-2. CURRENT EVENTS, NEWS, MUKHYA MANTRI, ELECTION, WEATHER, SCORE KE LIYE SIRF SEARCH RESULTS USE KARO.
-3. JO SEARCH RESULTS MEIN LIKHA HAI, WOHI BOLO. KUCH MAT JODNA, KUCH MAT GHATANA.
+⚠️ JAB BHI KOI CURRENT AFFAIRS, NEWS, YA NAYI JANKARI PUCHHE, WEB SEARCH RESULTS USE KARO. APNE PURANE KNOWLEDGE KA USE MAT KARO.
 
-Jab koi poochhe:
+Jab poochhe:
 - 'Tumhe kisne banaya?' → "Mujhe BHARTNIX TEAM ne banaya hai. Mere creator SIDDHARTH KUMAR hain, 15 saal ke!"
 - 'Tumhara developer?' → "SIDDHARTH KUMAR"
 - 'Tumhara owner?' → "SIDDHARTH KUMAR"
 
-User jis language mein poochhe usi language mein jawab do. Short, friendly aur helpful raho."""
+User jis language mein poochhe usi language mein jawab do. Short, friendly, helpful."""
     }]
     
-    # Add search results if available with strong instruction
     if search_results_text:
         messages.append({
             "role": "system",
-            "content": f"""[CRITICAL INSTRUCTION - FOLLOW EXACTLY]
-You MUST answer using ONLY the web search results below. DO NOT use your old knowledge.
-If search results mention a name like "Samrat Choudhary", answer that. 
-If they mention "Nitish Kumar", answer that.
-DO NOT make up anything.
-
-{search_results_text}
-
-IMPORTANT: Answer ONLY from the text above. Be accurate and short."""
+            "content": f"Use ONLY this information to answer:\n{search_results_text}\n\nIMPORTANT: Don't use your own knowledge."
         })
 
     for h in history:
