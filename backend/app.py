@@ -132,22 +132,26 @@ def check_limit(username):
     return total >= FREE_LIMIT, total
 
 # ====== WEB SEARCH FUNCTION (ONLY DUCKDUCKGO - SIMPLE & RELIABLE) ======
+# ====== TAVILY WEB SEARCH (REAL-TIME) ======
+from tavily import TavilyClient
+
 def search_web(query):
     try:
-        print(f"🔍 Searching: {query}")
-        with DDGS() as ddgs:
-            results = list(ddgs.text(query, max_results=3))
-            search_results = []
-            for r in results:
-                search_results.append({
-                    "title": r.get('title', ''),
-                    "url": r.get('href', ''),
-                    "content": r.get('body', '')
-                })
-            print(f"✅ Found {len(search_results)} results")
-            return search_results
+        tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
+        print(f"🔍 Tavily searching: {query}")
+        response = tavily.search(query, max_results=3)
+        results = response.get('results', [])
+        search_results = []
+        for r in results:
+            search_results.append({
+                "title": r.get('title', ''),
+                "url": r.get('url', ''),
+                "content": r.get('content', '')
+            })
+        print(f"✅ Found {len(search_results)} results")
+        return search_results
     except Exception as e:
-        print(f"❌ Search error: {e}")
+        print(f"❌ Tavily error: {e}")
         return []
 
 def call_groq(messages_list, max_tokens=1024):
