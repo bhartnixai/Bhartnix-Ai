@@ -80,23 +80,23 @@
 
 <header>
   <div class="logo">
-  <button class="hamburger-btn custom" onclick="toggleSidebar()">
-  <span class="line top"></span>
-  <span class="line middle"></span>
-  <span class="line bottom"></span>
-  </button>
+    <button class="hamburger-btn custom" onclick="toggleSidebar()">
+      <span class="line top"></span>
+      <span class="line middle"></span>
+      <span class="line bottom"></span>
+    </button>
     <img src="logo.png" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'">
+    <div class="header-divider"></div>
+    <div class="toolbar">
+      <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
+      <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
+      <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
+      <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
+    </div>
   </div>
   <div class="header-right">
   </div>
 </header>
-
-<div class="toolbar">
-  <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
-  <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
-  <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-  <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
-</div>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
