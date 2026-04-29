@@ -5,7 +5,7 @@ const FREE_LIMIT = 100;
 
 let currentMode = "chat";
 let chatHistory = [];
-let selectedLang = "hi-IN";
+let selectedLang = "en-IN";
 let currentUser = localStorage.getItem('user');
 let sessionId = "session_" + Date.now();
 let attachedFile = null;
