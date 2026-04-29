@@ -16,6 +16,7 @@ let isPremium = false;
 let currentGeneratedImage = null;
 
 const LANGS = {
+  "en-IN": "English",
   "hi-IN": "Hindi",
   "bn-IN": "Bengali",
   "te-IN": "Telugu",
@@ -26,7 +27,6 @@ const LANGS = {
   "ml-IN": "Malayalam",
   "pa-IN": "Punjabi",
   "or-IN": "Odia",
-  "en-IN": "English",
   "sa-IN": "Sanskrit"
 };
 
