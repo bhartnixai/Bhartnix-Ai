@@ -551,15 +551,12 @@ async function sendChat() {
 
   const typing = addTyping();
 
-  // AI ko same language mein reply karne ki instruction do
-  const langInstruction = `IMPORTANT: Reply strictly in the same language the user used. If user wrote in English, reply in English only. If user wrote in Hindi, reply in Hindi only. Do not mix languages.\n\nUser message: `;
-
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: langInstruction + fixedMessage,
+        message: fixedMessage,
         history: chatHistory,
         username: currentUser
       })
