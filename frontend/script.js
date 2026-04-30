@@ -62,7 +62,6 @@ function needsWebSearch(message) {
   const noSearchKeywords = [
     'what month', 'current month', 'today date', 'current date',
     'what day', 'day of week',
-    // Hindi equivalents kept for voice input compatibility
     'kaun sa mahina', 'mahina', 'aaj ki tarikh', 'kaun sa din'
   ];
 
@@ -71,7 +70,6 @@ function needsWebSearch(message) {
     'mukhya mantri', 'cm', 'minister', 'election',
     'weather', 'score', 'match', 'result', 'winner',
     'price', 'stock', 'share market',
-    // Hindi equivalents kept for voice input compatibility
     'khabar', 'taza', 'mausam', 'chunav'
   ];
 
@@ -613,7 +611,14 @@ function addUserMessage(text) {
   scrollDown();
 }
 
-// ========== REPLACE formatText() WITH THIS ==========
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+// ========== FORMAT TEXT WITH CODE HIGHLIGHTING ==========
 function formatText(text) {
     // Step 1: Escape HTML first
     let escaped = escapeHtml(text);
@@ -649,7 +654,7 @@ function formatText(text) {
     return formatted;
 }
 
-// ========== ADD COPY CODE FUNCTION (NEW) ==========
+// ========== COPY CODE FUNCTION ==========
 function copyCode(btn) {
     const wrapper = btn.closest('.code-block-wrapper');
     const codeBlock = wrapper.querySelector('pre code');
@@ -669,7 +674,7 @@ function copyCode(btn) {
     });
 }
 
-// ========== REPLACE addBotMessage() WITH THIS ==========
+// ========== ADD BOT MESSAGE ==========
 function addBotMessage(text) {
     const messagesDiv = document.getElementById("messages");
     const div = document.createElement("div");
@@ -696,19 +701,6 @@ function addTyping() {
 function scrollDown() {
   const messagesDiv = document.getElementById("messages");
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
-}
-
-function formatText(text) {
-  return escapeHtml(text)
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\n/g, '<br>');
-}
-
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 }
 
 // ========== AUTH ==========
@@ -896,8 +888,8 @@ function startMic() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
   recognition.lang = selectedLang || 'en-IN';
-  recognition.continuous = true;       // mic band nahi hoga apne aap
-  recognition.interimResults = true;   // bolta ja, dikhta ja
+  recognition.continuous = true;
+  recognition.interimResults = true;
 
   micTranscript = "";
 
@@ -921,20 +913,18 @@ function startMic() {
       }
     }
     micTranscript += final;
-    // Input mein live dikhao (final + interim)
     document.getElementById("chatInput").value = (micTranscript + interim).trim();
   };
 
   recognition.onerror = (event) => {
-    if (event.error === "no-speech") return; // ignore — recording jaari rakho
+    if (event.error === "no-speech") return;
     stopMic();
     addBotMessage("Microphone error: " + event.error);
   };
 
-  // onend pe restart karo agar user ne manually nahi roka
   recognition.onend = () => {
     if (isRecording) {
-      recognition.start(); // auto-restart so it stays on
+      recognition.start();
     }
   };
 
@@ -948,12 +938,11 @@ function stopMic() {
   document.getElementById("chatInput").placeholder = "Type here...";
 
   if (recognition) {
-    recognition.onend = null; // restart band karo
+    recognition.onend = null;
     recognition.stop();
     recognition = null;
   }
 
-  // Agar kuch bola ho to send kar do
   const finalText = micTranscript.trim();
   if (finalText) {
     document.getElementById("chatInput").value = finalText;
