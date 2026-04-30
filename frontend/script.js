@@ -824,6 +824,7 @@ async function runTransliterate() {
 // ========== MIC (CHAT) ==========
 let isRecording = false;
 let recognition = null;
+let micTranscript = "";
 
 function toggleMic() {
   if (isRecording) stopMic();
@@ -838,25 +839,48 @@ function startMic() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
   recognition.lang = selectedLang || 'en-IN';
-  recognition.continuous = false;
-  recognition.interimResults = false;
+  recognition.continuous = true;       // mic band nahi hoga apne aap
+  recognition.interimResults = true;   // bolta ja, dikhta ja
+
+  micTranscript = "";
+
   recognition.onstart = () => {
     isRecording = true;
-    document.getElementById("micBtn").classList.add("recording");
-    document.getElementById("micBtn").textContent = "⏹️";
+    const btn = document.getElementById("micBtn");
+    btn.classList.add("recording");
+    btn.textContent = "⏹️";
+    document.getElementById("chatInput").placeholder = "Listening...";
   };
+
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    document.getElementById("chatInput").value = transcript;
-    stopMic();
-    lastInputWasMic = true;
-    sendChat();
+    let interim = "";
+    let final = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        final += text + " ";
+      } else {
+        interim += text;
+      }
+    }
+    micTranscript += final;
+    // Input mein live dikhao (final + interim)
+    document.getElementById("chatInput").value = (micTranscript + interim).trim();
   };
+
   recognition.onerror = (event) => {
+    if (event.error === "no-speech") return; // ignore — recording jaari rakho
     stopMic();
     addBotMessage("Microphone error: " + event.error);
   };
-  recognition.onend = () => { stopMic(); };
+
+  // onend pe restart karo agar user ne manually nahi roka
+  recognition.onend = () => {
+    if (isRecording) {
+      recognition.start(); // auto-restart so it stays on
+    }
+  };
+
   recognition.start();
 }
 
@@ -864,7 +888,22 @@ function stopMic() {
   isRecording = false;
   const btn = document.getElementById("micBtn");
   if (btn) { btn.classList.remove("recording"); btn.textContent = "၊၊||၊"; }
-  if (recognition) { recognition.stop(); recognition = null; }
+  document.getElementById("chatInput").placeholder = "Type here...";
+
+  if (recognition) {
+    recognition.onend = null; // restart band karo
+    recognition.stop();
+    recognition = null;
+  }
+
+  // Agar kuch bola ho to send kar do
+  const finalText = micTranscript.trim();
+  if (finalText) {
+    document.getElementById("chatInput").value = finalText;
+    lastInputWasMic = true;
+    sendChat();
+  }
+  micTranscript = "";
 }
 
 // ========== IMAGE GENERATION PANEL ==========
