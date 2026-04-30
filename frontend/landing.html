@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BHARTNIX AI - India Ka Apna AI</title>
+  <title>BHARTNIX AI - India Ka Apna AI | 12+ Languages</title>
   <style>
     * {
       margin: 0;
@@ -12,11 +12,10 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #f0f4ff 0%, #e8edf8 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e8f0fe 100%);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      color: #1e293b;
     }
 
     /* Navbar */
@@ -24,7 +23,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 40px;
+      padding: 20px 48px;
       background: rgba(255,255,255,0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(0,0,0,0.05);
@@ -36,24 +35,25 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .logo-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #005eff, #3dd68c);
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.4rem;
+      color: white;
     }
 
     .logo-text {
-      font-size: 1.3rem;
+      font-size: 1.4rem;
       font-weight: 700;
-      background: linear-gradient(135deg, #005eff, #3dd68c);
+      background: linear-gradient(135deg, #1e40af, #2563eb);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -64,10 +64,10 @@
     }
 
     .nav-btn {
-      padding: 8px 20px;
+      padding: 8px 24px;
       border-radius: 40px;
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
       border: none;
@@ -75,87 +75,84 @@
 
     .nav-btn-outline {
       background: transparent;
-      border: 1px solid #005eff;
-      color: #005eff;
+      border: 1.5px solid #2563eb;
+      color: #2563eb;
     }
 
     .nav-btn-outline:hover {
-      background: #005eff;
+      background: #2563eb;
       color: white;
     }
 
     .nav-btn-filled {
-      background: #005eff;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
       color: white;
     }
 
     .nav-btn-filled:hover {
-      background: #0263ff;
       transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
     }
 
     /* Hero Section */
     .hero {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       text-align: center;
-      padding: 80px 20px;
+      padding: 80px 24px 60px;
     }
 
     .hero-badge {
-      background: rgba(0,94,255,0.1);
+      background: rgba(37,99,235,0.08);
       padding: 6px 16px;
       border-radius: 40px;
       font-size: 0.75rem;
-      color: #005eff;
-      font-weight: 500;
+      color: #2563eb;
+      font-weight: 600;
       margin-bottom: 24px;
       display: inline-block;
     }
 
     .hero h1 {
-      font-size: 3.8rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #1a2340, #005eff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #0f172a;
       margin-bottom: 20px;
       max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.2;
     }
 
     .hero h1 span {
-      background: linear-gradient(135deg, #005eff, #3dd68c);
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero-subtitle {
       font-size: 1.2rem;
-      color: #4a5568;
+      color: #475569;
       max-width: 600px;
-      margin-bottom: 16px;
+      margin: 0 auto 16px;
       line-height: 1.6;
     }
 
     .hero-description {
       font-size: 1rem;
-      color: #6c727e;
+      color: #64748b;
       max-width: 550px;
-      margin-bottom: 40px;
+      margin: 0 auto 32px;
     }
 
     .cta-buttons {
       display: flex;
       gap: 20px;
       justify-content: center;
-      margin-bottom: 80px;
+      margin-bottom: 50px;
+      flex-wrap: wrap;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #005eff, #3dd68c);
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
       color: white;
       border: none;
       padding: 14px 40px;
@@ -164,18 +161,18 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s;
-      box-shadow: 0 4px 15px rgba(0,94,255,0.3);
+      box-shadow: 0 4px 14px rgba(37,99,235,0.25);
     }
 
     .btn-primary:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(0,94,255,0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.35);
     }
 
     .btn-secondary {
       background: transparent;
-      border: 2px solid #005eff;
-      color: #005eff;
+      border: 1.5px solid #2563eb;
+      color: #2563eb;
       padding: 12px 38px;
       border-radius: 50px;
       font-size: 1rem;
@@ -185,28 +182,44 @@
     }
 
     .btn-secondary:hover {
-      background: #005eff;
+      background: #2563eb;
       color: white;
+    }
+
+    /* Hero Preview Image */
+    .hero-preview {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+
+    .hero-preview img {
+      width: 100%;
+      display: block;
     }
 
     /* Stats Section */
     .stats-section {
       text-align: center;
-      padding: 40px 20px;
-      background: rgba(255,255,255,0.5);
+      padding: 50px 24px;
+      background: white;
+      margin: 40px 20px;
       border-radius: 40px;
-      margin: 0 20px 40px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
     }
 
     .stats-title {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 3px;
-      color: #7a8499;
-      margin-bottom: 24px;
+      color: #94a3b8;
+      margin-bottom: 32px;
     }
 
-    .stats-logos {
+    .stats-grid {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -219,68 +232,251 @@
     }
 
     .stat-number {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: #005eff;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #2563eb;
     }
 
     .stat-label {
-      font-size: 0.7rem;
-      color: #7a8499;
-      margin-top: 4px;
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 500;
     }
 
-    /* Features */
-    .features {
+    /* PMO Banner */
+    .pmo-banner {
+      background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+      margin: 20px 20px 40px;
+      padding: 20px;
+      border-radius: 24px;
+      text-align: center;
+      border: 1px solid rgba(37,99,235,0.15);
+    }
+
+    .pmo-banner p {
+      color: #1e40af;
+      font-size: 0.9rem;
+    }
+
+    .pmo-number {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 6px;
+      color: #2563eb;
+    }
+
+    /* Features Section */
+    .features-section {
+      padding: 50px 24px;
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      color: #64748b;
+      margin-bottom: 48px;
+      font-size: 1rem;
+    }
+
+    .features-grid {
       display: flex;
       justify-content: center;
       gap: 24px;
       flex-wrap: wrap;
-      padding: 40px;
-      max-width: 1000px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
     .feature-card {
       background: white;
       border-radius: 24px;
-      padding: 28px 24px;
+      padding: 32px 28px;
       text-align: center;
       flex: 1;
-      min-width: 180px;
+      min-width: 200px;
       transition: all 0.3s;
       border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
     }
 
     .feature-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 12px 28px rgba(0,94,255,0.1);
+      border-color: #38bdf8;
+      box-shadow: 0 12px 28px rgba(37,99,235,0.1);
     }
 
     .feature-icon {
       font-size: 2.5rem;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .feature-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0f172a;
     }
 
     .feature-desc {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    /* Roadmap */
+    .roadmap {
+      padding: 50px 24px;
+      background: #f8fafc;
+      margin: 20px 0;
+    }
+
+    .timeline {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      max-width: 1100px;
+      margin: 40px auto 0;
+    }
+
+    .timeline-item {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      flex: 1;
+      min-width: 200px;
+      border-top: 4px solid #38bdf8;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .timeline-year {
+      color: #2563eb;
+      font-weight: 700;
       font-size: 0.75rem;
-      color: #7a8499;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .timeline-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 12px 0 8px;
+      color: #0f172a;
+    }
+
+    .timeline-desc {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    /* Testimonials */
+    .testimonials {
+      padding: 50px 24px;
+    }
+
+    .testimonial-grid {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      max-width: 1000px;
+      margin: 40px auto 0;
+    }
+
+    .testimonial-card {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 300px;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .testimonial-text {
+      font-style: italic;
+      margin-bottom: 16px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .testimonial-name {
+      font-weight: 700;
+      color: #2563eb;
+      font-size: 0.85rem;
+    }
+
+    .testimonial-location {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Founder Section */
+    .founder-section {
+      padding: 50px 24px;
+      text-align: center;
+      background: linear-gradient(135deg, #f0f9ff, #eff6ff);
+      margin: 20px 20px;
+      border-radius: 40px;
+    }
+
+    .founder-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .founder-avatar {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .founder-info {
+      text-align: left;
+    }
+
+    .founder-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .founder-role {
+      color: #2563eb;
+      margin: 6px 0;
+    }
+
+    .founder-quote {
+      max-width: 400px;
+      color: #475569;
+      font-style: italic;
+      margin-top: 12px;
     }
 
     /* Footer */
     .footer {
       text-align: center;
-      padding: 30px;
-      font-size: 0.7rem;
-      color: #7a8499;
+      padding: 40px 24px 30px;
+      font-size: 0.75rem;
+      color: #94a3b8;
       border-top: 1px solid rgba(0,0,0,0.05);
-      margin-top: 40px;
+      margin-top: 20px;
     }
 
     @keyframes fadeInUp {
@@ -288,17 +484,18 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .hero, .features, .stats-section {
-      animation: fadeInUp 0.6s ease-out;
+    .hero, .stats-section, .features-section, .roadmap, .testimonials, .founder-section {
+      animation: fadeInUp 0.5s ease-out;
     }
 
     @media (max-width: 700px) {
       .hero h1 { font-size: 2rem; }
       .hero-subtitle { font-size: 1rem; }
       .navbar { padding: 16px 20px; }
-      .nav-btn { padding: 6px 14px; font-size: 0.75rem; }
+      .nav-btn { padding: 6px 16px; font-size: 0.8rem; }
       .btn-primary, .btn-secondary { padding: 10px 24px; font-size: 0.85rem; }
-      .features { padding: 30px 20px; }
+      .section-title { font-size: 1.5rem; }
+      .founder-info { text-align: center; }
     }
   </style>
 </head>
@@ -306,18 +503,18 @@
 
   <nav class="navbar">
     <div class="logo">
-      <img src="logo.png" alt="BHARTNIX AI" style="width: 40px; height: 40px; border-radius: 10px;">
+      <div class="logo-icon">🇮🇳</div>
       <div class="logo-text">BHARTNIX AI</div>
     </div>
     <div class="nav-buttons">
-      <button class="nav-btn nav-btn-outline" onclick="goToLogin()">Sign In</button>
-      <button class="nav-btn nav-btn-filled" onclick="goToLogin()">Start Now</button>
+      <button class="nav-btn nav-btn-outline" onclick="window.open('https://t.me/bhartnix_ai_bot','_blank')">Telegram Bot</button>
+      <button class="nav-btn nav-btn-filled" onclick="goToLogin()">Start Now →</button>
     </div>
   </nav>
 
   <div class="hero">
-    <div class="hero-badge">Proudly Made in India</div>
-    <h1>Your Personal <span>Indian AI</span></h1>
+    <div class="hero-badge">🇮🇳 Proudly Made in Bihar, for India 🇮🇳</div>
+    <h1>Your Personal <span>Indian AI</span> Assistant</h1>
     <div class="hero-subtitle">
       Built on sovereign compute. Powered by frontier-class models.
     </div>
@@ -325,13 +522,13 @@
       12+ Indian languages | Voice Chat | File Upload | Image Generation | Chat History
     </div>
     <div class="cta-buttons">
-      <button class="btn-primary" onclick="goToLogin()">Get Started</button>
+      <button class="btn-primary" onclick="goToLogin()">🚀 Get Started — It's Free</button>
     </div>
   </div>
 
   <div class="stats-section">
     <div class="stats-title">INDIA BUILDS WITH BHARTNIX AI</div>
-    <div class="stats-logos">
+    <div class="stats-grid">
       <div class="stat-item">
         <div class="stat-number">12+</div>
         <div class="stat-label">Languages</div>
@@ -351,53 +548,120 @@
     </div>
   </div>
 
-  <div class="features">
-    <div class="feature-card">
-      <div class="feature-icon">🗣️</div>
-      <div class="feature-title">12+ Languages</div>
-      <div class="feature-desc">Hindi, Tamil, Telugu, Bengali, Marathi & more</div>
+  <div class="pmo-banner">
+    <p>🏛️ PMO Grievance Recognized</p>
+    <p class="pmo-number">PMOPG/E/2026/0050672</p>
+    <p style="font-size:0.75rem; margin-top:6px;">India's Sovereign AI Mission — Government of India</p>
+  </div>
+
+  <div class="features-section">
+    <div class="section-title">🔥 Everything You Need</div>
+    <div class="section-subtitle">One AI for all your tasks</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🗣️</div>
+        <div class="feature-title">12+ Languages</div>
+        <div class="feature-desc">Hindi, Tamil, Telugu, Bengali, Marathi, Bhojpuri & more</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎤</div>
+        <div class="feature-title">Voice Chat</div>
+        <div class="feature-desc">Speak naturally, get voice replies</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <div class="feature-title">File Upload</div>
+        <div class="feature-desc">PDF, Images, Text analysis</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">AI Images</div>
+        <div class="feature-desc">Generate stunning images</div>
+      </div>
     </div>
-    <div class="feature-card">
-      <div class="feature-icon">🎤</div>
-      <div class="feature-title">Voice Chat</div>
-      <div class="feature-desc">Speak naturally, get voice replies</div>
+  </div>
+
+  <div class="roadmap">
+    <div class="section-title">🚀 Our Roadmap to India's Own LLM</div>
+    <div class="section-subtitle">Building a 80B parameter model — Zero cost per query</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">Phase 1 — NOW</div>
+        <div class="timeline-title">500+ Users | ₹1L Revenue</div>
+        <div class="timeline-desc">Live on Web + Telegram. PMO recognized.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Phase 2 — Q4 2026</div>
+        <div class="timeline-title">8B Model Launch</div>
+        <div class="timeline-desc">Fine-tuned Llama on Indian languages</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Phase 3 — Q2 2027</div>
+        <div class="timeline-title">13B Model Upgrade</div>
+        <div class="timeline-desc">Better accuracy, more languages</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Phase 4 — Q4 2027</div>
+        <div class="timeline-title">80B Model — ZERO COST</div>
+        <div class="timeline-desc">India's own sovereign LLM</div>
+      </div>
     </div>
-    <div class="feature-card">
-      <div class="feature-icon">📄</div>
-      <div class="feature-title">File Upload</div>
-      <div class="feature-desc">PDF, Images, Text analysis</div>
+  </div>
+
+  <div class="testimonials">
+    <div class="section-title">❤️ Trusted by Indians Everywhere</div>
+    <div class="section-subtitle">500+ active users & growing</div>
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-text">"BHARTNIX AI ne mere business ka kaam aasan kar diya. Hindi me reply deta hai, bilkul accurate!"</div>
+        <div class="testimonial-name">— Ramesh Patel</div>
+        <div class="testimonial-location">Small Business Owner, UP</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-text">"15 saal ka founder aur itna solid product? Tamil bot bahut helpful hai. Proud of BHARTNIX!"</div>
+        <div class="testimonial-name">— Priya Subramanian</div>
+        <div class="testimonial-location">College Student, Chennai</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-text">"Bhojpuri me AI! Pehli baar kisi ne hamari bhasha me itna powerful tool diya hai."</div>
+        <div class="testimonial-name">— Mukesh Yadav</div>
+        <div class="testimonial-location">Farmer, Bihar</div>
+      </div>
     </div>
-    <div class="feature-card">
-      <div class="feature-icon">🎨</div>
-      <div class="feature-title">AI Images</div>
-      <div class="feature-desc">Generate stunning images</div>
+  </div>
+
+  <div class="founder-section">
+    <div class="section-title">👨‍💻 Behind BHARTNIX AI</div>
+    <div class="section-subtitle">Made in Bihar, with love for India</div>
+    <div class="founder-card">
+      <div class="founder-avatar">🇮🇳</div>
+      <div class="founder-info">
+        <div class="founder-name">Siddharth</div>
+        <div class="founder-role">Founder, 15 years old</div>
+        <div class="founder-quote">"BHARTNIX AI will run on India's own LLM. Zero cost per query for every Indian. Mark my words."</div>
+      </div>
     </div>
   </div>
 
   <div class="footer">
-    <p>Made with ❤️ by <strong>𝘽𝙃𝘼𝙍𝙏𝙉𝙄𝙓</strong> & BHARTNIX TEAM</p>
-    <p style="margin-top: 6px;">© 2026 BHARTNIX AI — India's Own AI Assistant</p>
+    <p>Made with ❤️ by <strong>Siddharth & BHARTNIX TEAM</strong> | Bihar, India</p>
+    <p>📍 PMO Grievance: PMOPG/E/2026/0050672 | 🇮🇳 IndiaAI GPU Subsidy Applied</p>
+    <p>🤖 Telegram: t.me/bhartnix_ai_bot | 🌐 bhartnix-ai-1.onrender.com</p>
+    <p style="margin-top: 16px;">© 2026 BHARTNIX AI — India's Own AI Assistant | Sovereign. Secure. Swadeshi.</p>
   </div>
 
-<script>
-    // ✅ Agar pehle se logged in hai to direct chat pe bhejo
+  <script>
     if (localStorage.getItem('user')) {
       window.location.href = '/chat';
     }
 
     function goToLogin() {
-      // Extra check: agar already logged in hai to direct chat pe
       if (localStorage.getItem('user')) {
         window.location.href = '/chat';
       } else {
         window.location.href = '/login';
       }
     }
-
-    function showFeatures() {
-      alert("✨ BHARTNIX AI Features:\n\n• 12+ Indian Languages Support\n• Voice Input & Output\n• File Upload (PDF/TXT/Images)\n• AI Image Generation\n• Chat History Save\n• Translate & Transliterate\n• Premium Plan (Unlimited)\n\n🚀 Created by 15-year-old Siddharth!");
-    }
   </script>
-
 </body>
 </html>
