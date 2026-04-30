@@ -16,7 +16,6 @@ let isPremium = false;
 let currentGeneratedImage = null;
 
 const LANGS = {
-  "en-IN": "English",
   "hi-IN": "Hindi",
   "bn-IN": "Bengali",
   "te-IN": "Telugu",
@@ -27,6 +26,7 @@ const LANGS = {
   "ml-IN": "Malayalam",
   "pa-IN": "Punjabi",
   "or-IN": "Odia",
+  "en-IN": "English",
   "sa-IN": "Sanskrit"
 };
 
@@ -57,13 +57,33 @@ function fixSpacing(text) {
 
 // ========== CHECK IF WEB SEARCH IS NEEDED ==========
 function needsWebSearch(message) {
-  const keywords = [
-    'aaj', 'today', 'news', 'latest', 'current', 'kal', 'aaj ka',
-    'आज', 'कल', 'खबर', 'ताजा', 'who is', 'what is', 'weather',
-    'score', 'match', 'mukhya mantri', 'cm', 'minister', 'election',
-    'new', 'update', 'breaking', 'result', 'winner', 'price', 'stock'
+  const msg = message.toLowerCase();
+
+  const noSearchKeywords = [
+    'what month', 'current month', 'today date', 'current date',
+    'what day', 'day of week',
+    // Hindi equivalents kept for voice input compatibility
+    'kaun sa mahina', 'mahina', 'aaj ki tarikh', 'kaun sa din'
   ];
-  return keywords.some(keyword => message.toLowerCase().includes(keyword));
+
+  const searchKeywords = [
+    'news', 'latest', 'breaking', "today's", 'yesterday',
+    'mukhya mantri', 'cm', 'minister', 'election',
+    'weather', 'score', 'match', 'result', 'winner',
+    'price', 'stock', 'share market',
+    // Hindi equivalents kept for voice input compatibility
+    'khabar', 'taza', 'mausam', 'chunav'
+  ];
+
+  for (const kw of noSearchKeywords) {
+    if (msg.includes(kw)) return false;
+  }
+
+  for (const kw of searchKeywords) {
+    if (msg.includes(kw)) return true;
+  }
+
+  return false;
 }
 
 // ========== ADD BOT MESSAGE WITH ID (for temporary messages) ==========
@@ -100,7 +120,7 @@ function init() {
     const opt = document.createElement("option");
     opt.value = code;
     opt.textContent = name;
-    if (code === "hi-IN") opt.selected = true;
+    if (code === "en-IN") opt.selected = true;
     langSelect.appendChild(opt);
   }
 
@@ -190,7 +210,7 @@ function updateLimitBar(total, premium) {
   const bar = document.getElementById("limitBar");
   if (!bar) return;
   if (premium) {
-    bar.innerHTML = `<span style="color: #3dd68c;">Premium Account</span>`;
+    bar.innerHTML = `<span style="color: #3dd68c;">⭐ Premium Account</span>`;
     return;
   }
   const remaining = Math.max(0, FREE_LIMIT - total);
@@ -299,7 +319,7 @@ function speakText(text) {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   utterance.rate = isMobile ? 0.85 : 1.2;
   utterance.pitch = isMobile ? 0.95 : 1.1;
-  utterance.lang = selectedLang || 'hi-IN';
+  utterance.lang = selectedLang || 'en-IN';
 
   function setVoiceAndSpeak() {
     const voices = window.speechSynthesis.getVoices();
@@ -311,12 +331,11 @@ function speakText(text) {
     if (selectedLang === 'hi-IN') {
       chosenVoice = voices.find(v => v.name === 'Microsoft Kalpana - Hindi (India)');
     } else {
-      chosenVoice = voices.find(v => v.name === 'Google UK English Female');
+      chosenVoice = voices.find(v => v.name === 'Google UK English Female')
+                 || voices.find(v => v.lang === 'en-IN' || v.lang === 'en-GB' || v.lang === 'en-US');
     }
     if (!chosenVoice) {
-      chosenVoice = voices.find(v =>
-        v.name.includes('Zira') || v.name.includes('Kalpana') || v.name.includes('Female')
-      );
+      chosenVoice = voices.find(v => v.name.includes('Zira') || v.name.includes('Female'));
     }
     if (chosenVoice) utterance.voice = chosenVoice;
     window.speechSynthesis.speak(utterance);
@@ -818,7 +837,7 @@ function startMic() {
   }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
-  recognition.lang = selectedLang || 'hi-IN';
+  recognition.lang = selectedLang || 'en-IN';
   recognition.continuous = false;
   recognition.interimResults = false;
   recognition.onstart = () => {
@@ -935,7 +954,7 @@ function startTranslateMic() {
   }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   translateRecognition = new SpeechRecognition();
-  translateRecognition.lang = document.getElementById("translateSource").value || 'hi-IN';
+  translateRecognition.lang = document.getElementById("translateSource").value || 'en-IN';
   translateRecognition.continuous = false;
   translateRecognition.interimResults = false;
   translateRecognition.onstart = () => {
@@ -979,7 +998,7 @@ function startTransliterateMic() {
   }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   transliterateRecognition = new SpeechRecognition();
-  transliterateRecognition.lang = document.getElementById("translitSource").value || 'hi-IN';
+  transliterateRecognition.lang = document.getElementById("translitSource").value || 'en-IN';
   transliterateRecognition.continuous = false;
   transliterateRecognition.interimResults = false;
   transliterateRecognition.onstart = () => {
