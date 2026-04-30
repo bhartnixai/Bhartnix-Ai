@@ -613,17 +613,74 @@ function addUserMessage(text) {
   scrollDown();
 }
 
+// ========== REPLACE formatText() WITH THIS ==========
+function formatText(text) {
+    // Step 1: Escape HTML first
+    let escaped = escapeHtml(text);
+    
+    // Step 2: Detect code blocks ```language \n code \n ```
+    const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
+    
+    let formatted = escaped.replace(codeBlockRegex, function(match, lang, code) {
+        let cleanCode = code.trim();
+        let language = lang || 'plaintext';
+        
+        // Create copy button + code block wrapper
+        return `
+            <div class="code-block-wrapper">
+                <div class="code-header">
+                    <span class="code-lang">${language.toUpperCase()}</span>
+                    <button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre>
+            </div>
+        `;
+    });
+    
+    // Step 3: Inline code `code` ko highlight karo
+    formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    
+    // Step 4: Bold formatting
+    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    
+    // Step 5: Line breaks
+    formatted = formatted.replace(/\n/g, '<br>');
+    
+    return formatted;
+}
+
+// ========== ADD COPY CODE FUNCTION (NEW) ==========
+function copyCode(btn) {
+    const wrapper = btn.closest('.code-block-wrapper');
+    const codeBlock = wrapper.querySelector('pre code');
+    const text = codeBlock.innerText;
+    
+    navigator.clipboard.writeText(text).then(() => {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '✅ Copied!';
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+        }, 2000);
+    }).catch(() => {
+        btn.innerHTML = '❌ Failed';
+        setTimeout(() => {
+            btn.innerHTML = '📋 Copy';
+        }, 2000);
+    });
+}
+
+// ========== REPLACE addBotMessage() WITH THIS ==========
 function addBotMessage(text) {
-  const messagesDiv = document.getElementById("messages");
-  const div = document.createElement("div");
-  div.className = "message bot";
-  div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
-  messagesDiv.appendChild(div);
-  scrollDown();
-  if (lastInputWasMic) {
-    lastInputWasMic = false;
-    speakText(text);
-  }
+    const messagesDiv = document.getElementById("messages");
+    const div = document.createElement("div");
+    div.className = "message bot";
+    div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
+    messagesDiv.appendChild(div);
+    scrollDown();
+    if (lastInputWasMic) {
+        lastInputWasMic = false;
+        speakText(text);
+    }
 }
 
 function addTyping() {
