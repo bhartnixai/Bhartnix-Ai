@@ -541,7 +541,6 @@ async function sendChat() {
   input.value = "";
   addUserMessage(originalMessage);
 
-  // Show web search indicator if needed
   let searchMsgId = null;
   if (needsWebSearch(originalMessage)) {
     searchMsgId = addBotMessageWithId("🔍 Searching the web for latest information...");
@@ -549,12 +548,15 @@ async function sendChat() {
 
   const typing = addTyping();
 
+  // Language instruction — same language mein reply kare
+  const langInstruction = `IMPORTANT: Reply strictly in the same language the user used. If user wrote in English, reply in English only. If user wrote in Hindi, reply in Hindi only. Do not mix languages.\n\nUser message: `;
+
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: fixedMessage,
+        message: langInstruction + fixedMessage,
         history: chatHistory,
         username: currentUser
       })
@@ -620,72 +622,64 @@ function escapeHtml(s) {
 
 // ========== FORMAT TEXT WITH CODE HIGHLIGHTING ==========
 function formatText(text) {
-    // Step 1: Escape HTML first
-    let escaped = escapeHtml(text);
-    
-    // Step 2: Detect code blocks ```language \n code \n ```
-    const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
-    
-    let formatted = escaped.replace(codeBlockRegex, function(match, lang, code) {
-        let cleanCode = code.trim();
-        let language = lang || 'plaintext';
-        
-        // Create copy button + code block wrapper
-        return `
-            <div class="code-block-wrapper">
-                <div class="code-header">
-                    <span class="code-lang">${language.toUpperCase()}</span>
-                    <button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button>
-                </div>
-                <pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre>
-            </div>
-        `;
-    });
-    
-    // Step 3: Inline code `code` ko highlight karo
-    formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-    
-    // Step 4: Bold formatting
-    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    
-    // Step 5: Line breaks
-    formatted = formatted.replace(/\n/g, '<br>');
-    
-    return formatted;
+  let escaped = escapeHtml(text);
+
+  // Code blocks ```language \n code \n ```
+  const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
+  let formatted = escaped.replace(codeBlockRegex, function(match, lang, code) {
+    let cleanCode = code.trim();
+    let language = lang || 'plaintext';
+    return `
+      <div class="code-block-wrapper">
+        <div class="code-header">
+          <span class="code-lang">${language.toUpperCase()}</span>
+          <button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre>
+      </div>
+    `;
+  });
+
+  // Inline code
+  formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+  // Bold
+  formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+  // Line breaks
+  formatted = formatted.replace(/\n/g, '<br>');
+
+  return formatted;
 }
 
-// ========== COPY CODE FUNCTION ==========
+// ========== COPY CODE ==========
 function copyCode(btn) {
-    const wrapper = btn.closest('.code-block-wrapper');
-    const codeBlock = wrapper.querySelector('pre code');
-    const text = codeBlock.innerText;
-    
-    navigator.clipboard.writeText(text).then(() => {
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '✅ Copied!';
-        setTimeout(() => {
-            btn.innerHTML = originalText;
-        }, 2000);
-    }).catch(() => {
-        btn.innerHTML = '❌ Failed';
-        setTimeout(() => {
-            btn.innerHTML = '📋 Copy';
-        }, 2000);
-    });
+  const wrapper = btn.closest('.code-block-wrapper');
+  const codeBlock = wrapper.querySelector('pre code');
+  const text = codeBlock.innerText;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+  }).catch(() => {
+    btn.innerHTML = '❌ Failed';
+    setTimeout(() => { btn.innerHTML = '📋 Copy'; }, 2000);
+  });
 }
 
 // ========== ADD BOT MESSAGE ==========
 function addBotMessage(text) {
-    const messagesDiv = document.getElementById("messages");
-    const div = document.createElement("div");
-    div.className = "message bot";
-    div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
-    messagesDiv.appendChild(div);
-    scrollDown();
-    if (lastInputWasMic) {
-        lastInputWasMic = false;
-        speakText(text);
-    }
+  const messagesDiv = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "message bot";
+  div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
+  messagesDiv.appendChild(div);
+  scrollDown();
+  if (lastInputWasMic) {
+    lastInputWasMic = false;
+    speakText(text);
+  }
 }
 
 function addTyping() {
@@ -873,7 +867,6 @@ async function runTransliterate() {
 // ========== MIC (CHAT) ==========
 let isRecording = false;
 let recognition = null;
-let micTranscript = "";
 
 function toggleMic() {
   if (isRecording) stopMic();
@@ -888,46 +881,25 @@ function startMic() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
   recognition.lang = selectedLang || 'en-IN';
-  recognition.continuous = true;
-  recognition.interimResults = true;
-
-  micTranscript = "";
-
+  recognition.continuous = false;
+  recognition.interimResults = false;
   recognition.onstart = () => {
     isRecording = true;
-    const btn = document.getElementById("micBtn");
-    btn.classList.add("recording");
-    btn.textContent = "⏹️";
-    document.getElementById("chatInput").placeholder = "Listening...";
+    document.getElementById("micBtn").classList.add("recording");
+    document.getElementById("micBtn").textContent = "⏹️";
   };
-
   recognition.onresult = (event) => {
-    let interim = "";
-    let final = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const text = event.results[i][0].transcript;
-      if (event.results[i].isFinal) {
-        final += text + " ";
-      } else {
-        interim += text;
-      }
-    }
-    micTranscript += final;
-    document.getElementById("chatInput").value = (micTranscript + interim).trim();
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("chatInput").value = transcript;
+    stopMic();
+    lastInputWasMic = true;
+    sendChat();
   };
-
   recognition.onerror = (event) => {
-    if (event.error === "no-speech") return;
     stopMic();
     addBotMessage("Microphone error: " + event.error);
   };
-
-  recognition.onend = () => {
-    if (isRecording) {
-      recognition.start();
-    }
-  };
-
+  recognition.onend = () => { stopMic(); };
   recognition.start();
 }
 
@@ -935,92 +907,7 @@ function stopMic() {
   isRecording = false;
   const btn = document.getElementById("micBtn");
   if (btn) { btn.classList.remove("recording"); btn.textContent = "၊၊||၊"; }
-  document.getElementById("chatInput").placeholder = "Type here...";
-
-  if (recognition) {
-    recognition.onend = null;
-    recognition.stop();
-    recognition = null;
-  }
-
-  const finalText = micTranscript.trim();
-  if (finalText) {
-    document.getElementById("chatInput").value = finalText;
-    lastInputWasMic = true;
-    sendChat();
-  }
-  micTranscript = "";
-}
-
-// ========== IMAGE GENERATION PANEL ==========
-async function runImageGen() {
-  const input = document.getElementById("imageInput");
-  const prompt = input.value.trim();
-  const saveBtn = document.getElementById("saveImageBtn");
-  if (saveBtn) saveBtn.style.display = "none";
-  currentGeneratedImage = null;
-
-  const resultBox = document.getElementById("imageResult");
-  if (!prompt) {
-    resultBox.innerHTML = "⚠️ Please enter a prompt first!";
-    resultBox.style.color = "#e05c5c";
-    setTimeout(() => {
-      resultBox.innerHTML = "🖼️ Your image will appear here";
-      resultBox.style.color = "";
-    }, 2000);
-    return;
-  }
-
-  resultBox.innerHTML = `
-    <div style="text-align:center">
-      <div class="typing-indicator" style="margin:0 auto">
-        <span></span><span></span><span></span>
-      </div>
-      <p style="margin-top:8px;font-size:0.75rem;color:#7a8499">Generating image...</p>
-    </div>
-  `;
-
-  try {
-    const res = await fetch(`${API}/generate-image`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, username: currentUser })
-    });
-    const data = await res.json();
-
-    if (data.error) {
-      resultBox.innerHTML = `❌ ${data.error}`;
-      return;
-    }
-
-    const imgSrc = data.image
-      ? `data:image/jpeg;base64,${data.image}`
-      : data.image_url || null;
-
-    if (imgSrc) {
-      currentGeneratedImage = imgSrc;
-      resultBox.innerHTML = `
-        <div style="text-align:center">
-          <p style="margin-bottom:8px;font-size:0.8rem;color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
-          <img src="${imgSrc}"
-               style="max-width:100%;max-height:300px;border-radius:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)"
-               onclick="window.open(this.src, '_blank')"
-               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-          <p style="display:none;color:#e05c5c;margin-top:8px">
-            ❌ Image failed to load. <a href="${imgSrc}" target="_blank" style="color:#4f8ef7">Click here</a>
-          </p>
-          <p style="margin-top:6px;font-size:0.65rem;color:#7a8499">✨ Click image to enlarge</p>
-        </div>
-      `;
-      if (saveBtn) saveBtn.style.display = "flex";
-    } else {
-      resultBox.innerHTML = "❌ Image could not be generated. Please try again.";
-    }
-    input.value = "";
-  } catch (e) {
-    resultBox.innerHTML = `❌ Server error: ${e.message}`;
-    console.error(e);
-  }
+  if (recognition) { recognition.stop(); recognition = null; }
 }
 
 // ========== MIC (TRANSLATE) ==========
@@ -1109,6 +996,77 @@ function stopTransliterateMic() {
   const btn = document.getElementById("micBtnTransliterate");
   if (btn) { btn.style.background = ""; btn.style.color = ""; btn.textContent = "၊၊||၊"; }
   if (transliterateRecognition) { transliterateRecognition.stop(); transliterateRecognition = null; }
+}
+
+// ========== IMAGE GENERATION PANEL ==========
+async function runImageGen() {
+  const input = document.getElementById("imageInput");
+  const prompt = input.value.trim();
+  const saveBtn = document.getElementById("saveImageBtn");
+  if (saveBtn) saveBtn.style.display = "none";
+  currentGeneratedImage = null;
+
+  const resultBox = document.getElementById("imageResult");
+  if (!prompt) {
+    resultBox.innerHTML = "⚠️ Please enter a prompt first!";
+    resultBox.style.color = "#e05c5c";
+    setTimeout(() => {
+      resultBox.innerHTML = "🖼️ Your image will appear here";
+      resultBox.style.color = "";
+    }, 2000);
+    return;
+  }
+
+  resultBox.innerHTML = `
+    <div style="text-align:center">
+      <div class="typing-indicator" style="margin:0 auto">
+        <span></span><span></span><span></span>
+      </div>
+      <p style="margin-top:8px;font-size:0.75rem;color:#7a8499">Generating image...</p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(`${API}/generate-image`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, username: currentUser })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      resultBox.innerHTML = `❌ ${data.error}`;
+      return;
+    }
+
+    const imgSrc = data.image
+      ? `data:image/jpeg;base64,${data.image}`
+      : data.image_url || null;
+
+    if (imgSrc) {
+      currentGeneratedImage = imgSrc;
+      resultBox.innerHTML = `
+        <div style="text-align:center">
+          <p style="margin-bottom:8px;font-size:0.8rem;color:#4f8ef7"><b>${escapeHtml(prompt)}</b></p>
+          <img src="${imgSrc}"
+               style="max-width:100%;max-height:300px;border-radius:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)"
+               onclick="window.open(this.src, '_blank')"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <p style="display:none;color:#e05c5c;margin-top:8px">
+            ❌ Image failed to load. <a href="${imgSrc}" target="_blank" style="color:#4f8ef7">Click here</a>
+          </p>
+          <p style="margin-top:6px;font-size:0.65rem;color:#7a8499">✨ Click image to enlarge</p>
+        </div>
+      `;
+      if (saveBtn) saveBtn.style.display = "flex";
+    } else {
+      resultBox.innerHTML = "❌ Image could not be generated. Please try again.";
+    }
+    input.value = "";
+  } catch (e) {
+    resultBox.innerHTML = `❌ Server error: ${e.message}`;
+    console.error(e);
+  }
 }
 
 window.onload = init;
