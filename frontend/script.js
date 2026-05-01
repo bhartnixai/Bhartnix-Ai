@@ -896,6 +896,7 @@ function startMic() {
     sendChat();
   };
   recognition.onerror = (event) => {
+    if (event.error === "no-speech") return; // ignore, mic chalta rahe
     stopMic();
     addBotMessage("Microphone error: " + event.error);
   };
