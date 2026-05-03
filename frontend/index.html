@@ -5,6 +5,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2255f4">
   
   <!-- Google Search Console Verification -->
   <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
@@ -231,6 +232,11 @@
 </div>
 
 <script src="script.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+</script>
 <script>
   function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
