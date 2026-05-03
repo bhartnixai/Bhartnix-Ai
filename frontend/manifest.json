@@ -1,35 +1,28 @@
 {
-  "name": "BHARTNIX AI",
-  "short_name": "BHARTNIX",
-  "description": "India's AI Assistant - Chat, Translate, Voice & Image Generation in 12+ Indian Languages",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#040814",
+  "description": "Bhartnix AI - Powerful Indian AI assistant supporting 12+ languages, voice chat, file upload, and image generation.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "BHARTNIX AI",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "BHARTNIX",
+  "start_url": "https://bhartnix-ai-1.onrender.com/",
   "theme_color": "#2255f4",
   "lang": "hi-IN",
-  "dir": "ltr",
   "categories": ["productivity", "utilities", "education"],
   "icons": [
     {
       "src": "https://bhartnix-ai-1.onrender.com/logo.png",
-      "sizes": "192x192",
       "type": "image/png",
+      "sizes": "192x192",
       "purpose": "any"
     },
     {
       "src": "https://bhartnix-ai-1.onrender.com/logo.png",
-      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "https://bhartnix-ai-1.onrender.com/logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -38,14 +31,14 @@
       "short_name": "Chat",
       "description": "Start a new chat",
       "url": "/?mode=chat",
-      "icons": [{ "src": "https://bhartnix-ai-1.onrender.com/logo.png", "sizes": "192x192" }]
+      "icons": [{ "src": "https://bhartnix-ai-1.onrender.com/logo.png", "sizes": "512x512" }]
     },
     {
       "name": "Translate",
       "short_name": "Translate",
       "description": "Translate Indian languages",
       "url": "/?mode=translate",
-      "icons": [{ "src": "https://bhartnix-ai-1.onrender.com/logo.png", "sizes": "192x192" }]
+      "icons": [{ "src": "https://bhartnix-ai-1.onrender.com/logo.png", "sizes": "512x512" }]
     }
   ]
 }
