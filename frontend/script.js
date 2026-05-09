@@ -16,18 +16,33 @@ let isPremium = false;
 let currentGeneratedImage = null;
 
 const LANGS = {
-  "hi-IN": "Hindi",
-  "bn-IN": "Bengali",
-  "te-IN": "Telugu",
-  "mr-IN": "Marathi",
-  "ta-IN": "Tamil",
-  "gu-IN": "Gujarati",
-  "kn-IN": "Kannada",
-  "ml-IN": "Malayalam",
-  "pa-IN": "Punjabi",
-  "or-IN": "Odia",
-  "en-IN": "English",
-  "sa-IN": "Sanskrit"
+    // Indian Languages
+    "hi-IN": "Hindi",
+    "mr-IN": "Marathi",
+    "ta-IN": "Tamil",
+    "gu-IN": "Gujarati",
+    "kn-IN": "Kannada",
+    "ml-IN": "Malayalam",
+    "pa-IN": "Punjabi",
+    "or-IN": "Odia",
+    "en-IN": "English",
+    "sa-IN": "Sanskrit",
+    // International Languages
+    "ur-IN": "آردو (Urdu)",
+    "zh-CN": "中文 (Chinese)",
+    "ru-RU": "Русский (Russian)",
+    "es-ES": "Español (Spanish)",
+    "fr-FR": "Français (French)",
+    "de-DE": "Deutsch (German)",
+    "ja-JP": "日本語 (Japanese)",
+    "ko-KR": "한국어 (Korean)",
+    "ar-SA": "العربية (Arabic)",
+    "pt-PT": "Português (Portuguese)",
+    "it-IT": "Italiano (Italian)",
+    "nl-NL": "Nederlands (Dutch)",
+    "tr-TR": "Türkçe (Turkish)",
+    "vi-VN": "Tiếng Việt (Vietnamese)",
+    "th-TH": "ไทย (Thai)"
 };
 
 // ========== WELCOME MESSAGE ==========
