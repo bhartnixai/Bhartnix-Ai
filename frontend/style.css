@@ -5,56 +5,56 @@
    ============================================================ */
 
 :root {
-  /* Backgrounds — Sarvam-like pure whites */
-  --bg:          #f7f8fa;
+  /* Backgrounds */
+  --bg:          #f0f4ff;
   --surface:     #ffffff;
-  --surface2:    #f9fafb;
-  --surface3:    #f3f4f6;
-  --glass:       rgba(255,255,255,0.85);
+  --surface2:    #f6f8ff;
+  --surface3:    #eef2fd;
+  --glass:       rgba(255,255,255,0.72);
 
-  /* Borders — very subtle like Sarvam */
-  --border:      #e5e7eb;
-  --border2:     #d1d5db;
+  /* Borders */
+  --border:      #dce6f8;
+  --border2:     #c8d8f4;
 
   /* Accent */
   --accent:         #2255f4;
   --accent-light:   #3b6ef8;
   --accent-dark:    #1740d6;
-  --accent-glow:    rgba(34,85,244,0.15);
-  --accent-soft:    rgba(34,85,244,0.07);
-  --accent-soft2:   rgba(34,85,244,0.03);
+  --accent-glow:    rgba(34,85,244,0.20);
+  --accent-soft:    rgba(34,85,244,0.08);
+  --accent-soft2:   rgba(34,85,244,0.04);
 
   /* Semantic */
   --green:   #10b981;
   --red:     #ef4444;
   --orange:  #f59e0b;
 
-  /* Text — Sarvam uses near-black soft tones */
-  --text:        #111827;
-  --text-2:      #374151;
-  --text-muted:  #6b7280;
-  --text-light:  #9ca3af;
+  /* Text */
+  --text:        #0d1b3e;
+  --text-2:      #2d3f6b;
+  --text-muted:  #5a7099;
+  --text-light:  #8fa3c8;
 
   /* Typography */
   --font-main: 'Inter', sans-serif;
 
-  /* Shape — Sarvam uses larger rounder corners */
-  --radius-xs: 10px;
-  --radius-sm: 14px;
-  --radius:    20px;
-  --radius-lg: 28px;
+  /* Shape — Sarvam-like rounder corners */
+  --radius-xs: 12px;
+  --radius-sm: 16px;
+  --radius:    24px;
+  --radius-lg: 32px;
 
-  /* Shadows — very soft like Sarvam */
-  --shadow-xs: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-sm: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
-  --shadow:    0 10px 15px rgba(0,0,0,0.07), 0 4px 6px rgba(0,0,0,0.04);
-  --shadow-md: 0 20px 25px rgba(0,0,0,0.08), 0 8px 10px rgba(0,0,0,0.04);
-  --shadow-lg: 0 25px 50px rgba(0,0,0,0.12);
+  /* Shadows */
+  --shadow-xs: 0 1px 4px rgba(34,85,244,0.06);
+  --shadow-sm: 0 2px 12px rgba(34,85,244,0.08);
+  --shadow:    0 8px 32px rgba(34,85,244,0.12);
+  --shadow-md: 0 12px 40px rgba(34,85,244,0.14);
+  --shadow-lg: 0 20px 60px rgba(34,85,244,0.18);
 
   /* Transitions */
-  --t:      all 0.18s cubic-bezier(0.4,0,0.2,1);
-  --t-slow: all 0.30s cubic-bezier(0.4,0,0.2,1);
-  --t-bounce: all 0.26s cubic-bezier(0.34,1.56,0.64,1);
+  --t:      all 0.20s cubic-bezier(0.4,0,0.2,1);
+  --t-slow: all 0.32s cubic-bezier(0.4,0,0.2,1);
+  --t-bounce: all 0.28s cubic-bezier(0.34,1.56,0.64,1);
 }
 
 /* ============================================================
@@ -77,18 +77,18 @@ body {
    HEADER
    ============================================================ */
 header {
-  background: #ffffff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
-  padding: 0 20px;
-  height: 58px;
+  padding: 0 18px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
   z-index: 50;
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 1px 0 var(--border), var(--shadow-xs);
   overflow-x: auto;
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -152,9 +152,9 @@ header::-webkit-scrollbar { display:none; }
   border: 1.5px solid transparent;
   color: var(--text-muted);
   font-family: var(--font-main);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  padding: 6px 16px;
+  padding: 6px 14px;
   border-radius: 40px;
   cursor: pointer;
   transition: var(--t);
@@ -162,16 +162,16 @@ header::-webkit-scrollbar { display:none; }
   letter-spacing: 0.1px;
 }
 .tool-btn:hover {
-  background: var(--surface3);
-  border-color: var(--border);
-  color: var(--text-2);
+  background: var(--accent-soft);
+  border-color: var(--border2);
+  color: var(--accent);
 }
 .tool-btn.active {
-  background: #111827;
-  border-color: #111827;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: 0 2px 10px var(--accent-glow);
 }
 
 /* ============================================================
@@ -190,8 +190,8 @@ header::-webkit-scrollbar { display:none; }
    SIDEBAR
    ============================================================ */
 .sidebar {
-  width: 240px;
-  background: #ffffff;
+  width: 248px;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   padding: 12px 10px;
@@ -199,7 +199,6 @@ header::-webkit-scrollbar { display:none; }
   flex-shrink: 0;
   transition: var(--t-slow);
   gap: 6px;
-  border-right: 1px solid var(--border);
 }
 .sidebar.hidden-sidebar { display:none !important; }
 
@@ -212,7 +211,7 @@ header::-webkit-scrollbar { display:none; }
 }
 .sidebar-section:hover {
   border-color: var(--border2);
-  box-shadow: none;
+  box-shadow: var(--shadow-xs);
 }
 .sidebar-section:last-child { margin-top:auto; }
 
@@ -240,17 +239,16 @@ header::-webkit-scrollbar { display:none; }
 .sidebar button:last-child { margin-bottom:0; }
 
 .new-chat-btn {
-  background: #111827;
+  background: linear-gradient(135deg, var(--accent), #4f46e5);
   border: none;
   color: white;
-  box-shadow: none;
+  box-shadow: 0 2px 10px var(--accent-glow);
 }
 .new-chat-btn:hover {
-  transform: none;
-  background: #1f2937;
-  box-shadow: none;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--accent-glow);
 }
-.new-chat-btn:active { transform:none; }
+.new-chat-btn:active { transform:translateY(0); }
 
 .history-btn {
   background: var(--surface);
@@ -421,10 +419,10 @@ header::-webkit-scrollbar { display:none; }
 /* Message Bubbles */
 .msg-bubble {
   max-width: 72%;
-  padding: 12px 16px;
+  padding: 11px 16px;
   font-size: 0.875rem;
   line-height: 1.65;
-  border-radius: 18px;
+  border-radius: 20px;
   word-break: break-word;
   transition: var(--t);
 }
@@ -432,7 +430,7 @@ header::-webkit-scrollbar { display:none; }
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
-  border-bottom-left-radius: 4px;
+  border-bottom-left-radius: 6px;
   box-shadow: var(--shadow-xs);
 }
 .message.bot .msg-bubble:hover {
@@ -440,15 +438,15 @@ header::-webkit-scrollbar { display:none; }
   border-color: var(--border2);
 }
 .message.user .msg-bubble {
-  background: #111827;
+  background: linear-gradient(135deg, var(--accent), #4f46e5);
   border: none;
   color: white;
-  border-bottom-right-radius: 4px;
-  box-shadow: none;
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 4px 18px var(--accent-glow);
 }
 .message.user .msg-bubble:hover {
-  box-shadow: none;
-  transform: none;
+  box-shadow: 0 6px 24px var(--accent-glow);
+  transform: translateY(-1px);
 }
 
 /* Welcome Message */
@@ -473,7 +471,7 @@ header::-webkit-scrollbar { display:none; }
 .input-area {
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 14px 18px;
+  padding: 12px 16px;
   flex-shrink: 0;
 }
 
@@ -626,14 +624,13 @@ header::-webkit-scrollbar { display:none; }
 }
 
 .send-btn {
-  background: #111827;
+  background: linear-gradient(135deg, var(--accent), #4f46e5);
   color: white;
-  box-shadow: none;
+  box-shadow: 0 2px 10px var(--accent-glow);
 }
 .send-btn:hover {
-  transform: scale(1.05);
-  box-shadow: none;
-  background: #1f2937;
+  transform: scale(1.1);
+  box-shadow: 0 4px 18px var(--accent-glow);
 }
 .send-btn:active { transform:scale(0.96); }
 
@@ -711,7 +708,7 @@ header::-webkit-scrollbar { display:none; }
 .result-box.hindi { font-size:1rem; }
 
 .action-btn {
-  background: #111827;
+  background: linear-gradient(135deg, var(--accent), #4f46e5);
   border: none;
   color: white;
   font-family: var(--font-main);
@@ -720,17 +717,16 @@ header::-webkit-scrollbar { display:none; }
   padding: 10px 24px;
   border-radius: 40px;
   cursor: pointer;
-  transition: var(--t);
+  transition: var(--t-bounce);
   width: fit-content;
-  box-shadow: none;
+  box-shadow: 0 2px 12px var(--accent-glow);
   letter-spacing: 0.2px;
 }
 .action-btn:hover {
-  background: #1f2937;
-  transform: none;
-  box-shadow: none;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px var(--accent-glow);
 }
-.action-btn:active { transform:none; }
+.action-btn:active { transform:translateY(0); }
 
 /* Mic buttons for translate/transliterate panels */
 .mic-btn-translate, .mic-btn-transliterate { transition: var(--t) !important; }
