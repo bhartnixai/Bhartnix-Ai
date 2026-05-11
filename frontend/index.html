@@ -137,7 +137,34 @@
 <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
   <div style="text-align:center; padding:24px 20px;">
     <!-- Big Kalam Photo - No Circle, Just Image -->
-    <img id="kalamImg" src="kalam.jpg" alt="Dr. APJ Abdul Kalam" style="width: 280px; height: 280px; border-radius: 20px; object-fit: cover; margin: 0 auto; display: block; box-shadow: 0 8px 24px rgba(0,0,0,0.15); cursor: pointer;">
+    <div style="position:relative; width:280px; height:280px; margin:0 auto;">
+  <img id="kalamImg" src="kalam.jpg" alt="Dr. APJ Abdul Kalam" 
+    style="width:280px; height:280px; border-radius:20px; object-fit:cover; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.15);">
+  
+  <!-- Mouth overlay - sirf niche 20% area animate hoga -->
+  <div id="mouthOverlay" style="
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 18px;
+    border-radius: 50%;
+    background: transparent;
+    pointer-events: none;
+    overflow: hidden;
+  ">
+    <div id="mouthInner" style="
+      width: 100%;
+      height: 100%;
+      background: rgba(30,20,10,0.55);
+      border-radius: 50%;
+      transform: scaleY(0);
+      transform-origin: center;
+      transition: transform 0.08s ease;
+    "></div>
+  </div>
+</div>
     
     <h3 style="margin-top:20px; color:#2255f4; font-size:1.3rem;">Dr. APJ Abdul Kalam</h3>
     <p style="font-size:0.8rem; color:#5a7099;">Missile Man of India · 11th President</p>

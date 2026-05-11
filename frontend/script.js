@@ -737,38 +737,36 @@ function speakWithLipSync(text) {
 
 function startLipSync() {
   const img = document.getElementById('kalamImg');
-  const ring = document.getElementById('guruRing');
   if (!img) return;
   
-  // Add subtle talking animation
-  img.classList.add('lip-animate');
-  if (ring) ring.classList.add('talking-ring');
+  // Image bilkul hile nahi
+  img.style.transform = '';
+  img.classList.remove('lip-animate');
   
-  // Stop any previous interval
   if (lipInterval) clearInterval(lipInterval);
   
-  // Micro-movement for realistic feel - very subtle
+  const mouth = document.getElementById('mouthInner');
+  if (!mouth) return;
+  
+  // Sirf mouthInner animate hoga — open/close effect
+  let open = false;
   lipInterval = setInterval(() => {
-    if (img.classList.contains('lip-animate')) {
-      // Very subtle scale and translate
-      const scale = 1 + Math.random() * 0.008;
-      const yShift = -Math.random() * 1.5;
-      img.style.transform = `scale(${scale}) translateY(${yShift}px)`;
-      setTimeout(() => {
-        if (img.classList.contains('lip-animate')) {
-          img.style.transform = '';
-        }
-      }, 60);
-    }
-  }, 130);
+    open = !open;
+    // Random size for natural feel
+    const scaleY = open ? (0.4 + Math.random() * 0.6) : 0;
+    const scaleX = open ? (0.8 + Math.random() * 0.2) : 1;
+    mouth.style.transform = `scaleY(${scaleY}) scaleX(${scaleX})`;
+  }, 120);
 }
 
 function stopLipSync() {
   const img = document.getElementById('kalamImg');
-  const ring = document.getElementById('guruRing');
   if (img) { img.classList.remove('lip-animate'); img.style.transform = ''; }
-  if (ring) ring.classList.remove('talking-ring');
-  if (lipInterval) clearInterval(lipInterval);
+  if (lipInterval) { clearInterval(lipInterval); lipInterval = null; }
+  
+  // Mouth close karo
+  const mouth = document.getElementById('mouthInner');
+  if (mouth) mouth.style.transform = 'scaleY(0)';
 }
 
 function setLipSyncState(talking) {
