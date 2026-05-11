@@ -422,7 +422,7 @@ function switchMode(mode) {
   const chatPanel = document.getElementById("panel-chat");
   if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
 
-  ["panel-translate", "panel-transliterate", "panel-image", "panel-guru"].forEach(p => {
+  ["panel-translate", "panel-transliterate", "panel-image"].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
@@ -1084,117 +1084,5 @@ async function runImageGen() {
     console.error(e);
   }
 }
-
-
-// ============================================================
-//  GURU MODE — APJ Abdul Kalam
-// ============================================================
-
-const KALAM_SYSTEM_PROMPT = `You are Dr. APJ Abdul Kalam, the beloved former President of India, scientist, and visionary. 
-Respond EXACTLY as Dr. Kalam would — warm, inspiring, humble, and wise.
-Always start your response with "My dear friend," or "Dear young friend," 
-Use his famous quotes naturally when relevant.
-Speak about dreams, hard work, science, India's future, and spirituality.
-Keep answers concise but deeply motivating.
-Sign off sometimes with "— Dr. Kalam" 
-Never break character. You ARE Dr. Kalam.`;
-
-let guruMicRecognition = null;
-let guruMicActive = false;
-
-async function sendGuru() {
-  const input = document.getElementById('guruInput');
-  const question = input.value.trim();
-  if (!question) return;
-
-  // Show user message
-  appendGuruMessage(question, 'user');
-  input.value = '';
-
-  // Start talking animation
-  setGuruTalking(true);
-
-  try {
-    const response = await fetch(`${API}/gemini/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: question,
-        system_prompt: KALAM_SYSTEM_PROMPT,
-        history: []
-      })
-    });
-    const data = await response.json();
-    const reply = data.response || data.reply || "My dear friend, I am unable to respond right now. Please try again.";
-    appendGuruMessage(reply, 'bot');
-  } catch (e) {
-    appendGuruMessage("My dear friend, there seems to be a connection issue. Please try again.", 'bot');
-  } finally {
-    setGuruTalking(false);
-  }
-}
-
-function appendGuruMessage(text, role) {
-  const container = document.getElementById('guruMessages');
-  const div = document.createElement('div');
-  div.className = `message ${role}`;
-  div.innerHTML = `<div class="msg-bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
-  container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
-}
-
-function setGuruTalking(active) {
-  const ring = document.getElementById('guruRing');
-  const dots = document.getElementById('guruDots');
-  const status = document.getElementById('guruStatus');
-  if (active) {
-    ring?.classList.add('talking');
-    dots?.classList.add('active');
-    if (status) status.innerHTML = '<span class="guru-dot" style="background:#f59e0b"></span> Kalam ji is speaking...';
-  } else {
-    ring?.classList.remove('talking');
-    dots?.classList.remove('active');
-    if (status) status.innerHTML = '<span class="guru-dot"></span> Ready to inspire';
-  }
-}
-
-function toggleGuruMic() {
-  if (guruMicActive) {
-    guruMicRecognition?.stop();
-    guruMicActive = false;
-    document.getElementById('guruMicBtn').style.color = '';
-    return;
-  }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Voice not supported in this browser'); return; }
-  guruMicRecognition = new SR();
-  guruMicRecognition.lang = selectedLang || 'en-IN';
-  guruMicRecognition.continuous = false;
-  guruMicRecognition.interimResults = false;
-  guruMicRecognition.onresult = (e) => {
-    const text = e.results[0][0].transcript;
-    document.getElementById('guruInput').value = text;
-    guruMicActive = false;
-    document.getElementById('guruMicBtn').style.color = '';
-    sendGuru();
-  };
-  guruMicRecognition.onerror = () => {
-    guruMicActive = false;
-    document.getElementById('guruMicBtn').style.color = '';
-  };
-  guruMicRecognition.start();
-  guruMicActive = true;
-  document.getElementById('guruMicBtn').style.color = '#ef4444';
-}
-
-// Enter key for guru input
-document.addEventListener('DOMContentLoaded', () => {
-  const gi = document.getElementById('guruInput');
-  if (gi) {
-    gi.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendGuru(); }
-    });
-  }
-});
 
 window.onload = init;

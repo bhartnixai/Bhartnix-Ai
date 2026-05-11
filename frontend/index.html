@@ -48,141 +48,6 @@
   <style>
     /* Logo click karo sidebar toggle hoga */
     .logo img { cursor: pointer; }
-
-    /* ── GURU BUTTON ── */
-    .guru-btn {
-      background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
-      color: white !important;
-      border-color: transparent !important;
-      font-weight: 600 !important;
-    }
-    .guru-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-    .guru-btn.active {
-      background: linear-gradient(135deg, #d97706, #dc2626) !important;
-      border-color: transparent !important;
-    }
-
-    /* ── GURU HEADER ── */
-    .guru-header {
-      background: linear-gradient(135deg, rgba(34,85,244,0.06), rgba(79,70,229,0.04));
-      border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
-      flex-shrink: 0;
-    }
-    .guru-avatar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .guru-avatar-ring {
-      position: relative;
-      width: 80px;
-      height: 80px;
-      flex-shrink: 0;
-    }
-    .guru-avatar-ring::before {
-      content: '';
-      position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2255f4, #f59e0b, #ef4444);
-      z-index: 0;
-      animation: ringRotate 3s linear infinite;
-    }
-    @keyframes ringRotate {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-    .guru-avatar-img {
-      position: relative;
-      z-index: 1;
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: top;
-      border: 3px solid white;
-      display: block;
-      margin: 3px auto;
-    }
-    .guru-talking-dots {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      background: var(--accent);
-      border-radius: 20px;
-      padding: 3px 7px;
-      display: none;
-      gap: 3px;
-      align-items: center;
-      z-index: 2;
-    }
-    .guru-talking-dots.active {
-      display: flex;
-    }
-    .guru-talking-dots span {
-      width: 4px; height: 4px;
-      background: white;
-      border-radius: 50%;
-      animation: talkBounce 0.6s ease infinite;
-    }
-    .guru-talking-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .guru-talking-dots span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes talkBounce {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(-4px); }
-    }
-
-    /* Kalam talking — avatar bob */
-    .guru-avatar-ring.talking .guru-avatar-img {
-      animation: avatarTalk 0.4s ease infinite alternate;
-    }
-    @keyframes avatarTalk {
-      from { transform: scale(1); }
-      to   { transform: scale(1.04) translateY(-2px); }
-    }
-
-    .guru-info { flex: 1; }
-    .guru-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .guru-title {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .guru-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 0.75rem;
-      color: var(--green);
-      font-weight: 500;
-    }
-    .guru-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    .guru-messages {
-      background: var(--bg) !important;
-    }
-    .guru-welcome .msg-bubble {
-      font-size: 0.9rem;
-      line-height: 1.7;
-    }
   </style>
 </head>
 <body>
@@ -195,7 +60,6 @@
       <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
       <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
       <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
-      <button class="tool-btn guru-btn" id="btn-guru" onclick="switchMode('guru')">Guru</button>
     </div>
   </div>
   <div class="header-right">
@@ -353,56 +217,10 @@
       </div>
     </div>
 
-    <!-- GURU PANEL -->
-    <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+  </div>
+</div>
 
-      <!-- Kalam Avatar Section -->
-      <div class="guru-header">
-        <div class="guru-avatar-wrap">
-          <div class="guru-avatar-ring" id="guruRing">
-            <img 
-              id="kalamImg"
-              src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/A._P._J._Abdul_Kalam.jpg/240px-A._P._J._Abdul_Kalam.jpg"
-              alt="APJ Abdul Kalam"
-              class="guru-avatar-img"
-              onerror="this.src='https://via.placeholder.com/120/2255f4/white?text=Kalam'"
-            />
-            <div class="guru-talking-dots" id="guruDots">
-              <span></span><span></span><span></span>
-            </div>
-          </div>
-          <div class="guru-info">
-            <div class="guru-name">Dr. APJ Abdul Kalam</div>
-            <div class="guru-title">Missile Man of India · 11th President</div>
-            <div class="guru-status" id="guruStatus">
-              <span class="guru-dot"></span> Ready to inspire
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guru Messages -->
-      <div class="messages guru-messages" id="guruMessages">
-        <div class="message bot guru-welcome">
-          <div class="msg-bubble" style="background: linear-gradient(135deg, rgba(34,85,244,0.08), rgba(79,70,229,0.06)); border: 1px solid rgba(34,85,244,0.2);">
-            <strong>Assalamu Alaikum, my dear friend! 🌟</strong><br><br>
-            I am Dr. APJ Abdul Kalam. Ask me anything — about dreams, science, life, or success. 
-            <em>"Dream is not that which you see while sleeping, it is something that does not let you sleep."</em>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guru Input -->
-      <div class="input-area">
-        <div class="input-row">
-          <textarea id="guruInput" placeholder="Ask Dr. Kalam anything..." rows="1"></textarea>
-          <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">၊၊||၊</button>
-          <button class="send-btn" onclick="sendGuru()">➤</button>
-        </div>
-      </div>
-    </div>
-
-
+<!-- HISTORY MODAL -->
 <div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content">
     <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
