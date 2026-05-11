@@ -740,19 +740,27 @@ function startLipSync() {
   const ring = document.getElementById('guruRing');
   if (!img) return;
   
+  // Add subtle talking animation
   img.classList.add('lip-animate');
   if (ring) ring.classList.add('talking-ring');
   
+  // Stop any previous interval
+  if (lipInterval) clearInterval(lipInterval);
+  
+  // Micro-movement for realistic feel - very subtle
   lipInterval = setInterval(() => {
     if (img.classList.contains('lip-animate')) {
-      const randomScale = 1 + Math.random() * 0.06;
-      const randomY = -2 - Math.random() * 3;
-      img.style.transform = `scaleY(${randomScale}) translateY(${randomY}px)`;
+      // Very subtle scale and translate
+      const scale = 1 + Math.random() * 0.008;
+      const yShift = -Math.random() * 1.5;
+      img.style.transform = `scale(${scale}) translateY(${yShift}px)`;
       setTimeout(() => {
-        if (img.classList.contains('lip-animate')) img.style.transform = '';
+        if (img.classList.contains('lip-animate')) {
+          img.style.transform = '';
+        }
       }, 60);
     }
-  }, 120);
+  }, 130);
 }
 
 function stopLipSync() {
