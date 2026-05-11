@@ -1,16 +1,11 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <!-- Favicon & Icons -->
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2255f4">
-  
-  <!-- Google Search Console Verification -->
   <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
-  
-  <!-- Schema Markup for Logo (Google को तेरा logo दिखाने के लिए) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -18,36 +13,67 @@
     "name": "BHARTNIX AI",
     "url": "https://bhartnix-ai-1.onrender.com",
     "logo": "https://bhartnix-ai-1.onrender.com/logo.png",
-    "sameAs": [
-      "https://t.me/bhartnix_ai_bot"
-    ]
+    "sameAs": ["https://t.me/bhartnix_ai_bot"]
   }
   </script>
-  
-  <!-- Razorpay Payment Script -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <!-- SEO & Meta Tags -->
   <title>BHARTNIX AI - Your Indian AI Assistant</title>
-  <meta name="title" content="Bhartnix AI">
   <meta name="description" content="Bhartnix AI - Ek powerful Indian AI assistant jo PDF, Image, aur multiple languages support karta hai.">
-  <meta name="application-name" content="Bhartnix AI">
-  
-  <!-- Open Graph / Social Media -->
   <meta property="og:title" content="Bhartnix AI">
   <meta property="og:site_name" content="Bhartnix AI">
-  <meta property="og:type" content="website">
   <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
-  
-  <!-- CSS -->
   <link rel="stylesheet" href="style.css" />
-  
   <style>
-    /* Logo click karo sidebar toggle hoga */
     .logo img { cursor: pointer; }
+    /* Kalam Guru Panel Styles */
+    .guru-avatar-ring {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2255f4, #f59e0b);
+      padding: 4px;
+      animation: ringGlow 2s ease infinite;
+    }
+    @keyframes ringGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(34,85,244,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(34,85,244,0); }
+    }
+    .guru-avatar-ring.talking {
+      animation: talkRing 0.4s ease infinite alternate;
+    }
+    @keyframes talkRing {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+    .guru-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: white;
+    }
+    .guru-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .guru-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none; /* No text messages - voice only */
+    }
   </style>
 </head>
 <body>
@@ -60,160 +86,87 @@
       <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
       <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
       <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
+      <button class="tool-btn" id="btn-guru" onclick="switchMode('guru')">Guru</button>
     </div>
   </div>
-  <div class="header-right">
-  </div>
+  <div class="header-right"></div>
 </header>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="main">
-
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
-    <div class="sidebar-close-btn">
-      <button onclick="closeSidebar()">✕</button>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-title">Language</div>
-      <select class="lang-select" id="langSelect"></select>
-    </div>
-
+    <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
+    <div class="sidebar-section"><div class="sidebar-title">Language</div><select class="lang-select" id="langSelect"></select></div>
     <div class="sidebar-section" id="limitBar"></div>
-
-    <div class="sidebar-section">
-      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
-      <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
-    </div>
-
-    <div class="sidebar-section">
-      <button class="logout-btn" onclick="logout()">Logout</button>
-    </div>
-
-    <div class="sidebar-section" style="margin-top:auto;">
-      <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
-        𝑴𝒂𝒅𝒆 𝒃𝒚 𝑩𝑯𝑨𝑹𝑻𝑵𝑰𝑿 𝒃𝒖𝒊𝒍𝒕 𝒘𝒊𝒕𝒉 𝒍𝒍𝒂𝒎𝒂
-      </div>
-    </div>
+    <div class="sidebar-section"><button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button><button class="history-btn" onclick="showHistory(); closeSidebar();">History</button></div>
+    <div class="sidebar-section"><button class="logout-btn" onclick="logout()">Logout</button></div>
+    <div class="sidebar-section" style="margin-top:auto;"><div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">Made by BHARTNIX built with Llama</div></div>
   </div>
 
   <!-- CHAT CONTAINER -->
   <div class="chat-container">
-
     <!-- CHAT PANEL -->
     <div id="panel-chat">
       <div class="messages" id="messages"></div>
-
       <div class="input-area">
         <div id="attachPreview" style="display: none;"></div>
-        
         <div class="input-row">
-          <div class="plus-wrapper">
-            <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
-            <div class="plus-menu" id="plusMenu">
-              <button onclick="triggerFileUpload()">PDF / File / Image</button>
-            </div>
-          </div>
-
+          <div class="plus-wrapper"><button class="plus-btn" onclick="togglePlusMenu()">＋</button><div class="plus-menu" id="plusMenu"><button onclick="triggerFileUpload()">PDF / File / Image</button></div></div>
           <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
-
-          <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
           <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
-          <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
-            style="display:none" onchange="handleFileUpload(event)">
+          <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
         </div>
       </div>
     </div>
 
-    <!-- TRANSLATE PANEL WITH MIC -->
+    <!-- TRANSLATE PANEL -->
     <div id="panel-translate" class="panel hidden">
-      <div class="panel-row">
-        <select class="lang-select" id="translateSource" style="flex:1">
-          <option value="en-IN">English →</option>
-          <option value="hi-IN">Hindi →</option>
-          <option value="bn-IN">Bengali →</option>
-          <option value="te-IN">Telugu →</option>
-          <option value="mr-IN">Marathi →</option>
-          <option value="ta-IN">Tamil →</option>
-          <option value="gu-IN">Gujarati →</option>
-          <option value="kn-IN">Kannada →</option>
-          <option value="ml-IN">Malayalam →</option>
-          <option value="pa-IN">Punjabi →</option>
-          <option value="or-IN">Odia →</option>
-          <option value="sa-IN">Sanskrit →</option>
-        </select>
-        <select class="lang-select" id="translateTarget" style="flex:1">
-          <option value="hi-IN">Hindi</option>
-          <option value="bn-IN">Bengali</option>
-          <option value="te-IN">Telugu</option>
-          <option value="mr-IN">Marathi</option>
-          <option value="ta-IN">Tamil</option>
-          <option value="gu-IN">Gujarati</option>
-          <option value="kn-IN">Kannada</option>
-          <option value="ml-IN">Malayalam</option>
-          <option value="pa-IN">Punjabi</option>
-          <option value="or-IN">Odia</option>
-          <option value="en-IN">English</option>
-          <option value="sa-IN">Sanskrit</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
-        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:1.2rem; transition:all 0.2s;">၊၊||၊</button>
-      </div>
+      <div class="panel-row"><select class="lang-select" id="translateSource" style="flex:1"><option value="en-IN">English →</option><option value="hi-IN">Hindi →</option><option value="bn-IN">Bengali →</option><option value="te-IN">Telugu →</option><option value="mr-IN">Marathi →</option><option value="ta-IN">Tamil →</option><option value="gu-IN">Gujarati →</option><option value="kn-IN">Kannada →</option><option value="ml-IN">Malayalam →</option><option value="pa-IN">Punjabi →</option><option value="or-IN">Odia →</option><option value="sa-IN">Sanskrit →</option></select>
+      <select class="lang-select" id="translateTarget" style="flex:1"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="en-IN">English</option><option value="sa-IN">Sanskrit</option></select></div>
+      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">🎤</button></div>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box hindi" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL WITH MIC -->
+    <!-- TRANSLITERATE PANEL -->
     <div id="panel-transliterate" class="panel hidden">
-      <div class="panel-row">
-        <select class="lang-select" id="translitSource" style="flex:1">
-          <option value="en-IN">English (Roman)</option>
-          <option value="hi-IN">Hindi</option>
-          <option value="bn-IN">Bengali</option>
-          <option value="te-IN">Telugu</option>
-          <option value="mr-IN">Marathi</option>
-          <option value="ta-IN">Tamil</option>
-          <option value="gu-IN">Gujarati</option>
-          <option value="kn-IN">Kannada</option>
-          <option value="ml-IN">Malayalam</option>
-          <option value="pa-IN">Punjabi</option>
-          <option value="or-IN">Odia</option>
-          <option value="sa-IN">Sanskrit</option>
-        </select>
-        <select class="lang-select" id="translitTarget" style="flex:1">
-          <option value="hi-IN">Hindi (Devanagari)</option>
-          <option value="bn-IN">Bengali</option>
-          <option value="te-IN">Telugu</option>
-          <option value="mr-IN">Marathi</option>
-          <option value="ta-IN">Tamil</option>
-          <option value="gu-IN">Gujarati</option>
-          <option value="kn-IN">Kannada</option>
-          <option value="ml-IN">Malayalam</option>
-          <option value="pa-IN">Punjabi</option>
-          <option value="or-IN">Odia</option>
-          <option value="en-IN">English (Roman)</option>
-          <option value="sa-IN">Sanskrit (Devanagari)</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
-        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:1.2rem; transition:all 0.2s;">၊၊||၊</button>
-      </div>
+      <div class="panel-row"><select class="lang-select" id="translitSource" style="flex:1"><option value="en-IN">English (Roman)</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="sa-IN">Sanskrit</option></select>
+      <select class="lang-select" id="translitTarget" style="flex:1"><option value="hi-IN">Hindi (Devanagari)</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="en-IN">English (Roman)</option><option value="sa-IN">Sanskrit (Devanagari)</option></select></div>
+      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">🎤</button></div>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box hindi" id="translitResult">Results here</div>
     </div>
 
     <!-- IMAGE PANEL -->
     <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; resize:none; font-size:0.9rem;"></textarea>
+      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
       <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">✨ Generate</button>
-      <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none; background:var(--green); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer; align-self:center; gap:8px;">💾 Save Image</button>
-      <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border); overflow:hidden;">
-        <span style="color:var(--text-muted);">🖼️ Image will appear here</span>
+      <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none; background:var(--green); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer; align-self:center;">💾 Save Image</button>
+      <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border);"><span style="color:var(--text-muted);">🖼️ Image will appear here</span></div>
+    </div>
+
+    <!-- GURU PANEL (KALAM) - VOICE ONLY, NO TEXT -->
+    <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div style="text-align:center; padding:20px;">
+        <div class="guru-avatar-ring" id="guruRing">
+          <img id="kalamImg" src="kalam.jpg" alt="Dr. APJ Abdul Kalam" class="guru-avatar-img" onerror="this.src='logo.png'">
+        </div>
+        <h3 style="margin-top:12px; color:var(--accent);">Dr. APJ Abdul Kalam</h3>
+        <p style="font-size:0.75rem; color:var(--text-muted);">Missile Man of India · 11th President</p>
+        <div id="guruStatus" style="margin-top:8px;"><span class="guru-dot"></span> <span id="guruStatusText">Ready to inspire</span></div>
+      </div>
+      <!-- Messages hidden - voice only -->
+      <div class="messages guru-messages" id="guruMessages" style="display:none;"></div>
+      <!-- Input area -->
+      <div class="input-area" style="margin-top:auto;">
+        <div class="input-row">
+          <textarea id="guruInput" placeholder="Ask Dr. Kalam (type or speak)..." rows="1"></textarea>
+          <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">🎤</button>
+          <button class="send-btn" onclick="sendGuru()">➤</button>
+        </div>
       </div>
     </div>
 
@@ -222,43 +175,19 @@
 
 <!-- HISTORY MODAL -->
 <div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal-content">
-    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h2 style="color:var(--accent); font-size:1.2rem; margin:0;">Chat History</h2>
-    </div>
-    <div id="historyContent"></div>
-  </div>
+  <div class="modal-content"><span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;"><h2 style="color:var(--accent); font-size:1.2rem; margin:0;">Chat History</h2></div><div id="historyContent"></div></div>
 </div>
 
 <script src="script.js"></script>
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
-  }
-</script>
-<script>
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
   function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    if (window.innerWidth <= 700) {
-      sidebar.classList.toggle('open');
-      if (overlay) overlay.classList.toggle('open');
-    } else {
-      sidebar.classList.toggle('hidden-sidebar');
-    }
+    const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('sidebarOverlay');
+    if (window.innerWidth <= 700) { sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+    else { sidebar.classList.toggle('hidden-sidebar'); }
   }
-
-  function openSidebar() {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('sidebarOverlay').classList.add('open');
-  }
-  
-  function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
-  }
+  function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
 </script>
-
 </body>
 </html>

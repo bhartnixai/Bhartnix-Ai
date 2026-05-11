@@ -417,12 +417,13 @@ window.removeAttach = removeAttach;
 function switchMode(mode) {
   currentMode = mode;
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
-  document.getElementById(`btn-${mode}`).classList.add("active");
+  const activeBtn = document.getElementById(`btn-${mode}`);
+  if (activeBtn) activeBtn.classList.add("active");
 
   const chatPanel = document.getElementById("panel-chat");
   if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
 
-  ["panel-translate", "panel-transliterate", "panel-image"].forEach(p => {
+  ["panel-translate", "panel-transliterate", "panel-image", "panel-guru"].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
@@ -444,6 +445,10 @@ function switchMode(mode) {
       sidebar.style.display = "flex";
     }
     if (mainContainer) mainContainer.style.gap = "1px";
+    if (mode === "guru") {
+      const guruInput = document.getElementById('guruInput');
+      if (guruInput) setTimeout(() => guruInput.focus(), 100);
+    }
   }
 }
 
@@ -1084,5 +1089,157 @@ async function runImageGen() {
     console.error(e);
   }
 }
+
+// ==================== GURU MODE — DR. APJ ABDUL KALAM (Voice Only) ====================
+let guruHistory = [];
+let guruMicRecognition = null;
+let guruMicActive = false;
+
+const KALAM_SYSTEM_PROMPT = `You are Dr. APJ Abdul Kalam. Respond exactly as he would — warm, inspiring, humble, wise. Always start with "My dear friend,". Use his famous quotes naturally. Never break character. Keep answers concise but deeply motivating. Speak in English or Hindi (mostly English with Hinglish).`;
+
+async function sendGuru() {
+  const input = document.getElementById('guruInput');
+  const question = input.value.trim();
+  if (!question) return;
+
+  // Clear input and disable during response
+  input.value = '';
+  setGuruTalking(true);
+  const statusSpan = document.getElementById('guruStatusText');
+  if (statusSpan) statusSpan.innerText = 'Kalam ji is thinking...';
+
+  try {
+    const res = await fetch(`${API}/gemini/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: question,
+        system_prompt: KALAM_SYSTEM_PROMPT,
+        history: guruHistory,
+        username: currentUser
+      })
+    });
+    const data = await res.json();
+    const reply = data.reply || "My dear friend, please try again.";
+
+    // Store in history for context
+    guruHistory.push({ role: "user", content: question });
+    guruHistory.push({ role: "assistant", content: reply });
+    if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
+
+    // Voice output only — no text on screen
+    speakKalam(reply);
+
+  } catch (e) {
+    speakKalam("My dear friend, there's a connection issue. Please try again.");
+  } finally {
+    setGuruTalking(false);
+    if (statusSpan) statusSpan.innerText = 'Ready to inspire';
+  }
+}
+
+function speakKalam(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'hi-IN';
+  utterance.rate = 0.9;
+  utterance.pitch = 1.05;
+  utterance.volume = 1;
+  
+  // Try to find a Hindi/Indian accent voice
+  const setVoice = () => {
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length) {
+      const hindiVoice = voices.find(v => v.lang === 'hi-IN' || v.name.includes('Hindi') || v.name.includes('Kalpana'));
+      if (hindiVoice) utterance.voice = hindiVoice;
+    }
+    window.speechSynthesis.speak(utterance);
+  };
+  setVoice();
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.onvoiceschanged = setVoice;
+  }
+}
+
+function setGuruTalking(talking) {
+  const ring = document.getElementById('guruRing');
+  const micBtn = document.getElementById('guruMicBtn');
+  const sendBtn = document.querySelector('#panel-guru .send-btn');
+  const textarea = document.getElementById('guruInput');
+  
+  if (talking) {
+    ring?.classList.add('talking');
+    if (sendBtn) sendBtn.disabled = true;
+    if (textarea) textarea.disabled = true;
+    if (micBtn) micBtn.disabled = true;
+  } else {
+    ring?.classList.remove('talking');
+    if (sendBtn) sendBtn.disabled = false;
+    if (textarea) textarea.disabled = false;
+    if (micBtn) micBtn.disabled = false;
+    if (textarea) textarea.focus();
+  }
+}
+
+function toggleGuruMic() {
+  if (guruMicActive) {
+    guruMicRecognition?.stop();
+    guruMicActive = false;
+    document.getElementById('guruMicBtn').style.background = '';
+    document.getElementById('guruMicBtn').style.color = '';
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Voice not supported in this browser'); return; }
+  guruMicRecognition = new SR();
+  guruMicRecognition.lang = 'hi-IN';
+  guruMicRecognition.continuous = false;
+  guruMicRecognition.interimResults = false;
+  guruMicRecognition.onstart = () => {
+    guruMicActive = true;
+    const btn = document.getElementById('guruMicBtn');
+    btn.style.background = '#ef4444';
+    btn.style.color = 'white';
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Listening...';
+  };
+  guruMicRecognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('guruInput').value = text;
+    guruMicRecognition.stop();
+    setTimeout(() => sendGuru(), 100);
+  };
+  guruMicRecognition.onerror = () => {
+    guruMicActive = false;
+    const btn = document.getElementById('guruMicBtn');
+    btn.style.background = '';
+    btn.style.color = '';
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Ready to inspire';
+  };
+  guruMicRecognition.onend = () => {
+    guruMicActive = false;
+    const btn = document.getElementById('guruMicBtn');
+    btn.style.background = '';
+    btn.style.color = '';
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Ready to inspire';
+  };
+  guruMicRecognition.start();
+}
+
+// Enter key for guru input
+document.addEventListener('DOMContentLoaded', () => {
+  const guruInput = document.getElementById('guruInput');
+  if (guruInput) {
+    guruInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendGuru();
+      }
+    });
+  }
+});
 
 window.onload = init;
