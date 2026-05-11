@@ -372,7 +372,7 @@ function switchMode(mode) {
   const chatPanel = document.getElementById("panel-chat");
   if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
 
-  ["panel-translate", "panel-transliterate", "panel-image", "panel-guru"].forEach(p => {
+  ["panel-translate", "panel-transliterate", "panel-image", "panel-idealavatar"].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
@@ -391,9 +391,9 @@ function switchMode(mode) {
     if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) sidebar.style.display = "flex";
     else if (sidebar && window.innerWidth <= 700) sidebar.style.display = "flex";
     if (mainContainer) mainContainer.style.gap = "1px";
-    if (mode === "guru") {
-      const guruInput = document.getElementById('guruInput');
-      if (guruInput) setTimeout(() => guruInput.focus(), 100);
+    if (mode === "idealavatar") {
+    const avatarInput = document.getElementById('avatarInput');
+    if (avatarInput) setTimeout(() => avatarInput.focus(), 100);
     }
   }
 }
@@ -673,13 +673,13 @@ async function runImageGen() {
 }
 
 // ==================== GURU MODE — VIDEO LIP SYNC (ONLY) ====================
-let guruHistory = [];
-let guruMicRecognition = null;
-let guruMicActive = false;
-let guruVideoPlaying = false;
+let AvatarHistory = [];
+let AvatarMicRecognition = null;
+let AvatarMicActive = false;
+let AvatarVideoPlaying = false;
 
-async function sendGuruWithVideo() {
-  const input = document.getElementById('guruInput');
+async function sendAvatarWithVideo() {
+  const input = document.getElementById('avatarInput');
   const question = input.value.trim();
   if (!question) return;
 
@@ -687,8 +687,8 @@ async function sendGuruWithVideo() {
   
   showVideoMode(true);
   
-  const statusSpan = document.getElementById('guruStatusText');
-  if (statusSpan) statusSpan.innerText = 'Teacher is speaking...';
+  const statusSpan = document.getElementById('avatarStatusText');
+  if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
 
   try {
     const res = await fetch(`${API}/gemini/chat`, {
@@ -697,16 +697,16 @@ async function sendGuruWithVideo() {
       body: JSON.stringify({
         message: question,
         system_prompt: `You are a wise, inspiring teacher. Respond short, warm, motivating (2-3 sentences). Start with "My dear student,". Reply in simple English or Hinglish.`,
-        history: guruHistory,
+        history: AvatarHistory,
         username: currentUser
       })
     });
     const data = await res.json();
     const reply = data.reply || "My dear student, please try again.";
 
-    guruHistory.push({ role: "user", content: question });
-    guruHistory.push({ role: "assistant", content: reply });
-    if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
+    AvatarHistory.push({ role: "user", content: question });
+    AvatarHistory.push({ role: "assistant", content: reply });
+    if (AvatarHistory.length > 20) AvatarHistory = AvatarHistory.slice(-20);
 
     speakWithVideo(reply);
 
@@ -728,13 +728,13 @@ function speakWithVideo(text) {
   
   utterance.onend = () => {
     showVideoMode(false);
-    const statusSpan = document.getElementById('guruStatusText');
+    const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
   
   utterance.onerror = () => {
     showVideoMode(false);
-    const statusSpan = document.getElementById('guruStatusText');
+    const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
   
@@ -744,6 +744,7 @@ function speakWithVideo(text) {
 function showVideoMode(showVideo) {
   const staticImg = document.getElementById('teacherStatic');
   const video = document.getElementById('teacherVideo');
+  const statusSpan = document.getElementById('avatarStatusText');
   
   if (showVideo) {
     if (staticImg) staticImg.style.display = 'none';
@@ -752,6 +753,7 @@ function showVideoMode(showVideo) {
       video.currentTime = 0;
       video.play();
     }
+    if (statusSpan) statusSpan.innerText = '🤖 Avatar is speaking...';
   } else {
     if (video) {
       video.pause();
@@ -759,59 +761,60 @@ function showVideoMode(showVideo) {
       video.style.display = 'none';
     }
     if (staticImg) staticImg.style.display = 'block';
+    if (statusSpan) statusSpan.innerText = '🟢 Ready to Inspire';
   }
 }
 
-function toggleGuruMic() {
-  if (guruMicActive) {
-    guruMicRecognition?.stop();
-    guruMicActive = false;
-    const btn = document.getElementById('guruMicBtn');
+function toggleAvatarMic() {
+  if (AvatarMicActive) {
+    AvatarMicRecognition?.stop();
+    AvatarMicActive = false;
+    const btn = document.getElementById('avatarMicBtn');
     if (btn) { btn.style.background = ''; btn.style.color = ''; }
     return;
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Voice not supported'); return; }
   
-  guruMicRecognition = new SR();
-  guruMicRecognition.lang = 'hi-IN';
-  guruMicRecognition.continuous = false;
-  guruMicRecognition.interimResults = false;
+  AvatarMicRecognition = new SR();
+  AvatarMicRecognition.lang = 'hi-IN';
+  AvatarMicRecognition.continuous = false;
+  AvatarMicRecognition.interimResults = false;
   
-  guruMicRecognition.onstart = () => {
-    guruMicActive = true;
-    const btn = document.getElementById('guruMicBtn');
+  AvatarMicRecognition.onstart = () => {
+    AvatarMicActive = true;
+    const btn = document.getElementById('avatarMicBtn');
     if (btn) { btn.style.background = '#ef4444'; btn.style.color = 'white'; }
-    const statusSpan = document.getElementById('guruStatusText');
+    const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Listening...';
   };
   
-  guruMicRecognition.onresult = (e) => {
+  AvatarMicRecognition.onresult = (e) => {
     const text = e.results[0][0].transcript;
-    document.getElementById('guruInput').value = text;
-    guruMicRecognition.stop();
-    setTimeout(() => sendGuruWithVideo(), 100);
+    document.getElementById('avatarInput').value = text;
+    AvatarMicRecognition.stop();
+    setTimeout(() => sendAvatarWithVideo(), 100);
   };
   
-  guruMicRecognition.onerror = () => {
-    guruMicActive = false;
-    const btn = document.getElementById('guruMicBtn');
+  AvatarMicRecognition.onerror = () => {
+    AvatarMicActive = false
+    const btn = document.getElementById('avatarMicBtn');
     if (btn) { btn.style.background = ''; btn.style.color = ''; }
-    const statusSpan = document.getElementById('guruStatusText');
+    const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
   
-  guruMicRecognition.start();
+  AvatarMicRecognition.start();
 }
 
-// Enter key for guru input
+// Enter key for Ideal Avatar input
 document.addEventListener('DOMContentLoaded', () => {
-  const guruInput = document.getElementById('guruInput');
-  if (guruInput) {
-    guruInput.addEventListener('keypress', (e) => {
+  const avatarInput = document.getElementById('avatarInput');
+  if (avatarInput) {
+    avatarInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        sendGuruWithVideo();
+        sendAvatarWithVideo();
       }
     });
   }
