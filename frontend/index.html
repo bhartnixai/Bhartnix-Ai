@@ -27,28 +27,53 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     .logo img { cursor: pointer; }
-    /* Guru Lipsync Animation */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      margin: 6px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .nav-item:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .nav-item.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .nav-item .nav-icon {
+      font-size: 1.2rem;
+      width: 28px;
+      text-align: center;
+    }
+    .sidebar-nav {
+      flex: 1;
+      margin-top: 16px;
+    }
     @keyframes ringPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); transform: scale(1); }
       50% { box-shadow: 0 0 0 15px rgba(239,68,68,0); transform: scale(1.02); }
+    }
+    .talking-ring {
+      animation: ringTalk 0.3s ease infinite alternate !important;
     }
     @keyframes ringTalk {
       from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.8); }
       to { transform: scale(1.03); box-shadow: 0 0 20px 5px rgba(239,68,68,0.5); }
     }
+    .lip-animate {
+      animation: lipMove 0.12s ease-in-out infinite alternate;
+    }
     @keyframes lipMove {
       from { transform: scaleY(1) translateY(0); }
       to { transform: scaleY(1.08) translateY(-3px); }
-    }
-    @keyframes pulse {
-      0%,100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-    .talking-ring {
-      animation: ringTalk 0.3s ease infinite alternate !important;
-    }
-    .lip-animate {
-      animation: lipMove 0.12s ease-in-out infinite alternate;
     }
     .guru-dot {
       width: 8px;
@@ -58,6 +83,10 @@
       display: inline-block;
       animation: pulse 1.5s infinite;
     }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
   </style>
 </head>
 <body>
@@ -65,13 +94,7 @@
 <header>
   <div class="logo">
     <img src="logo.png" onclick="toggleSidebar()" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'">
-    <div class="toolbar">
-      <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
-      <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
-      <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-      <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
-      <button class="tool-btn" id="btn-guru" onclick="switchMode('guru')">Guru</button>
-    </div>
+    <h1>BHARTNIX AI</h1>
   </div>
   <div class="header-right"></div>
 </header>
@@ -83,7 +106,7 @@
   <div class="sidebar" id="sidebar">
     <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
     
-        <!-- Sidebar Navigation -->
+    <!-- Sidebar Navigation -->
     <div class="sidebar-nav">
       <div class="nav-item" id="nav-chat" onclick="switchMode('chat')">
         <span class="nav-icon">💬</span> Chat
@@ -98,7 +121,7 @@
         <span class="nav-icon">🎨</span> Image
       </div>
       <div class="nav-item" id="nav-guru" onclick="switchMode('guru')">
-        <span class="nav-icon">🧘</span> Ideal Avatar
+        <span class="nav-icon">🧘</span> Guru
       </div>
     </div>
 
@@ -118,6 +141,13 @@
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
+        Made by BHARTNIX built with Llama
+      </div>
+    </div>
+  </div>
+
   <!-- CHAT CONTAINER -->
   <div class="chat-container">
     <!-- CHAT PANEL -->
@@ -128,7 +158,7 @@
         <div class="input-row">
           <div class="plus-wrapper"><button class="plus-btn" onclick="togglePlusMenu()">＋</button><div class="plus-menu" id="plusMenu"><button onclick="triggerFileUpload()">PDF / File / Image</button></div></div>
           <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
-          <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
           <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
           <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
         </div>
@@ -139,7 +169,7 @@
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row"><select class="lang-select" id="translateSource" style="flex:1"><option value="en-IN">English →</option><option value="hi-IN">Hindi →</option><option value="bn-IN">Bengali →</option><option value="te-IN">Telugu →</option><option value="mr-IN">Marathi →</option><option value="ta-IN">Tamil →</option><option value="gu-IN">Gujarati →</option><option value="kn-IN">Kannada →</option><option value="ml-IN">Malayalam →</option><option value="pa-IN">Punjabi →</option><option value="or-IN">Odia →</option><option value="sa-IN">Sanskrit →</option></select>
       <select class="lang-select" id="translateTarget" style="flex:1"><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="en-IN">English</option><option value="sa-IN">Sanskrit</option></select></div>
-      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button></div>
+      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">🎤</button></div>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box hindi" id="translateResult">Results here</div>
     </div>
@@ -148,7 +178,7 @@
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row"><select class="lang-select" id="translitSource" style="flex:1"><option value="en-IN">English (Roman)</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="sa-IN">Sanskrit</option></select>
       <select class="lang-select" id="translitTarget" style="flex:1"><option value="hi-IN">Hindi (Devanagari)</option><option value="bn-IN">Bengali</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="en-IN">English (Roman)</option><option value="sa-IN">Sanskrit (Devanagari)</option></select></div>
-      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button></div>
+      <div style="display:flex; gap:10px; align-items:center;"><textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea><button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">🎤</button></div>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box hindi" id="translitResult">Results here</div>
     </div>
@@ -161,32 +191,28 @@
       <div id="imageResult" class="result-box" style="flex:1; min-height:300px; display:flex; align-items:center; justify-content:center; background:var(--surface2); border-radius:16px; border:1px solid var(--border);"><span style="color:var(--text-muted);">🖼️ Image will appear here</span></div>
     </div>
 
-    <!-- GURU PANEL (KALAM) - RED CIRCLE + LIP SYNC -->
-    <!-- Guru Panel - Static Photo + Hidden Video -->
-<div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
-
-  <div style="text-align:center; padding:24px 20px;">
-    <!-- Static Photo (initially visible) -->
-    <img id="teacherStatic" src="teacher.pic.jpg" alt="Teacher" style="width: 280px; height: 280px; border-radius: 20px; object-fit: cover; margin: 0 auto; display: block; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">
-    
-    <!-- Video (initially hidden) -->
-    <video id="teacherVideo" src="teacher.vid.mp4" style="width: 280px; height: 280px; border-radius: 20px; object-fit: cover; margin: 0 auto; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.15);" loop muted playsinline></video>
-    
-    <h3 style="margin-top:20px; color:#2255f4; font-size:1.3rem;"></h3>
-    <p style="font-size:0.8rem; color:#5a7099;"></p>
-    <div id="guruStatus" style="margin-top:8px;">
-      <span class="guru-dot"></span>
-      <span id="guruStatusText">Ready to Inspire</span>
+    <!-- GURU PANEL -->
+    <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div style="text-align:center; padding:24px 20px;">
+        <div id="guruRing" style="width: 240px; height: 240px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #f59e0b); padding: 4px; animation: ringPulse 2s ease infinite; box-shadow: 0 0 20px rgba(239,68,68,0.5); cursor: pointer;">
+          <img id="kalamImg" src="kalam.jpg" alt="Dr. APJ Abdul Kalam" style="width:100%; height:100%; border-radius:50%; object-fit:cover; background:white;">
+        </div>
+        <h3 style="margin-top:16px; color:#2255f4; font-size:1.2rem;">Dr. APJ Abdul Kalam</h3>
+        <p style="font-size:0.75rem; color:#5a7099;">Missile Man of India · 11th President</p>
+        <div id="guruStatus" style="margin-top:8px;">
+          <span class="guru-dot"></span>
+          <span id="guruStatusText" style="color:var(--text-muted);">Ready to Inspire</span>
+        </div>
+      </div>
+      <div class="input-area" style="margin-top:auto;">
+        <div class="input-row">
+          <textarea id="guruInput" placeholder="Ask Dr. Kalam (type or speak)..." rows="1"></textarea>
+          <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">🎤</button>
+          <button class="send-btn" onclick="sendGuruWithVideo()">➤</button>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- Input Area -->
-  <div class="input-area" style="margin-top:auto;">
-    <div class="input-row">
-      <textarea id="guruInput" placeholder="Ask something..." rows="1"></textarea>
-      <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">၊၊||၊</button>
-      <button class="send-btn" onclick="sendGuruWithVideo()">➤</button>
-    </div>
   </div>
 </div>
 
@@ -205,6 +231,21 @@
   }
   function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
   function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+  
+  // Update active nav item when switching mode
+  const originalSwitchMode = window.switchMode;
+  if (originalSwitchMode) {
+    window.switchMode = function(mode) {
+      originalSwitchMode(mode);
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      const activeNav = document.getElementById(`nav-${mode}`);
+      if (activeNav) activeNav.classList.add('active');
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeNav = document.getElementById(`nav-${currentMode || 'chat'}`);
+    if (activeNav) activeNav.classList.add('active');
+  });
 </script>
 </body>
 </html>
