@@ -82,12 +82,41 @@
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
-    <div class="sidebar-section"><div class="sidebar-title">Language</div><select class="lang-select" id="langSelect"></select></div>
+    
+        <!-- Sidebar Navigation -->
+    <div class="sidebar-nav">
+      <div class="nav-item" id="nav-chat" onclick="switchMode('chat')">
+        <span class="nav-icon">💬</span> Chat
+      </div>
+      <div class="nav-item" id="nav-translate" onclick="switchMode('translate')">
+        <span class="nav-icon">🔄</span> Translate
+      </div>
+      <div class="nav-item" id="nav-transliterate" onclick="switchMode('transliterate')">
+        <span class="nav-icon">✍️</span> Transliterate
+      </div>
+      <div class="nav-item" id="nav-image" onclick="switchMode('image')">
+        <span class="nav-icon">🎨</span> Image
+      </div>
+      <div class="nav-item" id="nav-guru" onclick="switchMode('guru')">
+        <span class="nav-icon">🧘</span> Ideal Avatar
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Language</div>
+      <select class="lang-select" id="langSelect"></select>
+    </div>
+
     <div class="sidebar-section" id="limitBar"></div>
-    <div class="sidebar-section"><button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button><button class="history-btn" onclick="showHistory(); closeSidebar();">History</button></div>
-    <div class="sidebar-section"><button class="logout-btn" onclick="logout()">Logout</button></div>
-    <div class="sidebar-section" style="margin-top:auto;"><div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">Made by BHARTNIX built with Llama</div></div>
-  </div>
+
+    <div class="sidebar-section">
+      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
+      <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
+    </div>
+
+    <div class="sidebar-section">
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
 
   <!-- CHAT CONTAINER -->
   <div class="chat-container">
@@ -143,8 +172,8 @@
     <!-- Video (initially hidden) -->
     <video id="teacherVideo" src="teacher.vid.mp4" style="width: 280px; height: 280px; border-radius: 20px; object-fit: cover; margin: 0 auto; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.15);" loop muted playsinline></video>
     
-    <h3 style="margin-top:20px; color:#2255f4; font-size:1.3rem;">Teacher</h3>
-    <p style="font-size:0.8rem; color:#5a7099;">Your AI Guide</p>
+    <h3 style="margin-top:20px; color:#2255f4; font-size:1.3rem;"></h3>
+    <p style="font-size:0.8rem; color:#5a7099;"></p>
     <div id="guruStatus" style="margin-top:8px;">
       <span class="guru-dot"></span>
       <span id="guruStatusText">Ready to Inspire</span>
