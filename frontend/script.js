@@ -672,120 +672,93 @@ async function runImageGen() {
   } catch (e) { resultBox.innerHTML = `❌ Server error: ${e.message}`; console.error(e); }
 }
 
-// ==================== GURU MODE — LIP SYNC VOICE ONLY ====================
+// ==================== GURU MODE — VIDEO LIP SYNC (ONLY) ====================
 let guruHistory = [];
 let guruMicRecognition = null;
 let guruMicActive = false;
-let lipInterval = null;
+let guruVideoPlaying = false;
 
-const KALAM_SYSTEM_PROMPT = `You are Dr. APJ Abdul Kalam. Respond exactly as he would — warm, inspiring, humble, wise. Always start with "My dear friend,". Use his famous quotes naturally. Never break character. Keep answers short (2-3 sentences). Reply in English or Hinglish.`;
-
-async function sendGuruWithLipSync() {
+async function sendGuruWithVideo() {
   const input = document.getElementById('guruInput');
   const question = input.value.trim();
   if (!question) return;
-  
+
   input.value = '';
-  setLipSyncState(true);
+  
+  showVideoMode(true);
   
   const statusSpan = document.getElementById('guruStatusText');
-  if (statusSpan) statusSpan.innerText = 'Kalam ji is speaking...';
-  
+  if (statusSpan) statusSpan.innerText = 'Teacher is speaking...';
+
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: question,
-        system_prompt: KALAM_SYSTEM_PROMPT,
+        system_prompt: `You are a wise, inspiring teacher. Respond short, warm, motivating (2-3 sentences). Start with "My dear student,". Reply in simple English or Hinglish.`,
         history: guruHistory,
         username: currentUser
       })
     });
     const data = await res.json();
-    const reply = data.reply || "My dear friend, please try again.";
-    
+    const reply = data.reply || "My dear student, please try again.";
+
     guruHistory.push({ role: "user", content: question });
     guruHistory.push({ role: "assistant", content: reply });
     if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
-    
-    speakWithLipSync(reply);
-    
+
+    speakWithVideo(reply);
+
   } catch (e) {
     console.error(e);
-    speakWithLipSync("My dear friend, there's a connection issue. Please try again.");
+    speakWithVideo("My dear student, there's a connection issue. Please try again.");
   }
 }
 
-function speakWithLipSync(text) {
+function speakWithVideo(text) {
   if (!('speechSynthesis' in window)) return;
   
   window.speechSynthesis.cancel();
-  if (lipInterval) clearInterval(lipInterval);
   
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'hi-IN';
   utterance.rate = 0.9;
   utterance.pitch = 1.0;
   
-  utterance.onstart = () => { startLipSync(); };
-  utterance.onend = () => { stopLipSync(); setLipSyncState(false); };
-  utterance.onerror = () => { stopLipSync(); setLipSyncState(false); };
+  utterance.onend = () => {
+    showVideoMode(false);
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+  };
+  
+  utterance.onerror = () => {
+    showVideoMode(false);
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+  };
   
   window.speechSynthesis.speak(utterance);
 }
 
-function startLipSync() {
-  const img = document.getElementById('kalamImg');
-  if (!img) return;
+function showVideoMode(showVideo) {
+  const staticImg = document.getElementById('teacherStatic');
+  const video = document.getElementById('teacherVideo');
   
-  // Image bilkul hile nahi
-  img.style.transform = '';
-  img.classList.remove('lip-animate');
-  
-  if (lipInterval) clearInterval(lipInterval);
-  
-  const mouth = document.getElementById('mouthInner');
-  if (!mouth) return;
-  
-  // Sirf mouthInner animate hoga — open/close effect
-  let open = false;
-  lipInterval = setInterval(() => {
-    open = !open;
-    // Random size for natural feel
-    const scaleY = open ? (0.4 + Math.random() * 0.6) : 0;
-    const scaleX = open ? (0.8 + Math.random() * 0.2) : 1;
-    mouth.style.transform = `scaleY(${scaleY}) scaleX(${scaleX})`;
-  }, 120);
-}
-
-function stopLipSync() {
-  const img = document.getElementById('kalamImg');
-  if (img) { img.classList.remove('lip-animate'); img.style.transform = ''; }
-  if (lipInterval) { clearInterval(lipInterval); lipInterval = null; }
-  
-  // Mouth close karo
-  const mouth = document.getElementById('mouthInner');
-  if (mouth) mouth.style.transform = 'scaleY(0)';
-}
-
-function setLipSyncState(talking) {
-  const statusSpan = document.getElementById('guruStatusText');
-  const micBtn = document.getElementById('guruMicBtn');
-  const sendBtn = document.querySelector('#panel-guru .send-btn');
-  const textarea = document.getElementById('guruInput');
-  
-  if (talking) {
-    if (sendBtn) sendBtn.disabled = true;
-    if (textarea) textarea.disabled = true;
-    if (micBtn) micBtn.disabled = true;
-    if (statusSpan) statusSpan.innerText = '🔴 Kalam ji is speaking...';
+  if (showVideo) {
+    if (staticImg) staticImg.style.display = 'none';
+    if (video) {
+      video.style.display = 'block';
+      video.currentTime = 0;
+      video.play();
+    }
   } else {
-    if (sendBtn) sendBtn.disabled = false;
-    if (textarea) textarea.disabled = false;
-    if (micBtn) micBtn.disabled = false;
-    if (textarea) textarea.focus();
-    if (statusSpan) statusSpan.innerText = '🟢 Ready to Inspire';
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+      video.style.display = 'none';
+    }
+    if (staticImg) staticImg.style.display = 'block';
   }
 }
 
@@ -817,7 +790,7 @@ function toggleGuruMic() {
     const text = e.results[0][0].transcript;
     document.getElementById('guruInput').value = text;
     guruMicRecognition.stop();
-    setTimeout(() => sendGuruWithLipSync(), 100);
+    setTimeout(() => sendGuruWithVideo(), 100);
   };
   
   guruMicRecognition.onerror = () => {
@@ -838,7 +811,7 @@ document.addEventListener('DOMContentLoaded', () => {
     guruInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        sendGuruWithLipSync();
+        sendGuruWithVideo();
       }
     });
   }
