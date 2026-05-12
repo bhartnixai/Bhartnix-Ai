@@ -936,6 +936,9 @@ header::-webkit-scrollbar { display:none; }
     transform: none !important;
     display: flex !important;
   }
+  .sidebar.hidden-sidebar {
+    display: none !important;
+  }
 }
 
 @keyframes ringPulse {

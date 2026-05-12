@@ -26,49 +26,99 @@
   <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* HIDE OLD HEADER */
+    /* HEADER HIDE - TERI MARJI */
     header {
       display: none !important;
     }
     
-    /* RESET MAIN - NO EXTRA FLEX CONFLICT */
-    .main {
-      display: block !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      background: var(--bg);
-      height: 100vh;
-      overflow: hidden;
-    }
-    
-    /* SIDEBAR - FIXED LEFT FOR DESKTOP */
+    /* SIDEBAR FIXED LEFT - CHATGPT STYLE */
     .sidebar {
       position: fixed;
-      left: 0;
+      left: -280px;
       top: 0;
       width: 260px;
       height: 100%;
       background: var(--surface);
       border-right: 1px solid var(--border);
-      z-index: 100;
+      transition: left 0.3s ease;
+      z-index: 1000;
       padding: 20px 12px;
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
-      transition: none;
-      transform: none;
     }
     
-    /* CHAT CONTAINER - WITH MARGIN FOR SIDEBAR */
+    .sidebar.open {
+      left: 0;
+    }
+    
+    /* SIDEBAR OVERLAY */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.3);
+      z-index: 999;
+      display: none;
+    }
+    
+    .sidebar-overlay.open {
+      display: block;
+    }
+    
+    /* SIDEBAR CLOSE BUTTON */
+    .sidebar-close-btn {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    
+    .sidebar-close-btn button {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    
+    /* TOP LOGO FOR TOGGLE */
+    .top-logo {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      z-index: 50;
+      background: var(--surface);
+      padding: 6px 12px;
+      border-radius: 30px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    
+    .top-logo img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
+    
+    .top-logo span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    /* CHAT CONTAINER - NO MARGIN */
     .chat-container {
-      margin-left: 260px;
+      margin-left: 0;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     
-    /* SIDEBAR NAVIGATION */
+    /* ORIGINAL SIDEBAR NAVIGATION (TERA CODE) */
     .sidebar-nav {
       flex: 1;
       display: flex;
@@ -148,7 +198,6 @@
       color: white !important;
     }
     
-    /* WELCOME MESSAGE */
     .welcome-message {
       display: flex;
       justify-content: center;
@@ -159,65 +208,6 @@
       font-size: 1.3rem;
       font-weight: 500;
       color: var(--text-light);
-    }
-    
-    /* MOBILE RESPONSIVE */
-    @media (max-width: 700px) {
-      .sidebar {
-        position: fixed;
-        left: -280px;
-        top: 0;
-        width: 260px;
-        height: 100%;
-        transition: left 0.3s ease;
-        transform: none;
-        z-index: 1000;
-      }
-      
-      .sidebar.open {
-        left: 0;
-      }
-      
-      .chat-container {
-        margin-left: 0;
-      }
-      
-      .sidebar-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.3);
-        z-index: 999;
-        display: none;
-      }
-      
-      .sidebar-overlay.open {
-        display: block;
-      }
-      
-      .sidebar-close-btn {
-        text-align: right;
-        margin-bottom: 16px;
-      }
-      
-      .sidebar-close-btn button {
-        background: none;
-        border: none;
-        font-size: 1.2rem;
-        cursor: pointer;
-      }
-    }
-    
-    /* DESKTOP: hide close button & overlay */
-    @media (min-width: 701px) {
-      .sidebar-close-btn {
-        display: none;
-      }
-      .sidebar-overlay {
-        display: none !important;
-      }
     }
     
     @keyframes ringPulse {
@@ -240,34 +230,41 @@
 </head>
 <body>
 
+<!-- TOP LOGO - CLICK KARNE SE SIDEBAR KHULEGA -->
+<div class="top-logo" onclick="toggleSidebar()">
+  <img src="logo.png" alt="BHARTNIX AI" onerror="this.style.display='none'">
+  <span>BHARTNIX AI</span>
+</div>
+
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<div class="sidebar" id="sidebar">
+<div class="main">
+  <div class="sidebar" id="sidebar">
   <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
   
   <div class="sidebar-nav">
-    <div class="nav-item" id="nav-chat" onclick="switchMode('chat'); if(window.innerWidth<=700) closeSidebar();">
+    <div class="nav-item" id="nav-chat" onclick="switchMode('chat'); closeSidebar();">
       <span class="nav-icon">💬</span> Chat
     </div>
-    <div class="nav-item" id="nav-translate" onclick="switchMode('translate'); if(window.innerWidth<=700) closeSidebar();">
+    <div class="nav-item" id="nav-translate" onclick="switchMode('translate'); closeSidebar();">
       <span class="nav-icon">🌐</span> Translate
     </div>
-    <div class="nav-item" id="nav-transliterate" onclick="switchMode('transliterate'); if(window.innerWidth<=700) closeSidebar();">
+    <div class="nav-item" id="nav-transliterate" onclick="switchMode('transliterate'); closeSidebar();">
       <span class="nav-icon">✍️</span> Transliterate
     </div>
-    <div class="nav-item" id="nav-image" onclick="switchMode('image'); if(window.innerWidth<=700) closeSidebar();">
+    <div class="nav-item" id="nav-image" onclick="switchMode('image'); closeSidebar();">
       <span class="nav-icon">🎨</span> Image
     </div>
-    <div class="nav-item" id="nav-idealavatar" onclick="switchMode('idealavatar'); if(window.innerWidth<=700) closeSidebar();">
+    <div class="nav-item" id="nav-idealavatar" onclick="switchMode('idealavatar'); closeSidebar();">
       <span class="nav-icon">🤖</span> Ideal Avatar
     </div>
   </div>
 
   <div class="sidebar-section">
-    <button class="new-chat-btn" onclick="newChat(); if(window.innerWidth<=700) closeSidebar();">
+    <button class="new-chat-btn" onclick="newChat(); closeSidebar();">
       <span>✨</span> New Chat
     </button>
-    <button class="history-btn" onclick="showHistory(); if(window.innerWidth<=700) closeSidebar();">
+    <button class="history-btn" onclick="showHistory(); closeSidebar();">
       <span>📜</span> History
     </button>
   </div>
@@ -275,13 +272,12 @@
   <div class="sidebar-section" id="limitBar"></div>
 
   <div class="sidebar-section">
-    <button class="logout-btn" onclick="logout(); if(window.innerWidth<=700) closeSidebar();">
+    <button class="logout-btn" onclick="logout(); closeSidebar();">
       <span>🚪</span> Logout
     </button>
   </div>
-</div>
+  </div><!-- /sidebar -->
 
-<div class="main">
   <div class="chat-container">
     <div id="panel-chat">
       <div class="messages" id="messages"></div>
@@ -352,21 +348,21 @@
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
   
   function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
     if (window.innerWidth <= 700) {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
       sidebar.classList.toggle('open');
       overlay.classList.toggle('open');
+    } else {
+      sidebar.classList.toggle('hidden-sidebar');
     }
   }
   
   function closeSidebar() {
-    if (window.innerWidth <= 700) {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      sidebar.classList.remove('open');
-      overlay.classList.remove('open');
-    }
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
   }
   
   function togglePlusMenu() {
