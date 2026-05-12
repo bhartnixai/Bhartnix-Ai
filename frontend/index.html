@@ -25,338 +25,50 @@
   <meta property="og:site_name" content="Bhartnix AI">
   <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
   <link rel="stylesheet" href="style.css" />
-  <style>
-    /* HIDE OLD HEADER */
-    header {
-      display: none !important;
-    }
-    
-    /* MAIN LAYOUT */
-    .main {
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-      background: var(--bg);
-    }
-    
-    /* SIDEBAR */
-    .sidebar {
-      width: 260px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 12px;
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-    
-    /* SIDEBAR NAVIGATION BUTTONS */
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-      color: var(--text-muted);
-      font-weight: 500;
-      font-size: 0.85rem;
-      background: transparent;
-      border: none;
-      width: 100%;
-      text-align: left;
-    }
-    
-    .nav-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    
-    .nav-btn.active {
-      background: var(--accent);
-      color: white;
-    }
-    
-    .nav-icon {
-      font-size: 1.1rem;
-      width: 28px;
-    }
-    
-    /* SIDEBAR SECTIONS */
-    .sidebar-section {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    
-    .sidebar-title {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    
-    .lang-select {
-      width: 100%;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-    
-    .sidebar button {
-      width: 100%;
-      padding: 8px;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    
-    .new-chat-btn {
-      background: linear-gradient(135deg, var(--accent), #4f46e5);
-      border: none;
-      color: white;
-    }
-    
-    .history-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    
-    .logout-btn {
-      background: transparent;
-      border: 1px solid var(--red);
-      color: var(--red);
-    }
-    
-    .logout-btn:hover {
-      background: var(--red);
-      color: white;
-    }
-    
-    /* CHAT CONTAINER */
-    .chat-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    
-    /* WELCOME MESSAGE */
-    .welcome-message {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100%;
-      min-height: 400px;
-      text-align: center;
-      font-size: 1.3rem;
-      font-weight: 500;
-      color: var(--text-light);
-    }
-    
-    /* MESSAGES */
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-    
-    /* INPUT AREA */
-    .input-area {
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      background: var(--surface);
-    }
-    
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 30px;
-      padding: 6px 12px;
-    }
-    
-    .input-row textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      resize: none;
-      padding: 8px 0;
-      font-family: inherit;
-    }
-    
-    .send-btn, .mic-btn {
-      background: var(--accent);
-      border: none;
-      color: white;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      cursor: pointer;
-    }
-    
-    .mic-btn {
-      background: transparent;
-      color: var(--text-muted);
-    }
-    
-    .plus-btn {
-      background: transparent;
-      border: none;
-      font-size: 1.2rem;
-      cursor: pointer;
-      padding: 0 8px;
-    }
-    
-    .plus-wrapper {
-      position: relative;
-    }
-    
-    .plus-menu {
-      display: none;
-      position: absolute;
-      bottom: 45px;
-      left: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      z-index: 100;
-    }
-    
-    .plus-menu button {
-      display: block;
-      width: 100%;
-      padding: 8px 16px;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-    
-    /* PANELS */
-    .panel {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-    
-    .panel.hidden {
-      display: none;
-    }
-    
-    .panel-row {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    
-    .result-box {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 16px;
-    }
-    
-    .action-btn {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 30px;
-      cursor: pointer;
-    }
-    
-    @keyframes ringPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); transform: scale(1); }
-      50% { box-shadow: 0 0 0 15px rgba(239,68,68,0); transform: scale(1.02); }
-    }
-    .guru-dot { width: 6px; height: 6px; background: #10b981; border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-  </style>
 </head>
 <body>
+
+<header>
+  <div class="logo">
+    <img src="logo.png" onclick="toggleSidebar()" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'">
+    <div class="toolbar">
+      <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
+      <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
+      <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
+      <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
+      <button class="tool-btn" id="btn-guru" onclick="switchMode('guru')">Guru</button>
+    </div>
+  </div>
+  <div class="header-right"></div>
+</header>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="main">
-  <!-- SIDEBAR WITH ALL BUTTONS -->
+  <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
-    <div class="sidebar-close-btn" style="text-align:right; margin-bottom:10px;">
-      <button onclick="closeSidebar()" style="background:none; border:none; font-size:1.2rem;">✕</button>
-    </div>
-    
-    <!-- NAVIGATION BUTTONS -->
-    <div class="sidebar-nav">
-      <button class="nav-btn" id="nav-chat" onclick="switchMode('chat'); closeSidebar();">
-        <span class="nav-icon">💬</span> Chat
-      </button>
-      <button class="nav-btn" id="nav-translate" onclick="switchMode('translate'); closeSidebar();">
-        <span class="nav-icon">🌐</span> Translate
-      </button>
-      <button class="nav-btn" id="nav-transliterate" onclick="switchMode('transliterate'); closeSidebar();">
-        <span class="nav-icon">✍️</span> Transliterate
-      </button>
-      <button class="nav-btn" id="nav-image" onclick="switchMode('image'); closeSidebar();">
-        <span class="nav-icon">🎨</span> Image
-      </button>
-      <button class="nav-btn" id="nav-idealavatar" onclick="switchMode('idealavatar'); closeSidebar();">
-        <span class="nav-icon">🤖</span> Ideal Avatar
-      </button>
-    </div>
-    
-    <!-- LANGUAGE SECTION -->
+    <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
+
     <div class="sidebar-section">
-      <div class="sidebar-title">LANGUAGE</div>
-      <select class="lang-select" id="langSelect">
-        <option value="en-IN">English</option>
-        <option value="hi-IN">Hindi</option>
-        <option value="ta-IN">Tamil</option>
-        <option value="te-IN">Telugu</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="mr-IN">Marathi</option>
-        <option value="gu-IN">Gujarati</option>
-        <option value="kn-IN">Kannada</option>
-        <option value="ml-IN">Malayalam</option>
-        <option value="pa-IN">Punjabi</option>
-        <option value="or-IN">Odia</option>
-        <option value="sa-IN">Sanskrit</option>
-      </select>
+      <div class="sidebar-title">Language</div>
+      <select class="lang-select" id="langSelect"></select>
     </div>
-    
-    <!-- LIMIT BAR -->
+
     <div class="sidebar-section" id="limitBar"></div>
-    
-    <!-- ACTION BUTTONS -->
+
     <div class="sidebar-section">
-      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">✨ New Chat</button>
-      <button class="history-btn" onclick="showHistory(); closeSidebar();">📜 History</button>
+      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
+      <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
     </div>
-    
-    <!-- LOGOUT -->
+
     <div class="sidebar-section">
-      <button class="logout-btn" onclick="logout(); closeSidebar();">🚪 Logout</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
-    
-    <div style="margin-top:auto; text-align:center; font-size:0.6rem; color:var(--text-muted); padding-top:16px;">
-      Made by BHARTNIX built with Llama
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
+        Made by BHARTNIX built with Llama
+      </div>
     </div>
   </div>
 
@@ -365,8 +77,10 @@
     <!-- CHAT PANEL -->
     <div id="panel-chat">
       <div class="messages" id="messages"></div>
+
       <div class="input-area">
         <div id="attachPreview" style="display: none;"></div>
+        
         <div class="input-row">
           <div class="plus-wrapper">
             <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
@@ -374,15 +88,18 @@
               <button onclick="triggerFileUpload()">PDF / File / Image</button>
             </div>
           </div>
+
           <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
+
           <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
           <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
-          <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
+          <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
+            style="display:none" onchange="handleFileUpload(event)">
         </div>
       </div>
     </div>
 
-    <!-- TRANSLATE PANEL -->
+    <!-- TRANSLATE PANEL WITH MIC -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translateSource" style="flex:1"></select>
@@ -396,7 +113,7 @@
       <div class="result-box" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL -->
+    <!-- TRANSLITERATE PANEL WITH MIC -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translitSource" style="flex:1"></select>
@@ -418,20 +135,20 @@
       <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🖼️ Image will appear here</div>
     </div>
 
-    <!-- IDEAL AVATAR PANEL -->
-    <div id="panel-idealavatar" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
+    <!-- GURU PANEL -->
+    <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
       <div style="text-align:center; padding:16px 20px;">
-        <div id="avatarRing" style="width: 320px; height: 220px; margin: 0 auto; border-radius: 24px; background: linear-gradient(135deg, #ef4444, #f59e0b); padding: 4px; animation: ringPulse 2s ease infinite;">
-          <img id="teacherStatic" src="teacher.pic.jpg" style="width:100%; height:100%; border-radius: 20px; object-fit: cover;">
-          <video id="teacherVideo" src="teacher.vid.mp4" style="width:100%; height:100%; border-radius: 20px; object-fit: cover; display:none;" loop muted playsinline></video>
+        <div id="guruRing" style="width: 200px; height: 200px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #f59e0b); padding: 4px; animation: ringPulse 2s ease infinite;">
+          <img id="teacherStatic" src="teacher.pic.jpg" style="width:100%; height:100%; border-radius: 50%; object-fit: cover;">
+          <video id="teacherVideo" src="teacher.vid.mp4" style="width:100%; height:100%; border-radius: 50%; object-fit: cover; display:none;" loop muted playsinline></video>
         </div>
-        <div style="margin-top:12px;"><span class="guru-dot"></span> <span id="avatarStatusText">Ready to Inspire</span></div>
+        <div style="margin-top:12px;"><span class="guru-dot"></span> <span id="guruStatusText">Ready to Inspire</span></div>
       </div>
       <div class="input-area" style="margin-top:auto;">
         <div class="input-row">
-          <textarea id="avatarInput" placeholder="Ask something..." rows="1"></textarea>
-          <button class="mic-btn" id="avatarMicBtn" onclick="toggleAvatarMic()">🎤</button>
-          <button class="send-btn" onclick="sendAvatarWithVideo()">➤</button>
+          <textarea id="guruInput" placeholder="Ask something..." rows="1"></textarea>
+          <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">🎤</button>
+          <button class="send-btn" onclick="sendGuruWithVideo()">➤</button>
         </div>
       </div>
     </div>
@@ -461,9 +178,6 @@
     const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('sidebarOverlay');
     sidebar.classList.remove('open');
     overlay.classList.remove('open');
-    if (window.innerWidth > 700) {
-      sidebar.classList.add('hidden-sidebar');
-    }
   }
   
   function togglePlusMenu() {
@@ -487,21 +201,6 @@
       welcomeDiv.innerText = 'How can I help you today?';
       msgDiv.appendChild(welcomeDiv);
     }
-  });
-  
-  if (typeof switchMode === 'function') {
-    const original = switchMode;
-    window.switchMode = function(mode) {
-      original(mode);
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.getElementById(`nav-${mode}`);
-      if (activeBtn) activeBtn.classList.add('active');
-    };
-  }
-  document.addEventListener('DOMContentLoaded', () => {
-    const current = currentMode || 'chat';
-    const activeBtn = document.getElementById(`nav-${current}`);
-    if (activeBtn) activeBtn.classList.add('active');
   });
 </script>
 </body>
