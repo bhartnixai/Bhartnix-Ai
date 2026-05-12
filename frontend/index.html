@@ -246,16 +246,6 @@
       if (menu) menu.style.display = 'none';
     }
   });
-  
-  document.addEventListener('DOMContentLoaded', function() {
-    const msgDiv = document.getElementById('messages');
-    if (msgDiv && msgDiv.children.length === 0) {
-      const welcomeDiv = document.createElement('div');
-      welcomeDiv.className = 'welcome-message';
-      welcomeDiv.innerText = 'How can I help you today?';
-      msgDiv.appendChild(welcomeDiv);
-    }
-  });
 </script>
 </body>
 </html>
