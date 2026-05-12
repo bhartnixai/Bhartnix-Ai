@@ -1003,3 +1003,29 @@ header::-webkit-scrollbar { display:none; }
   from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
   to { transform: scale(1.01); box-shadow: 0 0 15px 3px rgba(239,68,68,0.3); }
 }
+
+/* Guru Input Focus Effect */
+.input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: var(--surface);
+}
+
+/* Send Button Hover Effect */
+.send-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(34,85,244,0.4);
+}
+
+/* Mic Button Hover */
+.mic-btn:hover {
+  background: var(--surface3);
+  color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* Placeholder Style */
+#guruInput::placeholder {
+  color: var(--text-light);
+  font-weight: 400;
+}
