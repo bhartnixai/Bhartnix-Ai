@@ -1,353 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BHARTNIX AI - Login</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BHARTNIX AI - Premium Login</title>
+
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
     }
 
-    body {
-      min-height: 100vh;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      font-family:'Poppins',sans-serif;
+      background:#050816;
+      position:relative;
     }
 
-    /* Animated Background Cirlces */
-    .bg-circle {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.05);
-      animation: float 20s infinite ease-in-out;
-      pointer-events: none;
+    /* ===== Animated Gradient ===== */
+    body::before{
+      content:'';
+      position:absolute;
+      width:200%;
+      height:200%;
+      background:
+      radial-gradient(circle at 20% 20%, #6c5ce7 0%, transparent 25%),
+      radial-gradient(circle at 80% 30%, #00cec9 0%, transparent 25%),
+      radial-gradient(circle at 50% 80%, #fd79a8 0%, transparent 25%);
+      animation: moveBg 15s linear infinite;
+      z-index:-2;
+      filter: blur(80px);
     }
 
-    .bg-circle:nth-child(1) {
-      width: 300px;
-      height: 300px;
-      top: -100px;
-      left: -100px;
-      animation-delay: 0s;
+    @keyframes moveBg{
+      0%{transform:translate(0,0);}
+      50%{transform:translate(-10%, -10%);}
+      100%{transform:translate(0,0);}
     }
 
-    .bg-circle:nth-child(2) {
-      width: 500px;
-      height: 500px;
-      bottom: -200px;
-      right: -200px;
-      animation-delay: 5s;
+    /* ===== Floating Glass Circles ===== */
+    .circle{
+      position:absolute;
+      border-radius:50%;
+      backdrop-filter:blur(8px);
+      background:rgba(255,255,255,0.05);
+      animation:float 8s infinite ease-in-out;
     }
 
-    .bg-circle:nth-child(3) {
-      width: 200px;
-      height: 200px;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      animation-delay: 10s;
+    .circle:nth-child(1){
+      width:280px;
+      height:280px;
+      top:-80px;
+      left:-80px;
     }
 
-    .bg-circle:nth-child(4) {
-      width: 150px;
-      height: 150px;
-      top: 20%;
-      right: 10%;
-      animation-delay: 2s;
+    .circle:nth-child(2){
+      width:200px;
+      height:200px;
+      bottom:-60px;
+      right:-60px;
+      animation-delay:2s;
     }
 
-    .bg-circle:nth-child(5) {
-      width: 250px;
-      height: 250px;
-      bottom: 10%;
-      left: 5%;
-      animation-delay: 7s;
+    .circle:nth-child(3){
+      width:120px;
+      height:120px;
+      top:15%;
+      right:15%;
+      animation-delay:4s;
     }
 
-    @keyframes float {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
-      33% { transform: translate(30px, -30px) scale(1.1); opacity: 0.5; }
-      66% { transform: translate(-20px, 20px) scale(0.9); opacity: 0.2; }
-    }
-
-    /* Main Container */
-    .container {
-      background: rgba(255,255,255,0.98);
-      backdrop-filter: blur(10px);
-      border-radius: 32px;
-      padding: 48px 40px;
-      width: 90%;
-      max-width: 420px;
-      text-align: center;
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-      position: relative;
-      z-index: 10;
-      animation: slideUp 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(40px) scale(0.96);
+    @keyframes float{
+      0%,100%{
+        transform:translateY(0px);
       }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+      50%{
+        transform:translateY(-20px);
       }
     }
 
-    /* Logo Animation */
-    .logo-wrapper {
-      position: relative;
-      margin-bottom: 24px;
-      display: inline-block;
+    /* ===== Main Card ===== */
+    .login-card{
+      width:400px;
+      max-width:92%;
+      padding:45px 35px;
+      border-radius:30px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:0 20px 60px rgba(0,0,0,0.4);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      animation:fadeIn 1s ease;
     }
 
-    .logo-img {
-      width: 80px;
-      height: 80px;
-      border-radius: 20px;
-      object-fit: cover;
-      animation: logoGlow 2s ease-in-out infinite, rotateLogo 0.6s ease-out;
-      box-shadow: 0 0 20px rgba(102,126,234,0.3);
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
     }
 
-    @keyframes logoGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(102,126,234,0.3); }
-      50% { box-shadow: 0 0 40px rgba(102,126,234,0.6); }
+    .login-card::before{
+      content:'';
+      position:absolute;
+      width:200px;
+      height:200px;
+      background:linear-gradient(45deg,#6c5ce7,#00cec9);
+      border-radius:50%;
+      top:-120px;
+      right:-120px;
+      opacity:0.3;
     }
 
-    @keyframes rotateLogo {
-      from { transform: rotate(0deg) scale(0.8); opacity: 0; }
-      to { transform: rotate(360deg) scale(1); opacity: 1; }
+    /* ===== Logo ===== */
+    .logo{
+      width:90px;
+      height:90px;
+      margin:auto;
+      border-radius:25px;
+      overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+      animation:pulse 2s infinite;
     }
 
-    h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
+    .logo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
     }
 
-    .subtitle {
-      font-size: 0.85rem;
-      color: #6b7280;
-      margin-bottom: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+    @keyframes pulse{
+      0%,100%{
+        transform:scale(1);
+      }
+      50%{
+        transform:scale(1.05);
+      }
     }
 
-    .subtitle span {
-      width: 30px;
-      height: 2px;
-      background: linear-gradient(90deg, #667eea, #764ba2);
+    h1{
+      margin-top:22px;
+      font-size:32px;
+      font-weight:700;
+      color:#fff;
+      letter-spacing:1px;
     }
 
-    /* Animated Input Fields (if needed later) */
-    .input-group {
-      position: relative;
-      margin-bottom: 24px;
-      animation: fadeIn 0.5s ease-out 0.3s both;
+    .tagline{
+      color:rgba(255,255,255,0.75);
+      margin-top:8px;
+      font-size:14px;
+      margin-bottom:35px;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateX(-20px); }
-      to { opacity: 1; transform: translateX(0); }
+    /* ===== Loading Animation ===== */
+    .loading{
+      display:none;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      margin-top:20px;
+      padding:10px;
+      background:rgba(255,255,255,0.1);
+      border-radius:12px;
     }
 
-    /* Google Button */
-    .google-btn {
-      width: 100%;
-      padding: 14px;
-      background: #ffffff;
-      color: #1a2340;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 16px;
-      font-size: 15px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-weight: 600;
-      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
-      margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
+    .loading.show{
+      display:flex;
     }
 
-    .google-btn::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-radius: 50%;
-      background: rgba(102,126,234,0.2);
-      transform: translate(-50%, -50%);
-      transition: width 0.6s, height 0.6s;
+    .spinner{
+      width:20px;
+      height:20px;
+      border:2px solid rgba(255,255,255,0.3);
+      border-top-color:#00cec9;
+      border-radius:50%;
+      animation:spin 0.8s linear infinite;
     }
 
-    .google-btn:hover::before {
-      width: 300px;
-      height: 300px;
+    @keyframes spin{
+      to{transform:rotate(360deg);}
     }
 
-    .google-btn:hover {
-      border-color: #667eea;
-      background: #f9fafb;
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px -5px rgba(102,126,234,0.3);
+    .loading span{
+      color:rgba(255,255,255,0.8);
+      font-size:13px;
     }
 
-    .google-btn:active {
-      transform: translateY(0);
+    .msg{
+      margin-top:15px;
+      font-size:13px;
+      min-height:20px;
     }
 
-    .google-btn img {
-      width: 22px;
-      height: 22px;
-      transition: transform 0.3s;
+    .msg.error{
+      color:#ff7675;
     }
 
-    .google-btn:hover img {
-      transform: scale(1.1);
+    .msg.success{
+      color:#55efc4;
     }
 
-    /* Animated Divider */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 24px 0;
-      color: #9ca3af;
-      font-size: 0.8rem;
-      animation: fadeIn 0.5s ease-out 0.4s both;
+    /* ===== Login Button ===== */
+    .login-btn{
+      width:100%;
+      padding:15px;
+      border:none;
+      border-radius:16px;
+      background:linear-gradient(135deg,#6c5ce7,#00cec9);
+      color:white;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.35s;
+      margin-top:10px;
+      position:relative;
+      overflow:hidden;
     }
 
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+    .login-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 15px 25px rgba(0,206,201,0.3);
     }
 
-    /* Loading Animation */
-    .loading {
-      margin-top: 20px;
-      font-size: 0.85rem;
-      color: #667eea;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+    /* ===== Divider ===== */
+    .divider{
+      display:flex;
+      align-items:center;
+      margin:28px 0;
+      color:rgba(255,255,255,0.5);
+      font-size:13px;
     }
 
-    .spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid #e5e7eb;
-      border-top-color: #667eea;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+    .divider::before,
+    .divider::after{
+      content:'';
+      flex:1;
+      height:1px;
+      background:rgba(255,255,255,0.15);
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .divider span{
+      margin:0 10px;
     }
 
-    .loading.show {
-      display: flex;
-      animation: fadeIn 0.3s ease-out;
+    /* ===== Google Button ===== */
+    .google-btn{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:16px;
+      background:#fff;
+      color:#111;
+      font-weight:600;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+      transition:0.3s;
     }
 
-    .msg {
-      margin-top: 16px;
-      font-size: 0.8rem;
-      min-height: 20px;
-      animation: fadeIn 0.3s ease-out;
+    .google-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 10px 25px rgba(255,255,255,0.15);
     }
 
-    .msg.err {
-      color: #ef4444;
+    .google-btn img{
+      width:22px;
     }
 
-    .msg.success {
-      color: #10b981;
+    /* ===== Footer ===== */
+    .footer{
+      margin-top:28px;
+      color:rgba(255,255,255,0.5);
+      font-size:12px;
     }
 
-    /* Footer */
-    .footer {
-      margin-top: 32px;
-      font-size: 0.7rem;
-      color: #9ca3af;
-      animation: fadeIn 0.5s ease-out 0.6s both;
-    }
-
-    /* Particle Animation */
-    .particle {
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      background: rgba(255,255,255,0.6);
-      border-radius: 50%;
-      pointer-events: none;
-      animation: particleFloat 8s infinite linear;
-    }
-
-    @keyframes particleFloat {
-      0% { transform: translateY(100vh) scale(0); opacity: 0; }
-      10% { opacity: 0.8; }
-      90% { opacity: 0.8; }
-      100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+    @media(max-width:500px){
+      .login-card{
+        padding:35px 25px;
+      }
+      h1{
+        font-size:26px;
+      }
     }
   </style>
 </head>
+
 <body>
 
-  <!-- Animated Background Circles -->
-  <div class="bg-circle"></div>
-  <div class="bg-circle"></div>
-  <div class="bg-circle"></div>
-  <div class="bg-circle"></div>
-  <div class="bg-circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
 
-  <!-- Particles will be added by JS -->
-
-  <div class="container">
-    <div class="logo-wrapper">
-      <img src="logo.png" class="logo-img" alt="BHARTNIX" onerror="this.style.display='none'">
+  <div class="login-card">
+    <div class="logo">
+      <img src="https://uploads.onecompiler.io/44n4x382b/44p45svkw/logo.png" alt="BHARTNIX">
     </div>
-    
+
     <h1>BHARTNIX AI</h1>
-    <div class="subtitle">
-      <span></span>
-      India's Own AI Assistant
-      <span></span>
-    </div>
+    <p class="tagline">India's Next Generation AI Assistant</p>
 
     <button class="google-btn" onclick="googleLogin()">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
       Continue with Google
     </button>
-
-    <div class="divider">Secure Login</div>
 
     <div class="loading" id="loading">
       <div class="spinner"></div>
@@ -355,21 +327,38 @@
     </div>
 
     <div class="msg" id="msg"></div>
+
     <div class="footer">
-      🔒 Secured by BHARTNIX | PMO Recognized
+       Secure Authentication • Powered by BHARTNIX
     </div>
   </div>
 
   <script>
-    const API = '';
+    const API = ""; // Leave empty for relative paths
 
+    // Check if already logged in
     if (localStorage.getItem('user')) {
       window.location.href = '/chat';
     }
 
+    function showLoading(show) {
+      const loader = document.getElementById('loading');
+      loader.classList.toggle('show', show);
+    }
+
+    function showMsg(text, isError) {
+      const msgDiv = document.getElementById('msg');
+      msgDiv.textContent = text;
+      msgDiv.className = isError ? 'msg error' : 'msg success';
+      setTimeout(() => {
+        if (msgDiv.textContent === text) msgDiv.textContent = '';
+      }, 3000);
+    }
+
+    // Google Login
     async function googleLogin() {
+      showLoading(true);
       try {
-        showLoading(true);
         const client = google.accounts.oauth2.initTokenClient({
           client_id: '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com',
           scope: 'email profile',
@@ -398,7 +387,7 @@
       }
     }
 
-    // Google One Tap
+    // One Tap callback
     window.handleOneTap = async (response) => {
       showLoading(true);
       try {
@@ -434,33 +423,38 @@
       }
     }
 
-    function showMsg(text, isError) {
-      const el = document.getElementById("msg");
-      el.textContent = text;
-      el.className = isError ? "msg err" : "msg success";
-      setTimeout(() => {
-        if (el.textContent === text) el.textContent = "";
-      }, 3000);
-    }
-
-    function showLoading(show) {
-      const loader = document.getElementById("loading");
-      loader.classList.toggle('show', show);
-    }
-
-    // Create particles
-    function createParticles() {
-      for (let i = 0; i < 50; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.left = Math.random() * 100 + '%';
-        particle.style.width = particle.style.height = Math.random() * 6 + 2 + 'px';
-        particle.style.animationDelay = Math.random() * 8 + 's';
-        particle.style.animationDuration = Math.random() * 6 + 4 + 's';
-        document.body.appendChild(particle);
+    // Email login (optional - can be removed if not needed)
+    async function emailLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      
+      if (!email || !password) {
+        showMsg("Please enter email and password", true);
+        return;
+      }
+      
+      showLoading(true);
+      try {
+        const res = await fetch('/api/email-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('user', data.username);
+          localStorage.setItem('email', email);
+          showMsg("✅ Login successful! Redirecting...", false);
+          setTimeout(() => { window.location.href = '/chat'; }, 800);
+        } else {
+          showMsg(data.message || "Invalid credentials!", true);
+          showLoading(false);
+        }
+      } catch (e) {
+        showMsg("Server error!", true);
+        showLoading(false);
       }
     }
-    createParticles();
   </script>
 
   <!-- Google One Tap -->
