@@ -364,6 +364,22 @@ function removeAttach() {
 window.removeAttach = removeAttach;
 
 function switchMode(mode) {
+  // Stop guru video if leaving guru mode
+  if (currentMode === "guru" && mode !== "guru") {
+    const staticImg = document.getElementById('teacherStatic');
+    const video = document.getElementById('teacherVideo');
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+      video.style.display = 'none';
+    }
+    if (staticImg) staticImg.style.display = 'block';
+    
+    // Reset guru status text
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+  }
+  
   currentMode = mode;
   document.querySelectorAll(".tool-btn").forEach(btn => btn.classList.remove("active"));
   const activeBtn = document.getElementById(`btn-${mode}`);
@@ -372,7 +388,7 @@ function switchMode(mode) {
   const chatPanel = document.getElementById("panel-chat");
   if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
 
-  ["panel-translate", "panel-transliterate", "panel-image", "panel-idealavatar"].forEach(p => {
+  ["panel-translate", "panel-transliterate", "panel-image", "panel-guru"].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.add("hidden");
   });
@@ -391,9 +407,9 @@ function switchMode(mode) {
     if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) sidebar.style.display = "flex";
     else if (sidebar && window.innerWidth <= 700) sidebar.style.display = "flex";
     if (mainContainer) mainContainer.style.gap = "1px";
-    if (mode === "idealavatar") {
-    const avatarInput = document.getElementById('avatarInput');
-    if (avatarInput) setTimeout(() => avatarInput.focus(), 100);
+    if (mode === "guru") {
+      const guruInput = document.getElementById('guruInput');
+      if (guruInput) setTimeout(() => guruInput.focus(), 100);
     }
   }
 }
