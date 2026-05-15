@@ -912,7 +912,7 @@ function showVideoMode(showVideo) {
       video.currentTime = 0;
       video.play();
     }
-    if (statusSpan) statusSpan.innerText = ' Avatar is speaking...';
+    if (statusSpan) statusSpan.innerText = '🤖 Avatar is speaking...';
   } else {
     if (video) {
       video.pause();
