@@ -941,9 +941,12 @@ header::-webkit-scrollbar { display:none; }
   }
 }
 
+/* ============================================================
+   TALKING / LIPSYNC ANIMATIONS (deduplicated — was defined 3x)
+   ============================================================ */
 @keyframes ringPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); transform: scale(1); }
-  50% { box-shadow: 0 0 0 15px rgba(239,68,68,0); transform: scale(1.02); }
+  50%       { box-shadow: 0 0 0 15px rgba(239,68,68,0); transform: scale(1.02); }
 }
 
 .talking-ring {
@@ -951,32 +954,8 @@ header::-webkit-scrollbar { display:none; }
 }
 
 @keyframes ringTalk {
-  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.8); }
-  to { transform: scale(1.03); box-shadow: 0 0 20px 5px rgba(239,68,68,0.5); }
-}
-
-.lip-animate {
-  animation: lipMove 0.15s ease-in-out infinite alternate;
-}
-
-@keyframes lipMove {
-  from { transform: scaleY(1) translateY(0); }
-  to { transform: scaleY(1.08) translateY(-3px); }
-}
-
-/* Guru Lipsync Animations */
-@keyframes ringPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); transform: scale(1); }
-  50% { box-shadow: 0 0 0 15px rgba(239,68,68,0); transform: scale(1.02); }
-}
-
-.talking-ring {
-  animation: ringTalk 0.3s ease infinite alternate !important;
-}
-
-@keyframes ringTalk {
-  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.8); }
-  to { transform: scale(1.03); box-shadow: 0 0 20px 5px rgba(239,68,68,0.5); }
+  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+  to   { transform: scale(1.01); box-shadow: 0 0 15px 3px rgba(239,68,68,0.3); }
 }
 
 /* Lipsync - subtle talking effect */
@@ -986,22 +965,8 @@ header::-webkit-scrollbar { display:none; }
 }
 
 @keyframes lipSyncTalk {
-  0% {
-    transform: scaleY(1) translateY(0);
-  }
-  100% {
-    transform: scaleY(1.02) translateY(-1px);
-  }
-}
-
-/* Optional: Ring talking effect agar circle ho to */
-.talking-ring {
-  animation: ringTalk 0.3s ease infinite alternate !important;
-}
-
-@keyframes ringTalk {
-  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
-  to { transform: scale(1.01); box-shadow: 0 0 15px 3px rgba(239,68,68,0.3); }
+  0%   { transform: scaleY(1) translateY(0); }
+  100% { transform: scaleY(1.02) translateY(-1px); }
 }
 
 /* Guru Input Focus Effect */

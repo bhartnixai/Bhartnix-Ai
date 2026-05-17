@@ -60,16 +60,20 @@ function hideWelcomeMessage() {
   if (welcome) welcome.remove();
 }
 
+// BUGFIX: Original regex `([A-Za-z])\s+(?=[A-Za-z])` removed ALL spaces between
+// English letters, turning "hello world" → "helloworld". Same issue for Devanagari.
+// The intent was to collapse multiple consecutive spaces down to one.
 function fixSpacing(text) {
-  let fixed = text.replace(/([A-Za-z])\s+(?=[A-Za-z])/g, '$1');
-  fixed = fixed.replace(/([\u0900-\u097F])\s+(?=[\u0900-\u097F])/g, '$1');
-  return fixed;
+  // Collapse 2+ consecutive whitespace characters into a single space
+  return text.replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 function needsWebSearch(message) {
   const msg = message.toLowerCase();
   const noSearchKeywords = ['what month', 'current month', 'today date', 'current date', 'what day', 'day of week', 'kaun sa mahina', 'mahina', 'aaj ki tarikh', 'kaun sa din'];
-  const searchKeywords = ['news', 'latest', 'breaking', "today's", 'yesterday', 'mukhya mantri', 'cm', 'minister', 'election', 'weather', 'score', 'match', 'result', 'winner', 'price', 'stock', 'share market', 'khabar', 'taza', 'mausam', 'chunav'];
+  // BUGFIX: 'score' was too broad (triggered on "credit score", "give me a score of 10")
+  // Using more specific phrases instead.
+  const searchKeywords = ['news', 'latest', 'breaking', "today's", 'yesterday', 'mukhya mantri', ' cm ', 'minister', 'election', 'weather', 'match score', 'live score', 'cricket score', 'match result', 'winner', 'stock price', 'share price', 'share market', 'khabar', 'taza khabar', 'mausam', 'chunav'];
 
   for (const kw of noSearchKeywords) if (msg.includes(kw)) return false;
   for (const kw of searchKeywords) if (msg.includes(kw)) return true;
@@ -343,14 +347,13 @@ function handleFileUpload(event) {
 }
 
 function showAttachPreview() {
-  let preview = document.getElementById("attachPreview");
-  if (!preview) {
-    preview = document.createElement("div");
-    preview.id = "attachPreview";
-    const inputArea = document.querySelector(".input-area");
-    inputArea.insertBefore(preview, inputArea.firstChild);
-  }
-  preview.innerHTML = attachedFile.type === 'image' ? `<img src="${attachedFile.data}" style="height:32px;width:32px;border-radius:6px;object-fit:cover;"><span>Image attached</span><button onclick="window.removeAttach()">✕</button>` : `<span>📄 File attached</span><button onclick="window.removeAttach()">✕</button>`;
+  // BUGFIX: Previously tried to remove() then insertBefore() a new element, conflicting
+  // with the existing #attachPreview div in the HTML. Now simply populates and shows it.
+  const preview = document.getElementById("attachPreview");
+  if (!preview) return;
+  preview.innerHTML = attachedFile.type === 'image'
+    ? `<img src="${attachedFile.data}" style="height:26px;width:26px;border-radius:5px;object-fit:cover;"><span>Image attached</span><button onclick="window.removeAttach()">✕</button>`
+    : `<span>📄 ${escapeHtml(attachedFile.name)}</span><button onclick="window.removeAttach()">✕</button>`;
   preview.style.display = "flex";
   document.getElementById("chatInput").placeholder = "Ask about the attached file...";
 }
@@ -358,7 +361,8 @@ function showAttachPreview() {
 function removeAttach() {
   attachedFile = null;
   const preview = document.getElementById("attachPreview");
-  if (preview) preview.remove();
+  // BUGFIX: hide instead of remove, since the element lives in the HTML
+  if (preview) { preview.style.display = "none"; preview.innerHTML = ""; }
   document.getElementById("chatInput").placeholder = "Type here...";
 }
 window.removeAttach = removeAttach;
@@ -437,8 +441,11 @@ async function sendChat() {
       sendBtn.disabled = false;
       if (data.error === "LIMIT_REACHED") { showLimitReached(); removeAttach(); return; }
       if (data.reply) {
-        const userMsg = originalMessage ? `🖼️ Image\n\n${originalMessage}` : `🖼️ Image`;
-        addUserMessage(userMsg);
+        // BUGFIX: was always labelling as "🖼️ Image" even for PDF/text attachments.
+        const fileLabel = attachedFile.type === 'image'
+          ? `🖼️ Image${originalMessage ? '\n\n' + originalMessage : ''}`
+          : `📄 ${attachedFile.name}${originalMessage ? '\n\n' + originalMessage : ''}`;
+        addUserMessage(fileLabel);
         addBotMessage(data.reply);
         await saveChat(`[File: ${attachedFile.name}] ${originalMessage || "File analysis"}`, data.reply);
         await loadLimitStatus();
@@ -470,6 +477,8 @@ async function sendChat() {
     addBotMessage(data.reply);
     chatHistory.push({ role: "user", content: fixedMessage });
     chatHistory.push({ role: "assistant", content: data.reply });
+    // BUGFIX: chatHistory was unbounded. Trim to last 40 entries (20 turns) like other modes.
+    if (chatHistory.length > 40) chatHistory = chatHistory.slice(-40);
     await saveChat(fixedMessage, data.reply);
     await loadLimitStatus();
   } catch (err) { if (searchMsgId) removeMessageById(searchMsgId); typing.remove(); addBotMessage("Could not connect to the server. Please check your connection."); console.error(err); }
