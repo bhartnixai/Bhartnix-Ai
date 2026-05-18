@@ -25,7 +25,6 @@
       position:relative;
     }
 
-    /* ===== Animated Gradient ===== */
     body::before{
       content:'';
       position:absolute;
@@ -46,7 +45,6 @@
       100%{transform:translate(0,0);}
     }
 
-    /* ===== Floating Glass Circles ===== */
     .circle{
       position:absolute;
       border-radius:50%;
@@ -87,7 +85,6 @@
       }
     }
 
-    /* ===== Main Card ===== */
     .login-card{
       width:400px;
       max-width:92%;
@@ -126,7 +123,6 @@
       opacity:0.3;
     }
 
-    /* ===== Logo ===== */
     .logo{
       width:90px;
       height:90px;
@@ -167,7 +163,6 @@
       margin-bottom:35px;
     }
 
-    /* ===== Loading Animation ===== */
     .loading{
       display:none;
       align-items:center;
@@ -215,7 +210,6 @@
       color:#55efc4;
     }
 
-    /* ===== Login Button ===== */
     .login-btn{
       width:100%;
       padding:15px;
@@ -237,7 +231,6 @@
       box-shadow:0 15px 25px rgba(0,206,201,0.3);
     }
 
-    /* ===== Divider ===== */
     .divider{
       display:flex;
       align-items:center;
@@ -258,7 +251,6 @@
       margin:0 10px;
     }
 
-    /* ===== Google Button ===== */
     .google-btn{
       width:100%;
       padding:14px;
@@ -284,7 +276,6 @@
       width:22px;
     }
 
-    /* ===== Footer ===== */
     .footer{
       margin-top:28px;
       color:rgba(255,255,255,0.5);
@@ -314,7 +305,7 @@
     </div>
 
     <h1>BHARTNIX AI</h1>
-    <p class="tagline">India's Next Generation AI Assistant</p>
+    <p class="tagline">Next India Experience Ai Assistant</p>
 
     <button class="google-btn" onclick="googleLogin()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
@@ -329,14 +320,13 @@
     <div class="msg" id="msg"></div>
 
     <div class="footer">
-       Secure Authentication • Powered by BHARTNIX
+      Secure Authentication • Powered by BHARTNIX
     </div>
   </div>
 
   <script>
     const CLIENT_ID = '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com';
 
-    // Check if already logged in
     if (localStorage.getItem('user')) {
       window.location.href = '/chat';
     }
@@ -355,44 +345,61 @@
       }, 3000);
     }
 
-    // Initialize Google Identity Services
-    window.onload = () => {
-      google.accounts.id.initialize({
-        client_id: CLIENT_ID,
-        callback: handleGoogleResponse,
-        auto_select: true
-      });
-    };
-
-    // Google Login Button Click
-    function googleLogin() {
-      google.accounts.id.prompt(); // Shows account chooser or One Tap
-    }
-
-    // Callback for both One Tap and Prompt
-    async function handleGoogleResponse(response) {
-      if (response.credential) {
-        showLoading(true);
-        await loginToServer(response.credential);
+    async function googleLogin() {
+      showLoading(true);
+      try {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: CLIENT_ID,
+          scope: 'email profile',
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showMsg("Google login failed", true);
+              showLoading(false);
+              return;
+            }
+            try {
+              const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              const userInfo = await userInfoRes.json();
+              await loginToServer(userInfo.email, userInfo.name, userInfo.sub);
+            } catch (e) {
+              showMsg("Error: " + e.message, true);
+              showLoading(false);
+            }
+          }
+        });
+        client.requestAccessToken();
+      } catch (e) {
+        showMsg("Google not loaded. Refresh page.", true);
+        showLoading(false);
       }
     }
 
-    // Legacy One Tap callback (if triggered by div)
-    window.handleOneTap = handleGoogleResponse;
+    window.handleOneTap = async (response) => {
+      showLoading(true);
+      try {
+        const payload = JSON.parse(atob(response.credential.split('.')[1]));
+        await loginToServer(payload.email, payload.name, payload.sub);
+      } catch (e) {
+        showMsg("One Tap error!", true);
+        showLoading(false);
+      }
+    };
 
-    async function loginToServer(id_token) {
+    async function loginToServer(email, name, google_id) {
       try {
         const res = await fetch('/api/google-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id_token })
+          body: JSON.stringify({ email, name, google_id })
         });
         const data = await res.json();
         if (data.success) {
           localStorage.setItem('user', data.username);
-          localStorage.setItem('email', data.email);
-          localStorage.setItem('name', data.name);
-          showMsg("✅ Login successful! Redirecting...", false);
+          localStorage.setItem('email', email);
+          localStorage.setItem('name', name);
+          showMsg("Login successful! Redirecting...", false);
           setTimeout(() => { window.location.href = '/chat'; }, 800);
         } else {
           showMsg(data.message || "Login failed!", true);
@@ -405,7 +412,6 @@
     }
   </script>
 
-  <!-- Google One Tap -->
   <div id="g_id_onload"
     data-client_id="954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com"
     data-callback="handleOneTap"
