@@ -334,7 +334,7 @@
   </div>
 
   <script>
-    const API = ""; // Leave empty for relative paths
+    const CLIENT_ID = '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com';
 
     // Check if already logged in
     if (localStorage.getItem('user')) {
@@ -355,99 +355,47 @@
       }, 3000);
     }
 
-    // Google Login
-    async function googleLogin() {
-      showLoading(true);
-      try {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com',
-          scope: 'email profile',
-          callback: async (tokenResponse) => {
-            if (tokenResponse.error) {
-              showMsg("Google login failed: " + tokenResponse.error, true);
-              showLoading(false);
-              return;
-            }
-            try {
-              const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-              });
-              const userInfo = await userInfoRes.json();
-              await loginToServer(userInfo.email, userInfo.name, userInfo.sub);
-            } catch (e) {
-              showMsg("Error: " + e.message, true);
-              showLoading(false);
-            }
-          }
-        });
-        client.requestAccessToken();
-      } catch (e) {
-        showMsg("Google not loaded. Refresh page.", true);
-        showLoading(false);
+    // Initialize Google Identity Services
+    window.onload = () => {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: handleGoogleResponse,
+        auto_select: true
+      });
+    };
+
+    // Google Login Button Click
+    function googleLogin() {
+      google.accounts.id.prompt(); // Shows account chooser or One Tap
+    }
+
+    // Callback for both One Tap and Prompt
+    async function handleGoogleResponse(response) {
+      if (response.credential) {
+        showLoading(true);
+        await loginToServer(response.credential);
       }
     }
 
-    // One Tap callback
-    window.handleOneTap = async (response) => {
-      showLoading(true);
-      try {
-        const payload = JSON.parse(atob(response.credential.split('.')[1]));
-        await loginToServer(payload.email, payload.name, payload.sub);
-      } catch (e) {
-        showMsg("One Tap error!", true);
-        showLoading(false);
-      }
-    };
+    // Legacy One Tap callback (if triggered by div)
+    window.handleOneTap = handleGoogleResponse;
 
-    async function loginToServer(email, name, google_id) {
+    async function loginToServer(id_token) {
       try {
         const res = await fetch('/api/google-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, name, google_id })
+          body: JSON.stringify({ id_token })
         });
         const data = await res.json();
         if (data.success) {
           localStorage.setItem('user', data.username);
-          localStorage.setItem('email', email);
-          localStorage.setItem('name', name);
+          localStorage.setItem('email', data.email);
+          localStorage.setItem('name', data.name);
           showMsg("✅ Login successful! Redirecting...", false);
           setTimeout(() => { window.location.href = '/chat'; }, 800);
         } else {
           showMsg(data.message || "Login failed!", true);
-          showLoading(false);
-        }
-      } catch (e) {
-        showMsg("Server error!", true);
-        showLoading(false);
-      }
-    }
-
-    // Email login (optional - can be removed if not needed)
-    async function emailLogin() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value.trim();
-      
-      if (!email || !password) {
-        showMsg("Please enter email and password", true);
-        return;
-      }
-      
-      showLoading(true);
-      try {
-        const res = await fetch('/api/email-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (data.success) {
-          localStorage.setItem('user', data.username);
-          localStorage.setItem('email', email);
-          showMsg("✅ Login successful! Redirecting...", false);
-          setTimeout(() => { window.location.href = '/chat'; }, 800);
-        } else {
-          showMsg(data.message || "Invalid credentials!", true);
           showLoading(false);
         }
       } catch (e) {

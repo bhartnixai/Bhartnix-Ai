@@ -13,6 +13,8 @@ import random
 import base64
 from dotenv import load_dotenv
 import razorpay
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
 
 load_dotenv()
 
@@ -27,6 +29,8 @@ SARVAM_BASE_URL = "https://api.sarvam.ai"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
+
+GOOGLE_CLIENT_ID = "954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com"
 
 FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
@@ -211,52 +215,68 @@ def static_files(filename):
 @app.route("/api/google-login", methods=["POST"])
 def google_login():
     data = request.json
-    email = data.get("email", "").strip().lower()
-    name = data.get("name", "").strip()
-    google_id = data.get("google_id", "")
+    token = data.get("id_token")
 
-    if not email:
-        return jsonify({"success": False, "message": "Email nahi mila!"})
+    if not token:
+        return jsonify({"success": False, "message": "Token missing!"}), 400
 
-    existing = get_user_by_email(email)
-    if existing:
-        total = get_total_messages(existing)
+    try:
+        # Verify the ID token securely on the backend
+        idinfo = id_token.verify_oauth2_token(
+            token, 
+            google_requests.Request(), 
+            GOOGLE_CLIENT_ID
+        )
+
+        email = idinfo['email'].lower()
+        name = idinfo.get('name', 'User')
+        google_id = idinfo['sub']
+
+        existing = get_user_by_email(email)
+        if existing:
+            total = get_total_messages(existing)
+            return jsonify({
+                "success": True,
+                "username": existing["username"],
+                "name": existing.get("name", name),
+                "email": email,
+                "is_premium": existing.get("is_premium", False),
+                "total_messages": total,
+                "limit": FREE_LIMIT
+            })
+
+        # Create new user if not exists
+        username = email.split("@")[0]
+        base_username = username
+        count = 1
+        while get_user_by_username(username):
+            username = f"{base_username}{count}"
+            count += 1
+
+        new_user = {
+            "username": username,
+            "name": name,
+            "email": email,
+            "google_id": google_id,
+            "is_google": True,
+            "is_premium": False,
+            "created_at": datetime.now().isoformat(),
+            "chat_history": []
+        }
+        create_user(new_user)
+
         return jsonify({
             "success": True,
-            "username": existing["username"],
-            "name": existing.get("name", name),
-            "is_premium": existing.get("is_premium", False),
-            "total_messages": total,
+            "username": username,
+            "name": name,
+            "email": email,
+            "is_premium": False,
+            "total_messages": 0,
             "limit": FREE_LIMIT
         })
 
-    username = email.split("@")[0]
-    base_username = username
-    count = 1
-    while get_user_by_username(username):
-        username = f"{base_username}{count}"
-        count += 1
-
-    new_user = {
-        "username": username,
-        "name": name,
-        "email": email,
-        "google_id": google_id,
-        "is_google": True,
-        "is_premium": False,
-        "created_at": datetime.now().isoformat(),
-        "chat_history": []
-    }
-    create_user(new_user)
-
-    return jsonify({
-        "success": True,
-        "username": username,
-        "name": name,
-        "is_premium": False,
-        "total_messages": 0,
-        "limit": FREE_LIMIT
-    })
+    except ValueError:
+        return jsonify({"success": False, "message": "Invalid Google token!"}), 401
 
 # ====== CHECK LIMIT ======
 @app.route("/api/check-limit", methods=["POST"])
