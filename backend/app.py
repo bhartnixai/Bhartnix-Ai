@@ -1,4 +1,12 @@
 import logging
+import PyPDF2
+import pdfplumber
+from PIL import Image
+import pytesseract
+import io
+import base64
+import codecs
+
 logging.basicConfig(level=logging.INFO)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -10,9 +18,11 @@ from datetime import datetime, timedelta
 import time
 import urllib.parse
 import random
-import base64
 from dotenv import load_dotenv
 import razorpay
+
+# Tesseract path for Windows (local)
+pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 
 load_dotenv()
 
@@ -308,30 +318,16 @@ def chat():
             print(f"✅ Search results added, length: {len(search_results_text)}")
         else:
             print("⚠️ No search results found")
-    # ====== END ======
 
     messages = [{
         "role": "system",
         "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer).
 
 ⚠️ CODE FORMATTING RULE ⚠️
-Jab bhi aap user ko code do (HTML, CSS, JavaScript, Python, etc.), to use proper markdown code blocks with language specified:
+Jab bhi aap user ko code do (HTML, CSS, JavaScript, Python, etc.), to use proper markdown code blocks with language specified.
 
 ⚠️ IMPORTANT LANGUAGE RULE ⚠️
 User jis language mein poochhe, bilkul usi language mein jawab do.
-
-Examples:
-- User "Hello" likhe → AI "Hello! How can I help you?" bole.
-- User "नमस्ते" likhe → AI "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?" bole.
-- User "How are you?" likhe → AI "I'm great! What about you?" bole.
-- User "आप कैसे हो?" likhe → AI "मैं ठीक हूँ, आप सुनाओ?" bole.
-
-Agar user English likhe, toh English mein reply do. Agar Hindi likhe, toh Hindi mein. Agar Hinglish likhe, toh samjho aur waisa hi jawab do.
-
-Jab poochhe:
-- 'Tumhe kisne banaya?' → "Mujhe BHARTNIX TEAM ne banaya hai. Mere creator SIDDHARTH KUMAR hain, 15 saal ke!"
-- 'Tumhara developer?' → "SIDDHARTH KUMAR"
-- 'Tumhara owner?' → "SIDDHARTH KUMAR"
 
 Agar user current affairs, news, ya nayee jankari puche, toh web search results use karo. Short, friendly, aur helpful raho."""
     }]
@@ -463,25 +459,116 @@ def generate_image():
 @app.route("/api/analyze-file", methods=["POST"])
 def analyze_file():
     data = request.json
-    file_text = data.get("text", "")
+    file_data = data.get("text", "")
     filename = data.get("filename", "file")
     user_message = data.get("message", "Is file ka analysis karo")
     username = data.get("username", "")
-
+    
+    # Limit check
     limited, total = check_limit(username)
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
-
+    
+    extracted_text = ""
+    file_type = filename.split(".")[-1].lower()
+    
+    try:
+        # ========== PDF ANALYSIS (pdfplumber first) ==========
+        if file_type == "pdf":
+            if "base64," in file_data:
+                file_data = file_data.split("base64,")[1]
+            
+            pdf_bytes = base64.b64decode(file_data)
+            
+            # Method 1: pdfplumber (most reliable for text PDFs)
+            try:
+                with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+                    for page_num, page in enumerate(pdf.pages):
+                        page_text = page.extract_text()
+                        if page_text and page_text.strip():
+                            extracted_text += f"\n===== Page {page_num + 1} =====\n{page_text}\n"
+                print(f"✅ pdfplumber extracted {len(extracted_text)} chars")
+            except Exception as e:
+                print(f"⚠️ pdfplumber failed: {e}")
+            
+            # Method 2: PyPDF2 (fallback)
+            if not extracted_text.strip():
+                try:
+                    pdf_reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes))
+                    for page_num, page in enumerate(pdf_reader.pages):
+                        page_text = page.extract_text()
+                        if page_text and page_text.strip():
+                            extracted_text += f"\n===== Page {page_num + 1} =====\n{page_text}\n"
+                    print(f"✅ PyPDF2 extracted {len(extracted_text)} chars")
+                except Exception as e:
+                    print(f"⚠️ PyPDF2 failed: {e}")
+        
+        # ========== IMAGE ANALYSIS (OCR) ==========
+        elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp"]:
+            if "base64," in file_data:
+                file_data = file_data.split("base64,")[1]
+            
+            image_bytes = base64.b64decode(file_data)
+            image = Image.open(io.BytesIO(image_bytes))
+            
+            extracted_text = pytesseract.image_to_string(image)
+            
+            if not extracted_text.strip():
+                extracted_text = "[No readable text found in image. It might be a picture without text.]"
+        
+        # ========== TEXT FILE ==========
+        elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml"]:
+            if "base64," in file_data:
+                file_data = file_data.split("base64,")[1]
+                try:
+                    extracted_text = base64.b64decode(file_data).decode('utf-8')
+                except:
+                    extracted_text = file_data
+            else:
+                extracted_text = file_data
+        
+        else:
+            extracted_text = f"File type '.{file_type}' is not supported for text extraction."
+    
+    except Exception as e:
+        extracted_text = f"Error extracting content: {str(e)}"
+        print(f"❌ Extraction error: {e}")
+    
+    # Limit text length (save tokens)
+    if len(extracted_text) > 6000:
+        extracted_text = extracted_text[:6000] + "\n...[content truncated]"
+    
+    print(f"📄 Extracted text length: {len(extracted_text)} chars")
+    print(f"📄 First 500 chars: {extracted_text[:500]}")
+    
+    # AI prompt
+    analysis_prompt = f"""
+    FILE NAME: {filename}
+    FILE TYPE: {file_type.upper()}
+    
+    EXTRACTED CONTENT:
+    {extracted_text}
+    
+    USER QUESTION: {user_message}
+    
+    Instructions:
+    1. Answer the user's question based ONLY on the extracted content above.
+    2. If user asks for summary, give 3-5 bullet points.
+    3. If file has no text, explain what you can see from metadata.
+    4. Be helpful, accurate, and concise. Don't repeat metadata unless asked.
+    """
+    
     messages = [
-        {"role": "system", "content": "Aap BHARTNIX AI hain. File ka analysis karo. Hindi ya English mein jawab do."},
-        {"role": "user", "content": f"File: {filename}\n\nContent:\n{file_text[:3000]}\n\nSawal: {user_message}"}
+        {"role": "system", "content": "You are BHARTNIX AI. Analyze the file content and answer user's question directly. Be helpful and accurate."},
+        {"role": "user", "content": analysis_prompt}
     ]
-
+    
     reply, error = call_groq(messages)
+    
     if reply:
         return jsonify({"reply": reply})
     else:
-        return jsonify({"reply": "File analyze nahi ho payi! Dobara try karo."})
+        return jsonify({"reply": f"Analysis failed: {error}"})
 
 # ====== TRANSLATE ======
 @app.route("/api/sarvam/translate", methods=["POST"])
