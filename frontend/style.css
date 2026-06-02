@@ -183,8 +183,8 @@ header::-webkit-scrollbar { display:none; }
   overflow: hidden;
   min-height: 0;
   background: var(--bg);
-  gap: 12px;
-  padding: 10px 12px 10px 10px;
+  gap: 0.8px;
+  padding: 0.5px 0.5px 0.5px 0.5px;
 }
 
 /* ============================================================
@@ -202,7 +202,7 @@ header::-webkit-scrollbar { display:none; }
   gap: 6px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 .sidebar.hidden-sidebar { display:none !important; }
 
@@ -389,7 +389,7 @@ header::-webkit-scrollbar { display:none; }
   background: var(--surface);
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 #panel-chat {
@@ -490,7 +490,7 @@ header::-webkit-scrollbar { display:none; }
   text-align: center;
   font-size: 1.35rem;
   font-weight: 600;
-  color: var(--text-light);
+  color: var(--text-light);color: #1b2c57;
   letter-spacing: -0.3px;
   pointer-events: none;
   background: transparent;
