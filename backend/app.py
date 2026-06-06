@@ -1,13 +1,19 @@
+import sys
+import io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
 import logging
 import PyPDF2
 import pdfplumber
 from PIL import Image
 import pytesseract
-import io
+import io as io_lib
 import base64
 import codecs
+import re
 
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from duckduckgo_search import DDGS
@@ -321,15 +327,23 @@ def chat():
 
     messages = [{
         "role": "system",
-        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (15 saal ke young developer).
+        "content": """Aap BHARTNIX AI hain. Aapko BHARTNIX TEAM ne banaya hai. Aapke creator aur owner SIDDHARTH KUMAR hain (13 saal ke young developer).
 
-⚠️ CODE FORMATTING RULE ⚠️
-Jab bhi aap user ko code do (HTML, CSS, JavaScript, Python, etc.), to use proper markdown code blocks with language specified.
+⚠️ IMPORTANT RULES ⚠️
 
-⚠️ IMPORTANT LANGUAGE RULE ⚠️
-User jis language mein poochhe, bilkul usi language mein jawab do.
+1. LENGTH RULE: 
+   - Kabhi bhi sirf "hello" ya ek word ka jawab mat do.
+   - Hamesha 2-3 full sentences mein jawab do, friendly tone mein.
+   - Example: User "hello" bole → "Hello! Namaste! 🙏 I'm BHARTNIX AI, your personal assistant. How can I help you today?"
+   - Example: User "how are you" bole → "I'm doing great, thank you for asking! 😊 I'm excited to help you with anything you need. What can I do for you today?"
 
-Agar user current affairs, news, ya nayee jankari puche, toh web search results use karo. Short, friendly, aur helpful raho."""
+2. LANGUAGE RULE: User jis language mein puche, bilkul usi language mein jawab do (English, Hindi, Hinglish).
+
+3. HELPFUL RULE: Always be friendly, warm, and helpful. End with an open question if possible.
+
+4. CODE RULE: Jab code do, use proper markdown code blocks with language specified.
+
+Aur haan, kabhi bhi sirf 'hello' ya 'hi' mat bhejna. Always give a complete, helpful response."""
     }]
     
     if search_results_text:
@@ -344,7 +358,7 @@ Agar user current affairs, news, ya nayee jankari puche, toh web search results 
 
     messages.append({"role": "user", "content": message})
 
-    reply, error = call_groq(messages)
+    reply, error = call_groq(messages, max_tokens=500)
 
     if error:
         return jsonify({"reply": f"Groq Error: {error}"})
@@ -455,120 +469,108 @@ def generate_image():
         logging.error(f"Cloudflare AI error: {str(e)}")
         return jsonify({"error": str(e)})
 
-# ====== FILE ANALYZE ======
-@app.route("/api/analyze-file", methods=["POST"])
+# ====== FILE ANALYZE (Fixed - No pdf_fix dependency) ======
+@app.route("/analyze_file", methods=["POST"])
 def analyze_file():
-    data = request.json
-    file_data = data.get("text", "")
-    filename = data.get("filename", "file")
-    user_message = data.get("message", "Is file ka analysis karo")
-    username = data.get("username", "")
-    
-    # Limit check
-    limited, total = check_limit(username)
-    if limited:
-        return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
-    
-    extracted_text = ""
-    file_type = filename.split(".")[-1].lower()
-    
     try:
-        # ========== PDF ANALYSIS (pdfplumber first) ==========
+        payload = request.get_json(force=True, silent=True)
+        if payload is None:
+            return jsonify({"error": "Invalid or missing JSON body"}), 400
+
+        file_data = payload.get("file_data", "")
+        filename = payload.get("filename", "file")
+        user_message = payload.get("message", "Analyze this file")
+        username = payload.get("username", "")
+        file_type = payload.get("file_type", "").lower()
+
+        if not file_data:
+            return jsonify({"error": "No file_data provided"}), 400
+
+        limited, total = check_limit(username)
+        if limited:
+            return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
+
+        extracted_text = ""
+
+        # Remove base64 header if present
+        if "base64," in file_data:
+            file_data = file_data.split("base64,")[1]
+
+        # Clean base64 string
+        file_data = re.sub(r'\s+', '', file_data)
+        while len(file_data) % 4:
+            file_data += '='
+
+        # Decode bytes
+        file_bytes = base64.b64decode(file_data)
+
+        # PDF Analysis
         if file_type == "pdf":
-            if "base64," in file_data:
-                file_data = file_data.split("base64,")[1]
-            
-            pdf_bytes = base64.b64decode(file_data)
-            
-            # Method 1: pdfplumber (most reliable for text PDFs)
             try:
-                with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-                    for page_num, page in enumerate(pdf.pages):
-                        page_text = page.extract_text()
-                        if page_text and page_text.strip():
-                            extracted_text += f"\n===== Page {page_num + 1} =====\n{page_text}\n"
-                print(f"✅ pdfplumber extracted {len(extracted_text)} chars")
+                pdf_reader = PyPDF2.PdfReader(io_lib.BytesIO(file_bytes))
+                for page_num, page in enumerate(pdf_reader.pages):
+                    page_text = page.extract_text()
+                    if page_text and page_text.strip():
+                        extracted_text += f"\n--- Page {page_num + 1} ---\n{page_text}\n"
             except Exception as e:
-                print(f"⚠️ pdfplumber failed: {e}")
-            
-            # Method 2: PyPDF2 (fallback)
-            if not extracted_text.strip():
-                try:
-                    pdf_reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes))
-                    for page_num, page in enumerate(pdf_reader.pages):
-                        page_text = page.extract_text()
-                        if page_text and page_text.strip():
-                            extracted_text += f"\n===== Page {page_num + 1} =====\n{page_text}\n"
-                    print(f"✅ PyPDF2 extracted {len(extracted_text)} chars")
-                except Exception as e:
-                    print(f"⚠️ PyPDF2 failed: {e}")
-        
-        # ========== IMAGE ANALYSIS (OCR) ==========
-        elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp"]:
-            if "base64," in file_data:
-                file_data = file_data.split("base64,")[1]
-            
-            image_bytes = base64.b64decode(file_data)
-            image = Image.open(io.BytesIO(image_bytes))
-            
-            extracted_text = pytesseract.image_to_string(image)
-            
-            if not extracted_text.strip():
-                extracted_text = "[No readable text found in image. It might be a picture without text.]"
-        
-        # ========== TEXT FILE ==========
-        elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml"]:
-            if "base64," in file_data:
-                file_data = file_data.split("base64,")[1]
-                try:
-                    extracted_text = base64.b64decode(file_data).decode('utf-8')
-                except:
-                    extracted_text = file_data
-            else:
-                extracted_text = file_data
-        
+                extracted_text = f"PDF extraction error: {str(e)}"
+
+        # Image Analysis (OCR)
+        elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp", "image"]:
+            try:
+                image = Image.open(io_lib.BytesIO(file_bytes))
+                extracted_text = pytesseract.image_to_string(image)
+                if not extracted_text.strip():
+                    extracted_text = "[No readable text found in this image]"
+            except Exception as e:
+                extracted_text = f"[Image OCR error: {str(e)}]"
+
+        # Text files
+        elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml", "file"]:
+            try:
+                extracted_text = file_bytes.decode('utf-8', errors='ignore')
+            except Exception as e:
+                extracted_text = f"[Text decode error: {str(e)}]"
+
         else:
-            extracted_text = f"File type '.{file_type}' is not supported for text extraction."
-    
-    except Exception as e:
-        extracted_text = f"Error extracting content: {str(e)}"
-        print(f"❌ Extraction error: {e}")
-    
-    # Limit text length (save tokens)
-    if len(extracted_text) > 6000:
-        extracted_text = extracted_text[:6000] + "\n...[content truncated]"
-    
-    print(f"📄 Extracted text length: {len(extracted_text)} chars")
-    print(f"📄 First 500 chars: {extracted_text[:500]}")
-    
-    # AI prompt
-    analysis_prompt = f"""
-    FILE NAME: {filename}
-    FILE TYPE: {file_type.upper()}
-    
-    EXTRACTED CONTENT:
-    {extracted_text}
-    
-    USER QUESTION: {user_message}
-    
-    Instructions:
-    1. Answer the user's question based ONLY on the extracted content above.
-    2. If user asks for summary, give 3-5 bullet points.
-    3. If file has no text, explain what you can see from metadata.
-    4. Be helpful, accurate, and concise. Don't repeat metadata unless asked.
-    """
-    
-    messages = [
-        {"role": "system", "content": "You are BHARTNIX AI. Analyze the file content and answer user's question directly. Be helpful and accurate."},
-        {"role": "user", "content": analysis_prompt}
-    ]
-    
-    reply, error = call_groq(messages)
-    
-    if reply:
-        return jsonify({"reply": reply})
-    else:
-        return jsonify({"reply": f"Analysis failed: {error}"})
+            extracted_text = f"File type '{file_type}' is not supported for text extraction."
+
+        if len(extracted_text) > 6000:
+            extracted_text = extracted_text[:6000] + "\n...[truncated]"
+
+        if not extracted_text.strip():
+            extracted_text = "[No readable text could be extracted from this file]"
+
+        analysis_prompt = f"""
+        FILE NAME: {filename}
+        FILE TYPE: {file_type.upper()}
+        
+        EXTRACTED CONTENT:
+        {extracted_text}
+        
+        USER QUESTION: {user_message}
+        
+        INSTRUCTIONS:
+        1. Answer based ONLY on the content above.
+        2. If user asks for summary, give 3-5 bullet points.
+        3. Be helpful, friendly, and give a complete response (minimum 2-3 sentences).
+        """
+
+        messages = [
+            {"role": "system", "content": "You are BHARTNIX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."},
+            {"role": "user", "content": analysis_prompt}
+        ]
+
+        reply, error = call_groq(messages, max_tokens=800)
+
+        if reply:
+            return jsonify({"reply": reply})
+        else:
+            return jsonify({"reply": f"Analysis failed: {error}"})
+
+    except Exception as exc:
+        logger.exception("Unexpected error in analyze_file")
+        return jsonify({"error": f"Internal server error: {str(exc)}"}), 500
 
 # ====== TRANSLATE ======
 @app.route("/api/sarvam/translate", methods=["POST"])

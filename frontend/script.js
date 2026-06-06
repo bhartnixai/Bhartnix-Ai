@@ -26,21 +26,21 @@ const LANGS = {
     "or-IN": "Odia",
     "en-IN": "English",
     "sa-IN": "Sanskrit",
-    "ur-IN": "آردو (Urdu)",
-    "zh-CN": "中文 (Chinese)",
-    "ru-RU": "Русский (Russian)",
-    "es-ES": "Español (Spanish)",
-    "fr-FR": "Français (French)",
-    "de-DE": "Deutsch (German)",
-    "ja-JP": "日本語 (Japanese)",
-    "ko-KR": "한국어 (Korean)",
-    "ar-SA": "العربية (Arabic)",
-    "pt-PT": "Português (Portuguese)",
-    "it-IT": "Italiano (Italian)",
-    "nl-NL": "Nederlands (Dutch)",
-    "tr-TR": "Türkçe (Turkish)",
-    "vi-VN": "Tiếng Việt (Vietnamese)",
-    "th-TH": "ไทย (Thai)"
+    "ur-IN": "اردو (Urdu)",
+    "zh-CN": "Chinese",
+    "ru-RU": "Russian",
+    "es-ES": "Spanish",
+    "fr-FR": "French",
+    "de-DE": "German",
+    "ja-JP": "Japanese",
+    "ko-KR": "Korean",
+    "ar-SA": "Arabic",
+    "pt-PT": "Portuguese",
+    "it-IT": "Italian",
+    "nl-NL": "Dutch",
+    "tr-TR": "Turkish",
+    "vi-VN": "Vietnamese",
+    "th-TH": "Thai"
 };
 
 function showWelcomeMessage() {
@@ -60,19 +60,13 @@ function hideWelcomeMessage() {
   if (welcome) welcome.remove();
 }
 
-// BUGFIX: Original regex `([A-Za-z])\s+(?=[A-Za-z])` removed ALL spaces between
-// English letters, turning "hello world" → "helloworld". Same issue for Devanagari.
-// The intent was to collapse multiple consecutive spaces down to one.
 function fixSpacing(text) {
-  // Collapse 2+ consecutive whitespace characters into a single space
   return text.replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 function needsWebSearch(message) {
   const msg = message.toLowerCase();
   const noSearchKeywords = ['what month', 'current month', 'today date', 'current date', 'what day', 'day of week', 'kaun sa mahina', 'mahina', 'aaj ki tarikh', 'kaun sa din'];
-  // BUGFIX: 'score' was too broad (triggered on "credit score", "give me a score of 10")
-  // Using more specific phrases instead.
   const searchKeywords = ['news', 'latest', 'breaking', "today's", 'yesterday', 'mukhya mantri', ' cm ', 'minister', 'election', 'weather', 'match score', 'live score', 'cricket score', 'match result', 'winner', 'stock price', 'share price', 'share market', 'khabar', 'taza khabar', 'mausam', 'chunav'];
 
   for (const kw of noSearchKeywords) if (msg.includes(kw)) return false;
@@ -144,6 +138,28 @@ function init() {
   if (currentMode === "image") {
     const sidebar = document.getElementById("sidebar");
     if (sidebar) sidebar.style.display = "none";
+  }
+
+  // Guru Input Enter key
+  const guruInput = document.getElementById('guruInput');
+  if (guruInput) {
+    guruInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendGuruWithVideo();
+      }
+    });
+  }
+
+  // Ideal Avatar Input Enter key
+  const avatarInput = document.getElementById('avatarInput');
+  if (avatarInput) {
+    avatarInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAvatarWithVideo();
+      }
+    });
   }
 }
 
@@ -333,22 +349,27 @@ function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   const isImage = file.type.startsWith("image/");
+  const isPDF = file.type === "application/pdf";
   const reader = new FileReader();
   reader.onload = (e) => {
     const data = e.target.result;
-    attachedFile = isImage ? { type: 'image', name: file.name, data, dataType: file.type } : { type: 'file', name: file.name, data, dataType: file.type };
+    if (isImage) {
+      attachedFile = { type: 'image', name: file.name, data, dataType: file.type };
+    } else if (isPDF) {
+      attachedFile = { type: 'pdf', name: file.name, data, dataType: file.type };
+    } else {
+      attachedFile = { type: 'file', name: file.name, data, dataType: file.type };
+    }
     const oldPreview = document.getElementById("attachPreview");
     if (oldPreview) oldPreview.remove();
     showAttachPreview();
   };
-  if (isImage) reader.readAsDataURL(file);
+  if (isImage || isPDF) reader.readAsDataURL(file);
   else reader.readAsText(file);
   event.target.value = "";
 }
 
 function showAttachPreview() {
-  // BUGFIX: Previously tried to remove() then insertBefore() a new element, conflicting
-  // with the existing #attachPreview div in the HTML. Now simply populates and shows it.
   const preview = document.getElementById("attachPreview");
   if (!preview) return;
   preview.innerHTML = attachedFile.type === 'image'
@@ -361,7 +382,6 @@ function showAttachPreview() {
 function removeAttach() {
   attachedFile = null;
   const preview = document.getElementById("attachPreview");
-  // BUGFIX: hide instead of remove, since the element lives in the HTML
   if (preview) { preview.style.display = "none"; preview.innerHTML = ""; }
   document.getElementById("chatInput").placeholder = "Type here...";
 }
@@ -435,13 +455,22 @@ async function sendChat() {
     const sendBtn = document.getElementById("sendBtn");
     sendBtn.disabled = true;
     try {
-      const res = await fetch(`${API}/analyze-file`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: attachedFile.data, filename: attachedFile.name, message: originalMessage || "Analyze this file", username: currentUser, file_type: attachedFile.type }) });
+      const res = await fetch(`/analyze_file`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          file_data: attachedFile.data,
+          filename: attachedFile.name,
+          message: originalMessage || "Analyze this file",
+          username: currentUser,
+          file_type: attachedFile.type
+        })
+      });
       const data = await res.json();
       typing.remove();
       sendBtn.disabled = false;
       if (data.error === "LIMIT_REACHED") { showLimitReached(); removeAttach(); return; }
       if (data.reply) {
-        // BUGFIX: was always labelling as "🖼️ Image" even for PDF/text attachments.
         const fileLabel = attachedFile.type === 'image'
           ? `🖼️ Image${originalMessage ? '\n\n' + originalMessage : ''}`
           : `📄 ${attachedFile.name}${originalMessage ? '\n\n' + originalMessage : ''}`;
@@ -477,7 +506,6 @@ async function sendChat() {
     addBotMessage(data.reply);
     chatHistory.push({ role: "user", content: fixedMessage });
     chatHistory.push({ role: "assistant", content: data.reply });
-    // BUGFIX: chatHistory was unbounded. Trim to last 40 entries (20 turns) like other modes.
     if (chatHistory.length > 40) chatHistory = chatHistory.slice(-40);
     await saveChat(fixedMessage, data.reply);
     await loadLimitStatus();
@@ -593,7 +621,7 @@ function loadSession(index) {
 }
 
 async function deleteAllHistory() {
-  if (!confirm("⚠️ All history will be permanently deleted. Are you sure?")) return;
+  if (!confirm(" All history will be permanently deleted. Are you sure?")) return;
   try {
     const res = await fetch(`${API}/delete-history`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: currentUser }) });
     const data = await res.json();
@@ -692,23 +720,13 @@ let guruMicActive = false;
 let guruVideoPlaying = false;
 
 async function sendGuruWithVideo() {
-  console.log("sendGuruWithVideo called");
   const input = document.getElementById('guruInput');
   const question = input.value.trim();
-  
-  if (!question) {
-    console.log("No question");
-    return;
-  }
-
-  console.log("Question:", question);
+  if (!question) return;
   input.value = '';
-  
   showGuruVideoMode(true);
-  
   const statusSpan = document.getElementById('guruStatusText');
   if (statusSpan) statusSpan.innerText = 'Guru is speaking...';
-
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: 'POST',
@@ -722,13 +740,10 @@ async function sendGuruWithVideo() {
     });
     const data = await res.json();
     const reply = data.reply || "My dear student, please try again.";
-
     guruHistory.push({ role: "user", content: question });
     guruHistory.push({ role: "assistant", content: reply });
     if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
-
     speakGuruVideo(reply);
-
   } catch (e) {
     console.error(e);
     speakGuruVideo("My dear student, there's a connection issue. Please try again.");
@@ -737,26 +752,21 @@ async function sendGuruWithVideo() {
 
 function speakGuruVideo(text) {
   if (!('speechSynthesis' in window)) return;
-  
   window.speechSynthesis.cancel();
-  
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'hi-IN';
   utterance.rate = 0.9;
   utterance.pitch = 1.0;
-  
   utterance.onend = () => {
     showGuruVideoMode(false);
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   utterance.onerror = () => {
     showGuruVideoMode(false);
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   window.speechSynthesis.speak(utterance);
 }
 
@@ -764,7 +774,6 @@ function showGuruVideoMode(showVideo) {
   const staticImg = document.getElementById('teacherStatic');
   const video = document.getElementById('teacherVideo');
   const statusSpan = document.getElementById('guruStatusText');
-  
   if (showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
@@ -772,7 +781,7 @@ function showGuruVideoMode(showVideo) {
       video.currentTime = 0;
       video.play();
     }
-    if (statusSpan) statusSpan.innerText = '🤖 Guru is speaking...';
+    if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
   } else {
     if (video) {
       video.pause();
@@ -785,7 +794,6 @@ function showGuruVideoMode(showVideo) {
 }
 
 function toggleGuruMic() {
-  console.log("toggleGuruMic called");
   if (guruMicActive) {
     if (guruMicRecognition) guruMicRecognition.stop();
     guruMicActive = false;
@@ -795,12 +803,10 @@ function toggleGuruMic() {
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Voice not supported in this browser'); return; }
-  
   guruMicRecognition = new SR();
   guruMicRecognition.lang = 'hi-IN';
   guruMicRecognition.continuous = false;
   guruMicRecognition.interimResults = false;
-  
   guruMicRecognition.onstart = () => {
     guruMicActive = true;
     const btn = document.getElementById('guruMicBtn');
@@ -808,14 +814,12 @@ function toggleGuruMic() {
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Listening...';
   };
-  
   guruMicRecognition.onresult = (e) => {
     const text = e.results[0][0].transcript;
     document.getElementById('guruInput').value = text;
     if (guruMicRecognition) guruMicRecognition.stop();
     setTimeout(() => sendGuruWithVideo(), 100);
   };
-  
   guruMicRecognition.onerror = () => {
     guruMicActive = false;
     const btn = document.getElementById('guruMicBtn');
@@ -823,22 +827,8 @@ function toggleGuruMic() {
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   guruMicRecognition.start();
 }
-
-// Enter key for guru input
-document.addEventListener('DOMContentLoaded', () => {
-  const guruInput = document.getElementById('guruInput');
-  if (guruInput) {
-    guruInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendGuruWithVideo();
-      }
-    });
-  }
-});
 
 // ==================== IDEAL AVATAR MODE ====================
 let AvatarHistory = [];
@@ -850,14 +840,10 @@ async function sendAvatarWithVideo() {
   const input = document.getElementById('avatarInput');
   const question = input.value.trim();
   if (!question) return;
-
   input.value = '';
-  
   showVideoMode(true);
-  
   const statusSpan = document.getElementById('avatarStatusText');
   if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
-
   try {
     const res = await fetch(`${API}/gemini/chat`, {
       method: 'POST',
@@ -871,13 +857,10 @@ async function sendAvatarWithVideo() {
     });
     const data = await res.json();
     const reply = data.reply || "My dear student, please try again.";
-
     AvatarHistory.push({ role: "user", content: question });
     AvatarHistory.push({ role: "assistant", content: reply });
     if (AvatarHistory.length > 20) AvatarHistory = AvatarHistory.slice(-20);
-
     speakWithVideo(reply);
-
   } catch (e) {
     console.error(e);
     speakWithVideo("My dear student, there's a connection issue. Please try again.");
@@ -886,26 +869,21 @@ async function sendAvatarWithVideo() {
 
 function speakWithVideo(text) {
   if (!('speechSynthesis' in window)) return;
-  
   window.speechSynthesis.cancel();
-  
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'hi-IN';
   utterance.rate = 0.9;
   utterance.pitch = 1.0;
-  
   utterance.onend = () => {
     showVideoMode(false);
     const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   utterance.onerror = () => {
     showVideoMode(false);
     const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   window.speechSynthesis.speak(utterance);
 }
 
@@ -913,7 +891,6 @@ function showVideoMode(showVideo) {
   const staticImg = document.getElementById('teacherStatic');
   const video = document.getElementById('teacherVideo');
   const statusSpan = document.getElementById('avatarStatusText');
-  
   if (showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
@@ -921,7 +898,7 @@ function showVideoMode(showVideo) {
       video.currentTime = 0;
       video.play();
     }
-    if (statusSpan) statusSpan.innerText = '🤖 Avatar is speaking...';
+    if (statusSpan) statusSpan.innerText = ' Avatar is speaking...';
   } else {
     if (video) {
       video.pause();
@@ -943,12 +920,10 @@ function toggleAvatarMic() {
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Voice not supported'); return; }
-  
   AvatarMicRecognition = new SR();
   AvatarMicRecognition.lang = 'hi-IN';
   AvatarMicRecognition.continuous = false;
   AvatarMicRecognition.interimResults = false;
-  
   AvatarMicRecognition.onstart = () => {
     AvatarMicActive = true;
     const btn = document.getElementById('avatarMicBtn');
@@ -956,14 +931,12 @@ function toggleAvatarMic() {
     const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Listening...';
   };
-  
   AvatarMicRecognition.onresult = (e) => {
     const text = e.results[0][0].transcript;
     document.getElementById('avatarInput').value = text;
     AvatarMicRecognition.stop();
     setTimeout(() => sendAvatarWithVideo(), 100);
   };
-  
   AvatarMicRecognition.onerror = () => {
     AvatarMicActive = false;
     const btn = document.getElementById('avatarMicBtn');
@@ -971,21 +944,7 @@ function toggleAvatarMic() {
     const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
-  
   AvatarMicRecognition.start();
 }
-
-// Enter key for Ideal Avatar input
-document.addEventListener('DOMContentLoaded', () => {
-  const avatarInput = document.getElementById('avatarInput');
-  if (avatarInput) {
-    avatarInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendAvatarWithVideo();
-      }
-    });
-  }
-});
 
 window.onload = init;

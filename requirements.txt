@@ -1,6 +1,6 @@
-PyPDF2
-pdfplumber
-pillow
+PyPDF2>=3.0.1
+pdfplumber>=0.11.0
+pillow>=10.0.0
 pytesseract
 flask==3.0.3
 flask-cors==4.0.1
