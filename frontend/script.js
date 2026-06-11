@@ -572,33 +572,6 @@ async function sendChat() {
   }
 }
 
-  if (!originalMessage) return;
-  const fixedMessage = fixSpacing(originalMessage);
-  input.value = "";
-  addUserMessage(originalMessage);
-
-  let searchMsgId = null;
-  if (needsWebSearch(originalMessage)) { searchMsgId = addBotMessageWithId("🔍 Searching the web for latest information..."); }
-
-  const typing = addTyping();
-  const langInstruction = `IMPORTANT: Reply strictly in the same language the user used. If user wrote in English, reply in English only. If user wrote in Hindi, reply in Hindi only. Do not mix languages.\n\nUser message: `;
-
-  try {
-    const res = await fetch(`${API}/gemini/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: langInstruction + fixedMessage, history: chatHistory, username: currentUser }) });
-    const data = await res.json();
-    if (searchMsgId) removeMessageById(searchMsgId);
-    typing.remove();
-    if (data.error === "LIMIT_REACHED") { showLimitReached(); return; }
-    if (!data.reply) { addBotMessage("No response received. Please try again."); return; }
-    addBotMessage(data.reply);
-    chatHistory.push({ role: "user", content: fixedMessage });
-    chatHistory.push({ role: "assistant", content: data.reply });
-    if (chatHistory.length > 40) chatHistory = chatHistory.slice(-40);
-    await saveChat(fixedMessage, data.reply);
-    await loadLimitStatus();
-  } catch (err) { if (searchMsgId) removeMessageById(searchMsgId); typing.remove(); addBotMessage("Could not connect to the server. Please check your connection."); console.error(err); 
-}
-
 async function saveChat(message, response) {
   try { await fetch(`${API}/save-chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser, session_id: sessionId, message, response }) }); } catch (e) { console.error("Failed to save chat:", e); }
 }
