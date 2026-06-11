@@ -577,6 +577,7 @@ def analyze_file():
 def translate():
     data = request.json
     try:
+        # Use new model for 22 languages
         res = requests.post(
             f"{SARVAM_BASE_URL}/translate",
             headers={"api-subscription-key": SARVAM_API_KEY, "Content-Type": "application/json"},
@@ -586,11 +587,19 @@ def translate():
                 "target_language_code": data.get("target"),
                 "speaker_gender": "Male",
                 "mode": "formal",
-                "model": "mayura:v1"
+                "model": "sarvam-translate:v1"  # 🔥 UPDATED: Supports 22 languages
             }
         )
         result = res.json()
-        return jsonify({"translated_text": result.get("translated_text", "")})
+        
+        # Better error handling
+        if "translated_text" in result:
+            return jsonify({"translated_text": result["translated_text"]})
+        elif "error" in result:
+            return jsonify({"error": result["error"]})
+        else:
+            return jsonify({"error": "Translation failed", "details": result})
+            
     except Exception as e:
         return jsonify({"error": str(e)})
 
@@ -599,6 +608,7 @@ def translate():
 def transliterate():
     data = request.json
     try:
+        # Sarvam transliterate API supports 22 languages natively
         res = requests.post(
             f"{SARVAM_BASE_URL}/transliterate",
             headers={"api-subscription-key": SARVAM_API_KEY, "Content-Type": "application/json"},
@@ -609,7 +619,15 @@ def transliterate():
             }
         )
         result = res.json()
-        return jsonify({"transliterated_text": result.get("transliterated_text", "")})
+        
+        # Better error handling
+        if "transliterated_text" in result:
+            return jsonify({"transliterated_text": result["transliterated_text"]})
+        elif "error" in result:
+            return jsonify({"error": result["error"]})
+        else:
+            return jsonify({"error": "Transliteration failed", "details": result})
+            
     except Exception as e:
         return jsonify({"error": str(e)})
 
