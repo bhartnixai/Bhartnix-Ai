@@ -630,6 +630,66 @@ def transliterate():
             
     except Exception as e:
         return jsonify({"error": str(e)})
+    
+# ====== SARVAM 105B CHAT (Direct for Bhojpuri & Indian Languages) ======
+@app.route("/api/sarvam/chat", methods=["POST"])
+def sarvam_chat():
+    data = request.json
+    message = data.get("message", "")
+    username = data.get("username", "")
+    history = data.get("history", [])
+    
+    # Check limit
+    limited, total = check_limit(username)
+    if limited:
+        return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
+    
+    # Convert history to OpenAI format
+    messages = []
+    system_prompt = {
+        "role": "system", 
+        "content": """Aap BHARTNIX AI hain. Aap BHOJPURI, HINDI, ENGLISH aur bhi 22+ Indian languages mein baat kar sakte hain.
+
+Jab user Bhojpuri bole, toh Bhojpuri mein jawab dein. Examples:
+- User: "प्रणाम, तोहार नांव का ह?" → AI: "प्रणाम! हमर नांव BHARTNIX AI हई। हम तोहर का सहायता कर सकी हईं?"
+- User: "का हाल बा?" → AI: "बढ़िया बा, तहान सुनाव?"
+
+Jab user Hindi bole → Hindi mein jawab. English bole → English mein.
+Friendly, helpful, aur short jawab dein (2-4 line)."""
+    }
+    messages.append(system_prompt)
+    
+    for h in history:
+        if isinstance(h, dict) and "role" in h and "content" in h:
+            messages.append({"role": h["role"], "content": h["content"]})
+    messages.append({"role": "user", "content": message})
+    
+    try:
+        response = requests.post(
+            "https://api.sarvam.ai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {SARVAM_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "sarvam-105b",
+                "messages": messages,
+                "temperature": 0.7,
+                "max_tokens": 1024
+            },
+            timeout=60
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            reply = result["choices"][0]["message"]["content"]
+            return jsonify({"reply": reply})
+        else:
+            error_msg = response.json().get("error", {}).get("message", "Unknown error")
+            return jsonify({"error": f"Sarvam API error: {error_msg}"})
+            
+    except Exception as e:
+        return jsonify({"error": str(e)})
 
 # ====== ADMIN ======
 @app.route("/api/admin/stats")

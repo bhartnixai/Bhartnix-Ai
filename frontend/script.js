@@ -18,6 +18,7 @@ let currentGeneratedImage = null;
 const LANGS = {
     // ===== SARVAM 22 INDIAN LANGUAGES =====
     "hi-IN": "हिन्दी (Hindi)",
+    "bho-IN": "भोजपुरी (Bhojpuri)",
     "bn-IN": "বাংলা (Bengali)",
     "te-IN": "తెలుగు (Telugu)",
     "mr-IN": "मराठी (Marathi)",
@@ -460,6 +461,16 @@ async function generateImageAndShow(prompt) {
   } catch (e) { typing.remove(); addBotMessage("Image server error: " + e.message); console.error(e); }
 }
 
+// Detect Bhojpuri language
+function detectBhojpuri(text) {
+    const bhojpuriWords = ['बा', 'ह', 'कइसे', 'तोहार', 'हमर', 'नइखे', 'जाइब', 'प्रणाम', 'का', 'रहल', 'बा?', 'हई', 'सकी', 'हईं', 'का हाल'];
+    let score = 0;
+    for (let word of bhojpuriWords) {
+        if (text.includes(word)) score++;
+    }
+    return score >= 2;
+}
+
 async function sendChat() {
   const input = document.getElementById("chatInput");
   const originalMessage = input.value.trim();
@@ -505,6 +516,67 @@ async function sendChat() {
   input.value = "";
   addUserMessage(originalMessage);
 
+  // Detect Bhojpuri language
+  const isBhojpuri = detectBhojpuri(fixedMessage);
+
+  let searchMsgId = null;
+  if (needsWebSearch(originalMessage) && !isBhojpuri) { 
+    searchMsgId = addBotMessageWithId("🔍 Searching the web for latest information..."); 
+  }
+
+  const typing = addTyping();
+  const langInstruction = `IMPORTANT: Reply strictly in the same language the user used. If user wrote in Bhojpuri, reply in Bhojpuri only. If Hindi, reply in Hindi. If English, reply in English. Do not mix languages.\n\nUser message: `;
+
+  try {
+    let res;
+    if (isBhojpuri) {
+      // Use Sarvam 105B for Bhojpuri
+      res = await fetch(`/api/sarvam/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: langInstruction + fixedMessage,
+          history: chatHistory,
+          username: currentUser
+        })
+      });
+    } else {
+      // Use existing Groq endpoint for other languages
+      res = await fetch(`${API}/gemini/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          message: langInstruction + fixedMessage, 
+          history: chatHistory, 
+          username: currentUser 
+        })
+      });
+    }
+    
+    const data = await res.json();
+    if (searchMsgId) removeMessageById(searchMsgId);
+    typing.remove();
+    if (data.error === "LIMIT_REACHED") { showLimitReached(); return; }
+    if (!data.reply) { addBotMessage("No response received. Please try again."); return; }
+    addBotMessage(data.reply);
+    chatHistory.push({ role: "user", content: fixedMessage });
+    chatHistory.push({ role: "assistant", content: data.reply });
+    if (chatHistory.length > 40) chatHistory = chatHistory.slice(-40);
+    await saveChat(fixedMessage, data.reply);
+    await loadLimitStatus();
+  } catch (err) { 
+    if (searchMsgId) removeMessageById(searchMsgId); 
+    typing.remove(); 
+    addBotMessage("Could not connect to the server. Please check your connection."); 
+    console.error(err); 
+  }
+}
+
+  if (!originalMessage) return;
+  const fixedMessage = fixSpacing(originalMessage);
+  input.value = "";
+  addUserMessage(originalMessage);
+
   let searchMsgId = null;
   if (needsWebSearch(originalMessage)) { searchMsgId = addBotMessageWithId("🔍 Searching the web for latest information..."); }
 
@@ -524,7 +596,7 @@ async function sendChat() {
     if (chatHistory.length > 40) chatHistory = chatHistory.slice(-40);
     await saveChat(fixedMessage, data.reply);
     await loadLimitStatus();
-  } catch (err) { if (searchMsgId) removeMessageById(searchMsgId); typing.remove(); addBotMessage("Could not connect to the server. Please check your connection."); console.error(err); }
+  } catch (err) { if (searchMsgId) removeMessageById(searchMsgId); typing.remove(); addBotMessage("Could not connect to the server. Please check your connection."); console.error(err); 
 }
 
 async function saveChat(message, response) {
