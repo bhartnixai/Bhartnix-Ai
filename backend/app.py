@@ -203,6 +203,10 @@ def call_groq(messages_list, max_tokens=1024):
         return None, str(e)
 
 # ====== FRONTEND SERVE ======
+@app.route("/privacy")
+def privacy_policy():
+    return send_from_directory(FRONTEND_DIR, 'privacy.html')
+
 @app.route("/")
 def landing():
     return send_from_directory(FRONTEND_DIR, 'land-ing.html')
