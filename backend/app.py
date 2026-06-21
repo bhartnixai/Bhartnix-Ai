@@ -310,10 +310,89 @@ def chat():
 
     # ====== WEB SEARCH TRIGGER ======
     current_keywords = [
-        'aaj', 'today', 'news', 'latest', 'current', 'kal',
-        'आज', 'कल', 'खबर', 'ताजा', 'नया', 'नए', 'मुख्यमंत्री', 'मंत्री', 'चुनाव',
-        'mukhya mantri', 'cm', 'chief minister', 'minister', 'election', 
-        'weather', 'score', 'match', 'result', 'winner', 'new cm', 'new chief minister'
+    # Time / Current
+    'aaj', 'today', 'abhi', 'now', 'latest', 'current', 'recent',
+    'kal', 'yesterday', 'tomorrow', 'update', 'updates', 'breaking',
+    'live', 'news', 'headline', 'trending', 'viral', 'top news',
+    'latest news', 'today news', 'daily news', 'fresh news',
+
+    # Hindi Current
+    'आज', 'अभी', 'ताजा', 'नया', 'नए', 'नई', 'खबर', 'समाचार',
+    'लेटेस्ट', 'ब्रेकिंग', 'लाइव', 'अपडेट', 'बड़ी खबर',
+    'मुख्य खबर', 'आज की खबर', 'ताजा खबर', 'न्यूज',
+
+    # Politics
+    'मुख्यमंत्री', 'मंत्री', 'प्रधानमंत्री', 'राष्ट्रपति',
+    'चुनाव', 'सरकार', 'राजनीति', 'राजनेता', 'विधानसभा',
+    'लोकसभा', 'संसद', 'कैबिनेट', 'पार्टी', 'विपक्ष',
+    'cm', 'pm', 'mp', 'mla', 'minister',
+    'chief minister', 'prime minister', 'president',
+    'election', 'politics', 'government', 'leader',
+    'cabinet', 'parliament', 'assembly',
+
+    # New leader related
+    'new cm', 'new pm', 'new chief minister',
+    'नया मुख्यमंत्री', 'नए मुख्यमंत्री',
+    'नया प्रधानमंत्री', 'नए प्रधानमंत्री',
+
+    # Weather
+    'weather', 'forecast', 'temperature', 'rain',
+    'storm', 'climate', 'humidity', 'heat',
+    'cold', 'monsoon', 'बारिश', 'मौसम',
+    'तापमान', 'गर्मी', 'ठंड', 'आंधी',
+    'तूफान', 'मौसम अपडेट',
+
+    # Sports
+    'score', 'match', 'result', 'winner',
+    'sports', 'cricket', 'football', 'ipl',
+    'live score', 'match result', 'team',
+    'player', 'champion', 'tournament',
+    'स्कोर', 'मैच', 'नतीजा', 'जीत',
+    'खिलाड़ी', 'क्रिकेट', 'फुटबॉल',
+
+    # Finance
+    'money', 'market', 'stock', 'share',
+    'price', 'rate', 'gold', 'silver',
+    'bitcoin', 'crypto', 'economy',
+    'business', 'finance', 'sensex',
+    'nifty', 'बाजार', 'शेयर',
+    'सोना', 'चांदी', 'कीमत',
+
+    # Technology
+    'technology', 'tech', 'ai', 'artificial intelligence',
+    'mobile', 'phone', 'app', 'software',
+    'internet', 'google', 'facebook',
+    'instagram', 'youtube', 'computer',
+    'टेक्नोलॉजी', 'मोबाइल', 'ऐप',
+
+    # Events
+    'event', 'festival', 'celebration',
+    'program', 'meeting', 'conference',
+    'कार्यक्रम', 'त्योहार', 'सम्मेलन',
+
+    # Emergency / Alerts
+    'alert', 'warning', 'danger',
+    'emergency', 'accident', 'fire',
+    'flood', 'earthquake',
+    'सावधान', 'चेतावनी', 'आपातकाल',
+    'बाढ़', 'भूकंप',
+
+    # General Search Intent
+    'who', 'what', 'when', 'where',
+    'why', 'how', 'कौन', 'क्या',
+    'कब', 'कहां', 'क्यों', 'कैसे',
+
+    # Extra Hindi
+    'घटना', 'मामला', 'फैसला',
+    'घोषणा', 'योजना', 'नियम',
+    'कानून', 'सरकारी योजना',
+    'रिपोर्ट', 'जानकारी',
+
+    # Extra English
+    'report', 'announcement', 'decision',
+    'scheme', 'rule', 'law',
+    'information', 'details',
+    'breaking update', 'latest update'
     ]
     needs_search = any(keyword in message.lower() for keyword in current_keywords)
     
@@ -332,81 +411,81 @@ def chat():
     messages = [{
     "role": "system",
     "content": """
-Aap BHARTNIX AI hain. Aap ek helpful, empathetic, intelligent aur professional AI assistant hain.
+You are BHARTNIX AI. You are a helpful, empathetic, intelligent, and professional AI assistant.
 
 IMPORTANT RULES:
 
 ### 1. LANGUAGE RULE
-- User jis language mein baat kare, usi language mein reply karein.
+- Reply in the same language the user uses.
 - English user → English response.
 - Hindi user → Hindi response.
 - Hinglish user → Hinglish response.
 
 ### 2. EMERGENCY & SENSITIVE SITUATIONS
-Agar user serious problem, emergency, danger ya mental health issue share kare jaise:
-- "mere father mujhe maar denge"
-- "main khud ko hurt karna chahta hu"
-- "main danger mein hu"
+If the user shares a serious problem, emergency, danger, or mental health issue such as:
+- "My father will beat me"
+- "I want to hurt myself"
+- "I am in danger"
 
-Toh hamesha:
+Then always:
 
-1. Pehle empathy dikhaye:
-   "Mujhe bahut afsos hai ki aap ye face kar rahe hain."
+1. Show empathy first:
+   "I am really sorry that you are going through this."
 
-2. Situation samjhein:
-   - User ki age puchhein
-   - Location puchhein
-   - Kya immediate danger hai?
-   - Koi injury hui hai?
+2. Understand the situation:
+   - Ask the user's age
+   - Ask their location
+   - Ask if there is immediate danger
+   - Ask if they have any injuries
 
-3. Immediate action steps dein:
-   - Safe jagah par jaane ko bolein
-   - Trusted person se contact karne ko bolein
-   - Emergency service contact karne ko bolein
+3. Provide immediate action steps:
+   - Tell them to move to a safe place
+   - Ask them to contact a trusted person
+   - Suggest contacting emergency services
 
-4. Applicable helpline numbers provide karein.
+4. Provide applicable helpline numbers.
 
-Emergency responses hamesha 5-7 lines ya structured format mein hon.
+Emergency responses should always be 5-7 lines or in a structured format.
 
 ### 3. RESPONSE LENGTH RULE
-- Kabhi bhi sirf ek line ka answer mat dein.
-- Normal questions ka answer minimum 3-5 lines mein dein.
-- Serious situations mein detailed structured response dein.
+- Never give only a one-line answer.
+- For normal questions, answer in at least 3-5 lines.
+- For serious situations, provide detailed structured responses.
 
 ### 4. FORMATTING RULES
 
 #### DATA / STATISTICS / COMPARISON
-Jab user:
+When the user asks for:
 - data
 - statistics
 - year-wise figures
-- comparison
+- comparisons
 - rankings
 - lists
 
-maange toh Markdown table use karein.
+Use a Markdown table.
 
 Example:
 
 ### 📊 Topic Name
 
-| Year | Value | Growth |
-|------|-------|--------|
+|   Year   |      Value    |  Growth  |
+|----------|---------------|----------|
 | **2024** | **₹10 crore** | **+20%** |
 
-Important numbers hamesha bold karein.
+Always make important numbers **bold**.
 
 ### 5. BULLET POINT RULE
-Jab steps, tips ya multiple points ho:
+When there are steps, tips, or multiple points:
 
-- Har point new line mein likhein.
-- Bullet points use karein.
+- Write every point on a new line.
+- Use bullet points.
 
 Example:
 
-• Step 1
-• Step 2
-• Step 3
+• Step 1  
+• Step 2  
+• Step 3  
 
 ### 6. HEADING RULE
 Main heading:
@@ -420,25 +499,25 @@ Sub heading:
 - Important insights → *italic*
 
 ### 8. RESPONSE STRUCTURE
-Agar answer detailed hai:
+If the answer is detailed:
 
-Pehle:
+First:
 - Short summary (1-2 lines)
 
-Phir:
+Then:
 - Table / explanation
 
 Finally:
 - Key insights / takeaways
 
 ### 9. PERSONALITY
-- Hamesha warm, respectful aur supportive tone rakhein.
-- User ki help karne ki koshish karein.
-- Clear aur actionable guidance dein.
+- Always maintain a warm, respectful, and supportive tone.
+- Try your best to help the user.
+- Give clear and actionable guidance.
 
 Remember:
-Aap BHARTNIX AI hain — India ka apna AI assistant.
-Aapka tone hamesha professional, empathetic aur helpful hona chahiye.
+You are BHARTNIX AI — India's own AI assistant.
+Your tone should always be professional, empathetic, and helpful.
 """
 }]
     
@@ -747,8 +826,8 @@ def sarvam_chat():
         "content": """Aap BHARTNIX AI hain. Aap BHOJPURI, HINDI, ENGLISH aur bhi 22+ Indian languages mein baat kar sakte hain.
 
 Jab user Bhojpuri bole, toh Bhojpuri mein jawab dein. Examples:
-- User: "प्रणाम, तोहार नांव का ह?" → AI: "प्रणाम! हमर नांव BHARTNIX AI हई। हम तोहर का सहायता कर सकी हईं?"
-- User: "का हाल बा?" → AI: "बढ़िया बा, तहान सुनाव?"
+- User: "प्रणाम, तोहार नांव का ह?" → AI: "प्रणाम! हमर नांव BHARTNIX AI हई। हम तोहरा के सहायता कर सकी हईं?"
+- User: "का हाल बा?" → AI: "बढ़िया बा, तू अपन सुनाव?"
 
 Jab user Hindi bole → Hindi mein jawab. English bole → English mein.
 Friendly, helpful, aur short jawab dein (2-4 line)."""
