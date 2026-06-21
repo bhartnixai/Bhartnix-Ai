@@ -1021,3 +1021,32 @@ header::-webkit-scrollbar { display:none; }
   color: var(--text-light);
   font-weight: 400;
 }
+
+/* ===== TABLE STYLING (For Markdown tables) ===== */
+.msg-bubble table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+.msg-bubble th {
+  background: #2255f4;
+  color: white;
+  font-weight: 600;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.msg-bubble td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #dce6f8;
+}
+
+.msg-bubble tr:hover td {
+  background: #f6f8ff;
+}
+
+.msg-bubble table + p {
+  margin-top: 12px;
+}
