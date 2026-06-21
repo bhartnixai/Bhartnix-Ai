@@ -551,6 +551,7 @@ header::-webkit-scrollbar { display:none; }
   background: var(--surface);
 }
 
+/* Input row textarea - auto-resize */
 .input-row textarea {
   flex: 1;
   background: transparent;
@@ -559,10 +560,12 @@ header::-webkit-scrollbar { display:none; }
   font-family: var(--font-main);
   font-size: 0.86rem;
   padding: 8px 0;
-  resize: none;
+  resize: none;           /* 🔥 Auto-resize ke liye resize: none rakho */
   outline: none;
-  max-height: 110px;
+  max-height: 150px;      /* 🔥 Max height increase karo */
+  min-height: 24px;       /* 🔥 Minimum height */
   line-height: 1.5;
+  overflow-y: auto;       /* 🔥 Scroll tab aana chahiye agar overflow ho */
 }
 .input-row textarea::placeholder { color: var(--text-light); }
 

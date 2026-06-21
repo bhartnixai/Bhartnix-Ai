@@ -81,28 +81,35 @@
     <div id="panel-chat" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
       <div class="messages" id="messages"></div>
 
-      <div class="input-area">
-        <div id="attachPreview" style="display:none; align-items:center; gap:8px; padding:5px 14px;
-          background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:30px;
-          font-size:0.74rem; font-weight:500; color:var(--accent); width:fit-content; margin-bottom:10px;"></div>
+<div class="input-area">
+  <!-- Attach Preview -->
+  <div id="attachPreview" style="display:none; align-items:center; gap:8px; padding:5px 14px;
+    background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:30px;
+    font-size:0.74rem; font-weight:500; color:var(--accent); width:fit-content; margin-bottom:10px;">
+  </div>
 
-        <div class="input-row">
-          <div class="plus-wrapper">
-            <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
-            <div class="plus-menu" id="plusMenu">
-              <button onclick="triggerFileUpload()">PDF / File / Image</button>
-            </div>
-          </div>
-
-          <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
-
-          <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
-          <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
-          <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
-            style="display:none" onchange="handleFileUpload(event)">
-        </div>
+  <!-- Input Row -->
+  <div class="input-row">
+    <div class="plus-wrapper">
+      <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+      <div class="plus-menu" id="plusMenu">
+        <button onclick="triggerFileUpload()">PDF / File / Image</button>
       </div>
     </div>
+
+    <textarea id="chatInput" placeholder="Type here" rows="1"></textarea>
+
+    <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
+    <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+    <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
+      style="display:none" onchange="handleFileUpload(event)">
+  </div>
+
+  <!-- 🔥 DISCLAIMER - ChatGPT style (SIRF EK BAAR, SAHI JAGAH) -->
+  <div style="text-align:center; font-size:0.65rem; color:var(--text-muted); margin-top:8px; opacity:0.6;">
+    BHARTNIX is AI and can make mistakes.
+  </div>
+</div>
 
     <!-- TRANSLATE PANEL (Updated with 22 languages) -->
     <div id="panel-translate" class="panel hidden">

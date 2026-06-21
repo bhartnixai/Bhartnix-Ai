@@ -177,6 +177,15 @@ function init() {
       }
     });
   }
+
+  // ===== 🔥 NEW: AUTO-RESIZE TEXTAREA =====
+  const chatInput = document.getElementById("chatInput");
+  if (chatInput) {
+    chatInput.addEventListener("input", function() {
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 150) + "px";
+    });
+  }
 }
 
 function toggleSidebar() {
