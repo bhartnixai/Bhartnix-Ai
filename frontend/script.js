@@ -418,27 +418,34 @@ function switchMode(mode) {
   const activeBtn = document.getElementById(`btn-${mode}`);
   if (activeBtn) activeBtn.classList.add("active");
 
-  const chatPanel = document.getElementById("panel-chat");
-  if (chatPanel) chatPanel.style.display = mode === "chat" ? "flex" : "none";
-
-  ["panel-translate", "panel-transliterate", "panel-image", "panel-guru", "panel-idealavatar"].forEach(p => {
-    const el = document.getElementById(p);
-    if (el) el.classList.add("hidden");
+  // Sab panels ko hide karo
+  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru", "panel-idealavatar"];
+  allPanels.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
   });
 
-  if (mode !== "chat") {
+  // Sirf selected panel ko show karo
+  if (mode === "chat") {
+    const chatPanel = document.getElementById("panel-chat");
+    if (chatPanel) chatPanel.style.display = "flex";
+  } else {
     const target = document.getElementById(`panel-${mode}`);
-    if (target) target.classList.remove("hidden");
+    if (target) target.style.display = "flex";
   }
 
+  // Sidebar visibility
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
   if (mode === "image") {
     if (sidebar) sidebar.style.display = "none";
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
-    if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) sidebar.style.display = "flex";
-    else if (sidebar && window.innerWidth <= 700) sidebar.style.display = "flex";
+    if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) {
+      sidebar.style.display = "flex";
+    } else if (sidebar && window.innerWidth <= 700) {
+      sidebar.style.display = "flex";
+    }
     if (mainContainer) mainContainer.style.gap = "1px";
     if (mode === "guru") {
       const guruInput = document.getElementById('guruInput');
