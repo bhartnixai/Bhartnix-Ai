@@ -703,7 +703,7 @@ header::-webkit-scrollbar { display:none; }
    ============================================================ */
 .panel {
   padding: 22px 18px;
-  display: flex;
+  display: none;  /* 🔥 FLEX se NONE karo */
   flex-direction: column;
   gap: 14px;
   height: 100%;
