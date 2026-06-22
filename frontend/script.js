@@ -422,16 +422,25 @@ function switchMode(mode) {
   const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru", "panel-idealavatar"];
   allPanels.forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = "none";
+    if (el) {
+      el.style.display = "none";
+      el.classList.add("hidden");
+    }
   });
 
   // Sirf selected panel ko show karo
   if (mode === "chat") {
     const chatPanel = document.getElementById("panel-chat");
-    if (chatPanel) chatPanel.style.display = "flex";
+    if (chatPanel) {
+      chatPanel.style.display = "flex";
+      chatPanel.classList.remove("hidden");
+    }
   } else {
     const target = document.getElementById(`panel-${mode}`);
-    if (target) target.style.display = "flex";
+    if (target) {
+      target.style.display = "flex";
+      target.classList.remove("hidden");
+    }
   }
 
   // Sidebar visibility
