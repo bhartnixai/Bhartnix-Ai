@@ -419,12 +419,12 @@ function switchMode(mode) {
   if (activeBtn) activeBtn.classList.add("active");
 
   // Sab panels ko hide karo
-  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru"];
+  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru", "panel-idealavatar"];
   allPanels.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.style.display = "none";
-      el.classList.remove("hidden");  // 🔥 hidden class hatao
+      el.classList.add("hidden");
     }
   });
 
@@ -459,6 +459,10 @@ function switchMode(mode) {
     if (mode === "guru") {
       const guruInput = document.getElementById('guruInput');
       if (guruInput) setTimeout(() => guruInput.focus(), 100);
+    }
+    if (mode === "idealavatar") {
+      const avatarInput = document.getElementById('avatarInput');
+      if (avatarInput) setTimeout(() => avatarInput.focus(), 100);
     }
   }
 }
