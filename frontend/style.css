@@ -190,6 +190,9 @@ header::-webkit-scrollbar { display:none; }
 /* ============================================================
    SIDEBAR
    ============================================================ */
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
 .sidebar {
   width: 248px;
   background: var(--surface);
@@ -198,14 +201,13 @@ header::-webkit-scrollbar { display:none; }
   padding: 12px 10px;
   overflow-y: auto;
   flex-shrink: 0;
-  .sidebar {
-  transition: left 0.25s cubic-bezier(0.4,0,0.2,1);
+  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   gap: 6px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   box-shadow: none;
 }
-.sidebar.hidden-sidebar { display:none !important; }
+.sidebar.hidden-sidebar { display: none !important; }
 
 .sidebar-section {
   background: var(--surface2);
