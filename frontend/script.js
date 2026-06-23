@@ -77,6 +77,7 @@ function hideWelcomeMessage() {
 }
 
 function fixSpacing(text) {
+  // Sirf extra spaces collapse karo, new lines ko preserve karo
   return text.replace(/[ \t]{2,}/g, ' ').trim();
 }
 
@@ -178,7 +179,7 @@ function init() {
     });
   }
 
-  // ===== 🔥 NEW: AUTO-RESIZE TEXTAREA =====
+  // AUTO-RESIZE TEXTAREA
   const chatInput = document.getElementById("chatInput");
   if (chatInput) {
     chatInput.addEventListener("input", function() {
@@ -419,12 +420,12 @@ function switchMode(mode) {
   if (activeBtn) activeBtn.classList.add("active");
 
   // Sab panels ko hide karo
-  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru", "panel-idealavatar"];
+  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru"];
   allPanels.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.style.display = "none";
-      el.classList.add("hidden");
+      el.classList.remove("hidden");
     }
   });
 
@@ -460,10 +461,6 @@ function switchMode(mode) {
       const guruInput = document.getElementById('guruInput');
       if (guruInput) setTimeout(() => guruInput.focus(), 100);
     }
-    if (mode === "idealavatar") {
-      const avatarInput = document.getElementById('avatarInput');
-      if (avatarInput) setTimeout(() => avatarInput.focus(), 100);
-    }
   }
 }
 
@@ -498,7 +495,7 @@ function detectBhojpuri(text) {
 
 async function sendChat() {
   const input = document.getElementById("chatInput");
-  const originalMessage = input.value.trim();
+  const originalMessage = input.value; // .trim() hatao — new lines preserve karne ke liye
   hideWelcomeMessage();
 
   if (attachedFile) {
@@ -532,13 +529,22 @@ async function sendChat() {
       } else { addBotMessage("File could not be analyzed. Please try again."); }
       removeAttach();
       input.value = "";
+      input.style.height = "auto";
       return;
-    } catch (err) { typing.remove(); sendBtn.disabled = false; addBotMessage("File analysis server error: " + err.message); console.error(err); input.value = ""; removeAttach(); return; }
+    } catch (err) { typing.remove(); sendBtn.disabled = false; addBotMessage("File analysis server error: " + err.message); console.error(err); input.value = ""; input.style.height = "auto"; removeAttach(); return; }
   }
 
-  if (!originalMessage) return;
-  const fixedMessage = fixSpacing(originalMessage);
+  // 🔥 FIX: Trim only, preserve new lines
+  if (!originalMessage.trim()) return;
+  
+  // Sirf extra spaces collapse karo, new lines ko preserve karo
+  let fixedMessage = originalMessage.replace(/[ \t]{2,}/g, ' ').trim();
+  
+  // Reset input
   input.value = "";
+  input.style.height = "auto";
+  
+  // Show user message with original formatting (new lines preserved)
   addUserMessage(originalMessage);
 
   // Detect Bhojpuri language
