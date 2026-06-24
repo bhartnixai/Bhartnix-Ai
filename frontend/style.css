@@ -428,15 +428,47 @@ header::-webkit-scrollbar { display:none; }
 }
 .message.user { flex-direction:row-reverse; }
 
-/* Message Bubbles */
+/* ===== MESSAGE BUBBLES — ChatGPT STYLE ===== */
 .msg-bubble {
-  max-width: 72%;
   padding: 11px 16px;
   font-size: 0.875rem;
   line-height: 1.65;
   border-radius: 20px;
   word-break: break-word;
   transition: var(--t);
+  max-width: 85%;  /* Mobile default */
+}
+
+/* Desktop — thoda gap */
+@media (min-width: 701px) {
+  .msg-bubble {
+    max-width: 65%;
+  }
+  
+  /* User messages ko right side se thoda space */
+  .message.user .msg-bubble {
+    margin-right: 20px;
+  }
+  
+  /* Bot messages ko left side se thoda space */
+  .message.bot .msg-bubble {
+    margin-left: 20px;
+  }
+}
+
+/* Mobile — full width, side se chipka */
+@media (max-width: 700px) {
+  .msg-bubble {
+    max-width: 88%;
+  }
+  
+  .message.user .msg-bubble {
+    margin-right: 8px;
+  }
+  
+  .message.bot .msg-bubble {
+    margin-left: 8px;
+  }
 }
 /* ChatGPT-Style Bot Message - No border, clean text */
 .message.bot .msg-bubble {
@@ -511,6 +543,20 @@ header::-webkit-scrollbar { display:none; }
   flex-shrink: 0;
   border-bottom-left-radius: var(--radius);
   border-bottom-right-radius: var(--radius);
+}
+
+/* 🔥 Desktop — input area ko thoda gap do (messages ke match) */
+@media (min-width: 701px) {
+  .input-area {
+    padding: 10px 40px 14px 40px;  /* Left-right gap increase */
+  }
+}
+
+/* 🔥 Mobile — side se chipka (default) */
+@media (max-width: 700px) {
+  .input-area {
+    padding: 10px 14px 14px 14px;  /* Chhota gap */
+  }
 }
 
 #attachPreview {
