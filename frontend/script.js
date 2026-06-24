@@ -444,21 +444,16 @@ function switchMode(mode) {
     }
   }
 
-  // 🔥 SIDEBAR VISIBILITY — ALWAYS SHOW (except image mode)
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
-  
+
   if (mode === "image") {
-    if (sidebar) sidebar.style.display = "none";
+    if (sidebar) sidebar.classList.add("hidden-sidebar");
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
-    // ✅ Reset inline style — CSS class handle karega
     if (sidebar) {
-      sidebar.style.display = "";  // inline style hatao
-      // Agar hidden-sidebar class hai toh usko respect karo
-      if (!sidebar.classList.contains('hidden-sidebar')) {
-        sidebar.style.display = "flex";
-      }
+      sidebar.style.display = "";
+      sidebar.classList.remove("hidden-sidebar");
     }
     if (mainContainer) mainContainer.style.gap = "1px";
     if (mode === "guru") {
