@@ -425,7 +425,7 @@ function switchMode(mode) {
     const el = document.getElementById(id);
     if (el) {
       el.style.display = "none";
-      el.classList.remove("hidden");
+      el.classList.add("hidden");
     }
   });
 
@@ -444,16 +444,21 @@ function switchMode(mode) {
     }
   }
 
+  // 🔥 SIDEBAR VISIBILITY — ALWAYS SHOW (except image mode)
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
-
+  
   if (mode === "image") {
-    if (sidebar) sidebar.classList.add("hidden-sidebar");
+    if (sidebar) sidebar.style.display = "none";
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
+    // ✅ Reset inline style — CSS class handle karega
     if (sidebar) {
-      sidebar.style.display = "";
-      sidebar.classList.remove("hidden-sidebar");
+      sidebar.style.display = "";  // inline style hatao
+      // Agar hidden-sidebar class hai toh usko respect karo
+      if (!sidebar.classList.contains('hidden-sidebar')) {
+        sidebar.style.display = "flex";
+      }
     }
     if (mainContainer) mainContainer.style.gap = "1px";
     if (mode === "guru") {
