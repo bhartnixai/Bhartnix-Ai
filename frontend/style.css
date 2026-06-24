@@ -123,6 +123,7 @@ header::-webkit-scrollbar { display:none; }
   white-space: nowrap;
   flex-shrink: 0;
   background: linear-gradient(135deg, var(--accent), #6366f1);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -324,6 +325,7 @@ header::-webkit-scrollbar { display:none; }
   font-size: 0.76rem !important;
   font-weight: 700 !important;
   background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6) !important;
+  background-clip: text;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
