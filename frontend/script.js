@@ -230,6 +230,7 @@ async function loadLimitStatus() {
       body: JSON.stringify({ username: currentUser })
     });
     const data = await res.json();
+    console.log("🔍 LoadLimit Data:", data);  // 🔥 YE LINE ADD KARO
     totalMessages = data.total_messages || 0;
     isPremium = data.is_premium || false;
     updateLimitBar(totalMessages, isPremium);
@@ -239,15 +240,23 @@ async function loadLimitStatus() {
 }
 
 function updateLimitBar(total, premium) {
+  console.log("🔍 updateLimitBar called with:", total, premium);  // 🔥 DEBUG LINE
+  
   const bar = document.getElementById("limitBar");
-  if (!bar) return;
+  if (!bar) {
+    console.error("❌ limitBar element not found in HTML!");
+    return;
+  }
+  
   if (premium) {
     bar.innerHTML = `<span style="color: #3dd68c;">⭐ Premium Account</span>`;
     return;
   }
+  
   const remaining = Math.max(0, FREE_LIMIT - total);
   const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+  
   bar.innerHTML = `
     <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
       ${remaining} messages remaining (${total}/${FREE_LIMIT})
