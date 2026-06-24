@@ -451,10 +451,8 @@ function switchMode(mode) {
     if (sidebar) sidebar.style.display = "none";
     if (mainContainer) mainContainer.style.gap = "0";
   } else {
-    if (sidebar && window.innerWidth > 700 && !sidebar.classList.contains('hidden-sidebar')) {
-      sidebar.style.display = "flex";
-    } else if (sidebar && window.innerWidth <= 700) {
-      sidebar.style.display = "flex";
+    if (sidebar) {
+      sidebar.style.display = ""; // inline style hata do, CSS handle karega
     }
     if (mainContainer) mainContainer.style.gap = "1px";
     if (mode === "guru") {
