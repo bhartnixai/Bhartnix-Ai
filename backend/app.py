@@ -643,11 +643,11 @@ Jai Hind! 🇮🇳
 # ====== SAVE CHAT ======
 @app.route("/api/save-chat", methods=["POST"])
 def save_chat():
-    data = request.json
-    username = data.get("username")
-    session_id = data.get("session_id", "default")
-    message = data.get("message", "")
-    response = data.get("response", "")
+    req_data = request.json
+    username = req_data.get("username")
+    session_id = req_data.get("session_id", "default")
+    message = req_data.get("message", "")
+    response = req_data.get("response", "")
 
     print(f"🔍 SAVE CHAT: username={username}")
 
@@ -660,9 +660,9 @@ def save_chat():
             f"{SUPABASE_URL}/rest/v1/users?username=eq.{username}&limit=1",
             headers=sb_headers()
         )
-        data = res.json()
-        if isinstance(data, list) and data:
-            user = data[0]
+        res_data = res.json()
+        if isinstance(res_data, list) and res_data:
+            user = res_data[0]
             print("✅ Found by username")
     except Exception as e:
         print(f"⚠️ Username search error: {e}")
@@ -674,9 +674,9 @@ def save_chat():
                 f"{SUPABASE_URL}/rest/v1/users?email=eq.{username}&limit=1",
                 headers=sb_headers()
             )
-            data = res.json()
-            if isinstance(data, list) and data:
-                user = data[0]
+            res_data = res.json()
+            if isinstance(res_data, list) and res_data:
+                user = res_data[0]
                 print("✅ Found by email")
         except Exception as e:
             print(f"⚠️ Email search error: {e}")
