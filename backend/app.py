@@ -72,13 +72,17 @@ def get_user_by_email(email):
 
 def get_user_by_username(username):
     try:
+        print(f"🔍 Looking for user: {username}")
         res = requests.get(
             f"{SUPABASE_URL}/rest/v1/users?username=eq.{username}&limit=1",
             headers=sb_headers()
         )
+        print(f"📡 Response status: {res.status_code}")
         data = res.json()
+        print(f"📦 User data: {data}")
         return data[0] if isinstance(data, list) and data else None
-    except:
+    except Exception as e:
+        print(f"❌ Error: {e}")
         return None
 
 def create_user(user_data):
@@ -645,9 +649,14 @@ def save_chat():
     message = data.get("message", "")
     response = data.get("response", "")
 
-    print(f"🔍 SAVE CHAT: username={username}, session_id={session_id}")  # DEBUG
+    print(f"🔍 SAVE CHAT: username={username}")
 
+    # 🔥 FIX: Try email if username fails
     user = get_user_by_username(username)
+    if not user:
+        print("⚠️ Username not found, trying email...")
+        user = get_user_by_email(username)
+    
     if not user:
         print("❌ User not found!")
         return jsonify({"success": False, "error": "User not found"})
@@ -685,7 +694,7 @@ def save_chat():
     update_user(username, {"chat_history": chat_history})
     
     total = sum(len(s.get("messages", [])) for s in chat_history if isinstance(s, dict))
-    print(f"✅ SAVED: total_messages={total}")  # DEBUG
+    print(f"✅ SAVED: total_messages={total}")
 
     return jsonify({"success": True, "total_messages": total})
 
