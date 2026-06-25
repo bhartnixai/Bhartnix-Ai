@@ -265,14 +265,24 @@ async function loadLimitStatus() {
 function updateLimitBar(total, premium) {
   console.log("🔍 updateLimitBar called with:", total, premium);
   
+  // 🔥 FIX: Direct DOM manipulation with force
   const bar = document.getElementById("limitBar");
   if (!bar) {
     console.error("❌ limitBar element not found!");
     return;
   }
   
+  // 🔥 FIX: Clear all existing content and styles
+  bar.innerHTML = "";
+  bar.style.display = "block";
+  bar.style.visibility = "visible";
+  bar.style.opacity = "1";
+  
   if (premium) {
-    bar.innerHTML = `<span style="color: #3dd68c;">⭐ Premium Account</span>`;
+    bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+    bar.style.background = "linear-gradient(135deg, #1a2a3a, #0d1b2a)";
+    bar.style.border = "1px solid #3dd68c";
+    bar.style.boxShadow = "0 0 20px rgba(61, 214, 140, 0.2)";
     return;
   }
   
@@ -280,12 +290,17 @@ function updateLimitBar(total, premium) {
   const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
   
+  bar.style.background = "linear-gradient(135deg, var(--surface2), var(--surface))";
+  bar.style.border = "1px solid var(--border)";
+  bar.style.boxShadow = "none";
+  
   bar.innerHTML = `
-    <div style="font-size:0.7rem;color:#7a8499;margin-bottom:4px">
-      ${remaining} messages remaining (${total}/${FREE_LIMIT})
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
+      <span>📊 ${remaining} messages remaining</span>
+      <span style="font-weight:600; color:${color};">${total}/${FREE_LIMIT}</span>
     </div>
-    <div style="background:#1e2535;border-radius:4px;height:4px;overflow:hidden">
-      <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;transition:width 0.3s"></div>
+    <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
+      <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px; transition:width 0.5s ease;"></div>
     </div>
   `;
 }
