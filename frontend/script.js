@@ -809,6 +809,7 @@ async function showHistory() {
     let html = '';
     // Show latest first
     const sessions = data.history.reverse();
+    window._historyData = sessions;  // ✅ FIX: loadSession ke liye zaroori
     sessions.forEach((session, index) => {
       const firstMsg = session.messages[0]?.message || 'No messages';
       const count = session.messages.length;
