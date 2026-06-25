@@ -260,13 +260,14 @@ async function loadLimitStatus() {
     bar.style.cssText = `
       display: block !important;
       visibility: visible !important;
-      min-height: 60px !important;
-      padding: 12px 16px !important;
-      margin: 6px 0 !important;
-      border-radius: 12px !important;
+      min-height: 44px !important;
+      padding: 8px 14px !important;
+      margin: 4px 0 !important;
+      border-radius: 10px !important;
       background: #ffffff !important;
-      border: 1px solid #e0e0e0 !important;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+      border: 1px solid #dce6f8 !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
+      font-family: 'Inter', sans-serif !important;
     `;
     
     if (isPremium) {
