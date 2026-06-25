@@ -581,7 +581,8 @@ async function sendChat() {
         body: JSON.stringify({
           message: langInstruction + fixedMessage,
           history: chatHistory,
-          username: currentUser
+          username: currentUser,
+          session_id: sessionId
         })
       });
     } else {
@@ -592,7 +593,8 @@ async function sendChat() {
         body: JSON.stringify({ 
           message: langInstruction + fixedMessage, 
           history: chatHistory, 
-          username: currentUser 
+          username: currentUser,
+          session_id: sessionId
         })
       });
     }

@@ -612,6 +612,28 @@ Jai Hind! 🇮🇳
     if error:
         return jsonify({"reply": f"Groq Error: {error}"})
 
+    # ✅ Backend mein hi save karo — frontend pe depend mat raho
+    if reply and username:
+        try:
+            user = get_user_by_username(username)
+            if user:
+                chat_history = user.get("chat_history", [])
+                if isinstance(chat_history, str):
+                    try: chat_history = json.loads(chat_history)
+                    except: chat_history = []
+                if not isinstance(chat_history, list):
+                    chat_history = []
+                session_id = data.get("session_id", "session_" + datetime.now().strftime("%Y%m%d%H%M%S"))
+                session = next((s for s in chat_history if isinstance(s, dict) and s.get("session_id") == session_id), None)
+                new_msg = {"message": message, "response": reply, "timestamp": datetime.now().isoformat()}
+                if session:
+                    session["messages"].append(new_msg)
+                else:
+                    chat_history.append({"session_id": session_id, "started_at": datetime.now().isoformat(), "messages": [new_msg]})
+                update_user(username, {"chat_history": chat_history})
+        except Exception as save_err:
+            logging.error(f"Save chat error: {save_err}")
+
     return jsonify({"reply": reply})
 
 # ====== SAVE CHAT ======
@@ -932,6 +954,27 @@ Friendly, helpful, aur short jawab dein (2-4 line)."""
         if response.status_code == 200:
             result = response.json()
             reply = result["choices"][0]["message"]["content"]
+            # ✅ Save karo
+            if reply and username:
+                try:
+                    user = get_user_by_username(username)
+                    if user:
+                        chat_history = user.get("chat_history", [])
+                        if isinstance(chat_history, str):
+                            try: chat_history = json.loads(chat_history)
+                            except: chat_history = []
+                        if not isinstance(chat_history, list):
+                            chat_history = []
+                        session_id = data.get("session_id", "session_" + datetime.now().strftime("%Y%m%d%H%M%S"))
+                        session = next((s for s in chat_history if isinstance(s, dict) and s.get("session_id") == session_id), None)
+                        new_msg = {"message": message, "response": reply, "timestamp": datetime.now().isoformat()}
+                        if session:
+                            session["messages"].append(new_msg)
+                        else:
+                            chat_history.append({"session_id": session_id, "started_at": datetime.now().isoformat(), "messages": [new_msg]})
+                        update_user(username, {"chat_history": chat_history})
+                except Exception as save_err:
+                    logging.error(f"Sarvam save error: {save_err}")
             return jsonify({"reply": reply})
         else:
             error_msg = response.json().get("error", {}).get("message", "Unknown error")
