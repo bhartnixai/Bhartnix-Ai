@@ -224,27 +224,50 @@ function closeSidebar() {
 
 async function loadLimitStatus() {
   try {
+    console.log("🔍 Fetching limit for user:", currentUser);
+    
     const res = await fetch(`${API}/check-limit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: currentUser })
     });
+    
     const data = await res.json();
-    console.log("🔍 LoadLimit Data:", data);  // 🔥 YE LINE ADD KARO
+    console.log("✅ LoadLimit Data:", data);
+    
+    // ✅ Force update variables
     totalMessages = data.total_messages || 0;
     isPremium = data.is_premium || false;
+    
+    // ✅ Update UI
     updateLimitBar(totalMessages, isPremium);
+    
+    // ✅ Update sidebar premium status
+    const premiumSpan = document.querySelector('#limitBar span');
+    if (premiumSpan) {
+      if (isPremium) {
+        premiumSpan.innerHTML = '⭐ Premium Account';
+        premiumSpan.style.color = '#3dd68c';
+      } else {
+        const remaining = Math.max(0, FREE_LIMIT - totalMessages);
+        const pct = Math.min(100, (totalMessages / FREE_LIMIT) * 100);
+        const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+        premiumSpan.innerHTML = `${remaining} messages remaining (${totalMessages}/${FREE_LIMIT})`;
+        premiumSpan.style.color = '#7a8499';
+      }
+    }
+    
   } catch (e) {
-    console.error("Failed to load limit status:", e);
+    console.error("❌ Failed to load limit status:", e);
   }
 }
 
 function updateLimitBar(total, premium) {
-  console.log("🔍 updateLimitBar called with:", total, premium);  // 🔥 DEBUG LINE
+  console.log("🔍 updateLimitBar called with:", total, premium);
   
   const bar = document.getElementById("limitBar");
   if (!bar) {
-    console.error("❌ limitBar element not found in HTML!");
+    console.error("❌ limitBar element not found!");
     return;
   }
   
