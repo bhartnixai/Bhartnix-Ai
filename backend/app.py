@@ -642,10 +642,15 @@ def save_chat():
     data = request.json
     username = data.get("username")
     session_id = data.get("session_id", "default")
+    message = data.get("message", "")
+    response = data.get("response", "")
+
+    print(f"🔍 SAVE CHAT: username={username}, session_id={session_id}")  # DEBUG
 
     user = get_user_by_username(username)
     if not user:
-        return jsonify({"success": False})
+        print("❌ User not found!")
+        return jsonify({"success": False, "error": "User not found"})
 
     chat_history = user.get("chat_history", [])
     if isinstance(chat_history, str):
@@ -663,8 +668,8 @@ def save_chat():
             break
 
     new_msg = {
-        "message": data.get("message", ""),
-        "response": data.get("response", ""),
+        "message": message,
+        "response": response,
         "timestamp": datetime.now().isoformat()
     }
 
@@ -678,8 +683,10 @@ def save_chat():
         })
 
     update_user(username, {"chat_history": chat_history})
-
+    
     total = sum(len(s.get("messages", [])) for s in chat_history if isinstance(s, dict))
+    print(f"✅ SAVED: total_messages={total}")  # DEBUG
+
     return jsonify({"success": True, "total_messages": total})
 
 # ====== HISTORY ======

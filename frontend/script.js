@@ -235,16 +235,49 @@ async function loadLimitStatus() {
     const data = await res.json();
     console.log("✅ LoadLimit Data:", data);
     
+    // ✅ Force update variables
     totalMessages = data.total_messages || 0;
     isPremium = data.is_premium || false;
     
-    // 🔥 FORCE UPDATE with setTimeout to ensure DOM is ready
-    setTimeout(() => {
-      updateLimitBar(totalMessages, isPremium);
-    }, 50);
+    // ✅ DIRECT DOM UPDATE (No function call)
+    const bar = document.getElementById("limitBar");
+    if (!bar) {
+      console.error("❌ limitBar not found!");
+      return;
+    }
     
-    // 🔥 FALLBACK: Direct update without timeout also
-    updateLimitBar(totalMessages, isPremium);
+    // ✅ Clear and set
+    bar.innerHTML = "";
+    bar.style.cssText = `
+      display: block !important;
+      visibility: visible !important;
+      min-height: 60px !important;
+      padding: 12px 16px !important;
+      margin: 6px 0 !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #f6f8ff, #ffffff) !important;
+      border: 1px solid #dce6f8 !important;
+      box-shadow: 0 2px 8px rgba(34, 85, 244, 0.06) !important;
+    `;
+    
+    if (isPremium) {
+      bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+      return;
+    }
+    
+    const remaining = Math.max(0, FREE_LIMIT - totalMessages);
+    const pct = Math.min(100, (totalMessages / FREE_LIMIT) * 100);
+    const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+    
+    bar.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
+        <span>📊 ${remaining} messages remaining</span>
+        <span style="font-weight:600; color:${color};">${totalMessages}/${FREE_LIMIT}</span>
+      </div>
+      <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
+        <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px; transition:width 0.5s ease;"></div>
+      </div>
+    `;
     
   } catch (e) {
     console.error("❌ Failed to load limit status:", e);
@@ -252,7 +285,8 @@ async function loadLimitStatus() {
 }
 
 function updateLimitBar(total, premium) {
-  console.log("🔍 updateLimitBar called with:", total, premium);
+  console.log("🔄 updateLimitBar called, reloading...");
+  loadLimitStatus();
   
   const bar = document.getElementById("limitBar");
   if (!bar) {
@@ -648,7 +682,23 @@ async function sendChat() {
 }
 
 async function saveChat(message, response) {
-  try { await fetch(`${API}/save-chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser, session_id: sessionId, message, response }) }); } catch (e) { console.error("Failed to save chat:", e); }
+  try {
+    console.log("🔍 Saving chat:", { username: currentUser, session_id: sessionId, message: message.substring(0, 20) });
+    const res = await fetch(`${API}/save-chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: currentUser,
+        session_id: sessionId,
+        message: message,
+        response: response
+      })
+    });
+    const data = await res.json();
+    console.log("✅ Save chat response:", data);
+  } catch (e) {
+    console.error("❌ Failed to save chat:", e);
+  }
 }
 
 function addUserMessage(text) {
@@ -726,23 +776,47 @@ function newChat() {
 
 async function showHistory() {
   try {
+    console.log("📜 Fetching history for:", currentUser);
     const res = await fetch(`${API}/history/${currentUser}`);
     const data = await res.json();
-    let html = '';
-    if (!data.history || data.history.length === 0) { html = '<p style="color:#7a8499;text-align:center;">No history found.</p>'; }
-    else {
-      window._historyData = data.history.reverse();
-      window._historyData.forEach((session, i) => {
-        const firstMsg = session.messages[0];
-        const count = session.messages.length;
-        const preview = firstMsg.message.substring(0, 60);
-        const ellipsis = firstMsg.message.length > 60 ? '...' : '';
-        html += `<div onclick="loadSession(${i})" style="margin-bottom:12px;padding:12px;background:#1e2535;border:1px solid #2a3347;border-radius:8px;cursor:pointer;" onmouseover="this.style.borderColor='#4f8ef7'" onmouseout="this.style.borderColor='#2a3347'"><p style="color:#4f8ef7;font-size:0.8rem"><b>💬 ${count} messages</b></p><p style="margin-top:4px;font-size:0.75rem;color:#e8eaf0"><b>👤</b> ${preview}${ellipsis}</p><small style="color:#7a8499;font-size:0.65rem">${session.started_at}</small></div>`;
-      });
+    console.log("✅ History Response:", data);
+    
+    const modal = document.getElementById('historyModal');
+    const content = document.getElementById('historyContent');
+    
+    if (!data.history || data.history.length === 0) {
+      content.innerHTML = '<p style="color:#7a8499;text-align:center;padding:20px;">📭 No history found.</p>';
+      modal.style.display = 'flex';
+      return;
     }
-    document.getElementById('historyContent').innerHTML = html;
-    document.getElementById('historyModal').style.display = 'flex';
-  } catch (e) { alert('History could not be loaded.'); }
+    
+    let html = '';
+    // Show latest first
+    const sessions = data.history.reverse();
+    sessions.forEach((session, index) => {
+      const firstMsg = session.messages[0]?.message || 'No messages';
+      const count = session.messages.length;
+      const preview = firstMsg.substring(0, 60);
+      const ellipsis = firstMsg.length > 60 ? '...' : '';
+      html += `
+        <div onclick="loadSession(${index})" 
+             style="margin-bottom:12px;padding:14px;background:#1e2535;border:1px solid #2a3347;border-radius:10px;cursor:pointer;transition:0.2s;"
+             onmouseover="this.style.borderColor='#4f8ef7'" 
+             onmouseout="this.style.borderColor='#2a3347'">
+          <p style="color:#4f8ef7;font-size:0.8rem;"><b>💬 ${count} messages</b></p>
+          <p style="margin-top:4px;font-size:0.75rem;color:#e8eaf0;"><b>👤</b> ${preview}${ellipsis}</p>
+          <small style="color:#7a8499;font-size:0.65rem;">${session.started_at || 'Unknown date'}</small>
+        </div>
+      `;
+    });
+    
+    content.innerHTML = html;
+    modal.style.display = 'flex';
+    
+  } catch (e) {
+    console.error("❌ History error:", e);
+    alert('History could not be loaded.');
+  }
 }
 
 function loadSession(index) {
