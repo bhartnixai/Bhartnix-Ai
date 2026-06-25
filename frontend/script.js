@@ -117,6 +117,15 @@ function init() {
     window.location.href = '/login';
     return;
   }
+  
+  // 🔥 FIX: Use consistent sessionId from localStorage
+  let savedSession = localStorage.getItem('sessionId');
+  if (savedSession) {
+    sessionId = savedSession;
+  } else {
+    sessionId = "session_" + Date.now();
+    localStorage.setItem('sessionId', sessionId);
+  }
 
   const langSelect = document.getElementById("langSelect");
   for (const [code, name] of Object.entries(LANGS)) {
@@ -678,6 +687,12 @@ async function sendChat() {
     typing.remove(); 
     addBotMessage("Could not connect to the server. Please check your connection."); 
     console.error(err); 
+    // After await saveChat(fixedMessage, data.reply);
+    await loadLimitStatus();  // 🔥 Yeh already hai, but ensure it's called
+    // 🔥 EXTRA: Force update after 500ms
+    setTimeout(() => {
+    loadLimitStatus();
+    }, 500);
   }
 }
 
@@ -760,6 +775,7 @@ function logout() { localStorage.removeItem('user'); localStorage.removeItem('em
 function newChat() {
   chatHistory = [];
   sessionId = "session_" + Date.now();
+  localStorage.setItem('sessionId', sessionId);  // 🔥 ADD THIS
   document.getElementById("messages").innerHTML = "";
   attachedFile = null;
   lastInputWasMic = false;
