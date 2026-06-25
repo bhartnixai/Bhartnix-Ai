@@ -235,27 +235,16 @@ async function loadLimitStatus() {
     const data = await res.json();
     console.log("✅ LoadLimit Data:", data);
     
-    // ✅ Force update variables
     totalMessages = data.total_messages || 0;
     isPremium = data.is_premium || false;
     
-    // ✅ Update UI
-    updateLimitBar(totalMessages, isPremium);
+    // 🔥 FORCE UPDATE with setTimeout to ensure DOM is ready
+    setTimeout(() => {
+      updateLimitBar(totalMessages, isPremium);
+    }, 50);
     
-    // ✅ Update sidebar premium status
-    const premiumSpan = document.querySelector('#limitBar span');
-    if (premiumSpan) {
-      if (isPremium) {
-        premiumSpan.innerHTML = '⭐ Premium Account';
-        premiumSpan.style.color = '#3dd68c';
-      } else {
-        const remaining = Math.max(0, FREE_LIMIT - totalMessages);
-        const pct = Math.min(100, (totalMessages / FREE_LIMIT) * 100);
-        const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
-        premiumSpan.innerHTML = `${remaining} messages remaining (${totalMessages}/${FREE_LIMIT})`;
-        premiumSpan.style.color = '#7a8499';
-      }
-    }
+    // 🔥 FALLBACK: Direct update without timeout also
+    updateLimitBar(totalMessages, isPremium);
     
   } catch (e) {
     console.error("❌ Failed to load limit status:", e);
@@ -265,27 +254,24 @@ async function loadLimitStatus() {
 function updateLimitBar(total, premium) {
   console.log("🔍 updateLimitBar called with:", total, premium);
   
-  // 🔥 FIX: Direct DOM manipulation with force
   const bar = document.getElementById("limitBar");
   if (!bar) {
     console.error("❌ limitBar element not found!");
     return;
   }
   
-  // 🔥 FIX: Clear all existing content and styles
+  // 🔥 RESET everything
   bar.innerHTML = "";
-  bar.style.cssText = `
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    min-height: 60px !important;
-    padding: 12px 16px !important;
-    margin: 6px 0 !important;
-    border-radius: 12px !important;
-    background: linear-gradient(135deg, #f6f8ff, #ffffff) !important;
-    border: 1px solid #dce6f8 !important;
-    box-shadow: 0 2px 8px rgba(34, 85, 244, 0.06) !important;
-  `;
+  bar.style.cssText = "";
+  bar.style.display = "block !important";
+  bar.style.visibility = "visible !important";
+  bar.style.minHeight = "60px !important";
+  bar.style.padding = "12px 16px !important";
+  bar.style.margin = "6px 0 !important";
+  bar.style.borderRadius = "12px !important";
+  bar.style.background = "linear-gradient(135deg, #f6f8ff, #ffffff) !important";
+  bar.style.border = "1px solid #dce6f8 !important";
+  bar.style.boxShadow = "0 2px 8px rgba(34, 85, 244, 0.06) !important";
   
   if (premium) {
     bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
@@ -305,6 +291,9 @@ function updateLimitBar(total, premium) {
       <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px; transition:width 0.5s ease;"></div>
     </div>
   `;
+  
+  // 🔥 EXTRA: Force reflow
+  bar.offsetHeight;
 }
 
 function showLimitReached() {
