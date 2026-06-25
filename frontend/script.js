@@ -264,24 +264,24 @@ async function loadLimitStatus() {
       padding: 12px 16px !important;
       margin: 6px 0 !important;
       border-radius: 12px !important;
-      background: linear-gradient(135deg, #f6f8ff, #ffffff) !important;
-      border: 1px solid #dce6f8 !important;
-      box-shadow: 0 2px 8px rgba(34, 85, 244, 0.06) !important;
+      background: #ffffff !important;
+      border: 1px solid #e0e0e0 !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
     `;
     
     if (isPremium) {
-      bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+      bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
       return;
     }
     
     const remaining = Math.max(0, FREE_LIMIT - totalMessages);
     const pct = Math.min(100, (totalMessages / FREE_LIMIT) * 100);
-    const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+    const color = "#1a1a1a";
     
     bar.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
-        <span>📊 ${remaining} messages remaining</span>
-        <span style="font-weight:600; color:${color};">${totalMessages}/${FREE_LIMIT}</span>
+        <span style="color:#555;">📊 ${remaining} messages remaining</span>
+        <span style="font-weight:600; color:#1a1a1a;">${totalMessages}/${FREE_LIMIT}</span>
       </div>
       <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
         <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px; transition:width 0.5s ease;"></div>
@@ -317,13 +317,13 @@ function updateLimitBar(total, premium) {
   bar.style.boxShadow = "0 2px 8px rgba(34, 85, 244, 0.06) !important";
   
   if (premium) {
-    bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+    bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
     return;
   }
   
   const remaining = Math.max(0, FREE_LIMIT - total);
   const pct = Math.min(100, (total / FREE_LIMIT) * 100);
-  const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
+  const color = "#1a1a1a";
   
   bar.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
