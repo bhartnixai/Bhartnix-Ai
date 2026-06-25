@@ -651,15 +651,66 @@ def save_chat():
 
     print(f"🔍 SAVE CHAT: username={username}")
 
-    # 🔥 FIX: Try email if username fails
-    user = get_user_by_username(username)
-    if not user:
-        print("⚠️ Username not found, trying email...")
-        user = get_user_by_email(username)
+    # 🔥 FIX: Try multiple ways to find user
+    user = None
     
+    # 1. Try username
+    try:
+        res = requests.get(
+            f"{SUPABASE_URL}/rest/v1/users?username=eq.{username}&limit=1",
+            headers=sb_headers()
+        )
+        data = res.json()
+        if isinstance(data, list) and data:
+            user = data[0]
+            print("✅ Found by username")
+    except Exception as e:
+        print(f"⚠️ Username search error: {e}")
+    
+    # 2. Try email (if username contains @)
+    if not user and '@' in username:
+        try:
+            res = requests.get(
+                f"{SUPABASE_URL}/rest/v1/users?email=eq.{username}&limit=1",
+                headers=sb_headers()
+            )
+            data = res.json()
+            if isinstance(data, list) and data:
+                user = data[0]
+                print("✅ Found by email")
+        except Exception as e:
+            print(f"⚠️ Email search error: {e}")
+    
+    # 3. If still no user, try to create one
     if not user:
-        print("❌ User not found!")
+        print("⚠️ User not found, creating new user...")
+        try:
+            new_user = {
+                "username": username,
+                "name": username.split('@')[0] if '@' in username else username,
+                "email": username if '@' in username else f"{username}@temp.com",
+                "is_premium": False,
+                "chat_history": []
+            }
+            res = requests.post(
+                f"{SUPABASE_URL}/rest/v1/users",
+                headers=sb_headers(),
+                json=new_user
+            )
+            if res.status_code in [200, 201]:
+                user = res.json()
+                if isinstance(user, list) and user:
+                    user = user[0]
+                print("✅ New user created")
+        except Exception as e:
+            print(f"❌ User creation error: {e}")
+
+    if not user:
+        print("❌ User not found and could not be created!")
         return jsonify({"success": False, "error": "User not found"})
+
+    # Get actual username from user object
+    actual_username = user.get("username") or user.get("email") or username
 
     chat_history = user.get("chat_history", [])
     if isinstance(chat_history, str):
@@ -691,13 +742,12 @@ def save_chat():
             "messages": [new_msg]
         })
 
-    update_user(username, {"chat_history": chat_history})
+    update_user(actual_username, {"chat_history": chat_history})
     
     total = sum(len(s.get("messages", [])) for s in chat_history if isinstance(s, dict))
     print(f"✅ SAVED: total_messages={total}")
 
     return jsonify({"success": True, "total_messages": total})
-
 # ====== HISTORY ======
 @app.route("/api/history/<username>")
 def history(username):
