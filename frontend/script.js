@@ -274,25 +274,27 @@ function updateLimitBar(total, premium) {
   
   // 🔥 FIX: Clear all existing content and styles
   bar.innerHTML = "";
-  bar.style.display = "block";
-  bar.style.visibility = "visible";
-  bar.style.opacity = "1";
+  bar.style.cssText = `
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 60px !important;
+    padding: 12px 16px !important;
+    margin: 6px 0 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #f6f8ff, #ffffff) !important;
+    border: 1px solid #dce6f8 !important;
+    box-shadow: 0 2px 8px rgba(34, 85, 244, 0.06) !important;
+  `;
   
   if (premium) {
     bar.innerHTML = `<span style="color: #3dd68c; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
-    bar.style.background = "linear-gradient(135deg, #1a2a3a, #0d1b2a)";
-    bar.style.border = "1px solid #3dd68c";
-    bar.style.boxShadow = "0 0 20px rgba(61, 214, 140, 0.2)";
     return;
   }
   
   const remaining = Math.max(0, FREE_LIMIT - total);
   const pct = Math.min(100, (total / FREE_LIMIT) * 100);
   const color = pct >= 90 ? "#e05c5c" : pct >= 70 ? "#f7a94f" : "#3dd68c";
-  
-  bar.style.background = "linear-gradient(135deg, var(--surface2), var(--surface))";
-  bar.style.border = "1px solid var(--border)";
-  bar.style.boxShadow = "none";
   
   bar.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
