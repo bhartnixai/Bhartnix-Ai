@@ -12,7 +12,7 @@ import base64
 import codecs
 import re
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, stream=sys.stdout, force=True)
 logger = logging.getLogger(__name__)
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -649,7 +649,7 @@ def save_chat():
     message = req_data.get("message", "")
     response = req_data.get("response", "")
 
-    print(f"🔍 SAVE CHAT: username={username}")
+    logging.warning(f"SAVE_CHAT_START: username={username}, session_id={session_id}")
 
     # 🔥 FIX: Try multiple ways to find user
     user = None
@@ -663,7 +663,7 @@ def save_chat():
         res_data = res.json()
         if isinstance(res_data, list) and res_data:
             user = res_data[0]
-            print("✅ Found by username")
+            logging.warning("SAVE_CHAT: Found by username")
     except Exception as e:
         print(f"⚠️ Username search error: {e}")
     
@@ -677,13 +677,13 @@ def save_chat():
             res_data = res.json()
             if isinstance(res_data, list) and res_data:
                 user = res_data[0]
-                print("✅ Found by email")
+                logging.warning("SAVE_CHAT: Found by email")
         except Exception as e:
             print(f"⚠️ Email search error: {e}")
     
     # 3. If still no user, try to create one
     if not user:
-        print("⚠️ User not found, creating new user...")
+        logging.warning("SAVE_CHAT: User not found")
         try:
             new_user = {
                 "username": username,
@@ -701,12 +701,12 @@ def save_chat():
                 user = res.json()
                 if isinstance(user, list) and user:
                     user = user[0]
-                print("✅ New user created")
+                logging.warning("SAVE_CHAT: New user created")
         except Exception as e:
             print(f"❌ User creation error: {e}")
 
     if not user:
-        print("❌ User not found and could not be created!")
+        logging.warning("SAVE_CHAT: FAILED - user not found")
         return jsonify({"success": False, "error": "User not found"})
 
     # Get actual username from user object
@@ -745,7 +745,7 @@ def save_chat():
     update_user(actual_username, {"chat_history": chat_history})
     
     total = sum(len(s.get("messages", [])) for s in chat_history if isinstance(s, dict))
-    print(f"✅ SAVED: total_messages={total}")
+    logging.warning(f"SAVE_CHAT_SUCCESS: total_messages={total}")
 
     return jsonify({"success": True, "total_messages": total})
 # ====== HISTORY ======
