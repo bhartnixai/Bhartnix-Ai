@@ -271,7 +271,7 @@ async function loadLimitStatus() {
     `;
     
     if (isPremium) {
-      bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+      bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">Premium Account</span>`;
       return;
     }
     
@@ -281,7 +281,7 @@ async function loadLimitStatus() {
     
     bar.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
-        <span style="color:#555;">📊 ${remaining} messages remaining</span>
+        <span style="color:#555;"> ${remaining} messages remaining</span>
         <span style="font-weight:600; color:#1a1a1a;">${totalMessages}/${FREE_LIMIT}</span>
       </div>
       <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
@@ -318,7 +318,7 @@ function updateLimitBar(total, premium) {
   bar.style.boxShadow = "0 2px 8px rgba(34, 85, 244, 0.06) !important";
   
   if (premium) {
-    bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">⭐ Premium Account</span>`;
+    bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;"> Premium Account</span>`;
     return;
   }
   
@@ -328,7 +328,7 @@ function updateLimitBar(total, premium) {
   
   bar.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
-      <span>📊 ${remaining} messages remaining</span>
+      <span> ${remaining} messages remaining</span>
       <span style="font-weight:600; color:${color};">${total}/${FREE_LIMIT}</span>
     </div>
     <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
@@ -350,7 +350,7 @@ function showLimitReached() {
         <p style="color:#e05c5c;font-size:1rem;margin-bottom:8px">🚫 Free limit reached!</p>
         <p style="font-size:0.85rem;color:#e8eaf0">You have used all <b>${FREE_LIMIT} free messages</b>.</p>
         <button onclick="showPayment()" style="margin-top:12px;background:linear-gradient(90deg,#4f8ef7,#3dd68c);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:bold">
-          ⭐ Buy Premium for Unlimited Chat
+           Buy Premium for Unlimited Chat
         </button>
       </div>
     </div>
