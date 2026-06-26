@@ -316,24 +316,12 @@ header::-webkit-scrollbar { display:none; }
   box-shadow: var(--shadow-sm) !important;
   transform: translateY(-1px);
 }
-#limitBar div { font-size: 0.64rem !important; }
+#limitBar div { font-size: 0.7rem !important; }
 #limitBar span {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
+  display: block !important;
   font-size: 0.76rem !important;
-  font-weight: 700 !important;
-  background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6) !important;
-  background-clip: text;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-}
-#limitBar span::before {
-  content: "💎";
-  font-size: 0.9rem;
-  background: none;
-  -webkit-text-fill-color: initial;
+  font-weight: 600 !important;
+  color: var(--text) !important;
 }
 #limitBar div:last-child {
   background: var(--surface3) !important;
@@ -1108,7 +1096,6 @@ header::-webkit-scrollbar { display:none; }
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
-  min-height: 60px !important;
   padding: 12px 16px !important;
   margin: 6px 0 !important;
   border-radius: 12px !important;
@@ -1117,25 +1104,9 @@ header::-webkit-scrollbar { display:none; }
   box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
 }
 
-#limitBar * {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
 #limitBar .sidebar-section {
   display: block !important;
   padding: 10px 14px !important;
   background: transparent !important;
   border: none !important;
-}
-
-#limitBar div:first-child {
-  display: flex !important;
-  visibility: visible !important;
-}
-
-#limitBar div:last-child {
-  display: block !important;
-  visibility: visible !important;
 }

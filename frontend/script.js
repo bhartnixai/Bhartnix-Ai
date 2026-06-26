@@ -295,49 +295,19 @@ async function loadLimitStatus() {
 }
 
 function updateLimitBar(total, premium) {
-  console.log("🔄 updateLimitBar called, reloading...");
-  loadLimitStatus();
-  
   const bar = document.getElementById("limitBar");
   if (!bar) {
     console.error("❌ limitBar element not found!");
     return;
   }
-  
-  // 🔥 RESET everything
-  bar.innerHTML = "";
-  bar.style.cssText = "";
-  bar.style.display = "block !important";
-  bar.style.visibility = "visible !important";
-  bar.style.minHeight = "60px !important";
-  bar.style.padding = "12px 16px !important";
-  bar.style.margin = "6px 0 !important";
-  bar.style.borderRadius = "12px !important";
-  bar.style.background = "linear-gradient(135deg, #f6f8ff, #ffffff) !important";
-  bar.style.border = "1px solid #dce6f8 !important";
-  bar.style.boxShadow = "0 2px 8px rgba(34, 85, 244, 0.06) !important";
-  
+
   if (premium) {
-    bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;"> Premium Account</span>`;
+    bar.innerHTML = `<span style="color:#1a1a1a; font-weight:700; font-size:0.9rem;">Premium Account</span>`;
     return;
   }
-  
+
   const remaining = Math.max(0, FREE_LIMIT - total);
-  const pct = Math.min(100, (total / FREE_LIMIT) * 100);
-  const color = "#1a1a1a";
-  
-  bar.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#7a8499; margin-bottom:4px;">
-      <span> ${remaining} messages remaining</span>
-      <span style="font-weight:600; color:${color};">${total}/${FREE_LIMIT}</span>
-    </div>
-    <div style="background:#1e2535; border-radius:4px; height:4px; overflow:hidden;">
-      <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px; transition:width 0.5s ease;"></div>
-    </div>
-  `;
-  
-  // 🔥 EXTRA: Force reflow
-  bar.offsetHeight;
+  bar.innerHTML = `<span>${remaining} messages remaining</span>`;
 }
 
 function showLimitReached() {
