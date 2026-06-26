@@ -616,27 +616,11 @@ Jai Hind! 🇮🇳
     if error:
         return jsonify({"reply": f"Groq Error: {error}"})
 
-    # ✅ Backend mein hi save karo — frontend pe depend mat raho
-    if reply and username:
-        try:
-            user = get_user_by_username(username)
-            if user:
-                chat_history = user.get("chat_history", [])
-                if isinstance(chat_history, str):
-                    try: chat_history = json.loads(chat_history)
-                    except: chat_history = []
-                if not isinstance(chat_history, list):
-                    chat_history = []
-                session_id = data.get("session_id", "session_" + datetime.now().strftime("%Y%m%d%H%M%S"))
-                session = next((s for s in chat_history if isinstance(s, dict) and s.get("session_id") == session_id), None)
-                new_msg = {"message": message, "response": reply, "timestamp": datetime.now().isoformat()}
-                if session:
-                    session["messages"].append(new_msg)
-                else:
-                    chat_history.append({"session_id": session_id, "started_at": datetime.now().isoformat(), "messages": [new_msg]})
-                update_user(username, {"chat_history": chat_history})
-        except Exception as save_err:
-            logging.error(f"Save chat error: {save_err}")
+    # ⚠️ NOTE: Chat history yahan save NAHI ki jaati.
+    # Frontend (script.js -> sendChat) already /api/save-chat ko call karta hai
+    # clean message ke saath (langInstruction prefix ke bina).
+    # Yahan dobara save karne se message count double ho jata tha aur
+    # history mein "IMPORTANT: Reply strictly..." wala instruction text aa jata tha.
 
     return jsonify({"reply": reply})
 
@@ -1020,27 +1004,9 @@ Friendly, helpful, aur short jawab dein (2-4 line)."""
         if response.status_code == 200:
             result = response.json()
             reply = result["choices"][0]["message"]["content"]
-            # ✅ Save karo
-            if reply and username:
-                try:
-                    user = get_user_by_username(username)
-                    if user:
-                        chat_history = user.get("chat_history", [])
-                        if isinstance(chat_history, str):
-                            try: chat_history = json.loads(chat_history)
-                            except: chat_history = []
-                        if not isinstance(chat_history, list):
-                            chat_history = []
-                        session_id = data.get("session_id", "session_" + datetime.now().strftime("%Y%m%d%H%M%S"))
-                        session = next((s for s in chat_history if isinstance(s, dict) and s.get("session_id") == session_id), None)
-                        new_msg = {"message": message, "response": reply, "timestamp": datetime.now().isoformat()}
-                        if session:
-                            session["messages"].append(new_msg)
-                        else:
-                            chat_history.append({"session_id": session_id, "started_at": datetime.now().isoformat(), "messages": [new_msg]})
-                        update_user(username, {"chat_history": chat_history})
-                except Exception as save_err:
-                    logging.error(f"Sarvam save error: {save_err}")
+            # ⚠️ Yahan save NAHI kar rahe — frontend (script.js) already
+            # /api/save-chat call karta hai clean message ke saath.
+            # Duplicate save se message count double ho jata tha.
             return jsonify({"reply": reply})
         else:
             error_msg = response.json().get("error", {}).get("message", "Unknown error")
