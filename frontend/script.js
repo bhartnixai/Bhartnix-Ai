@@ -145,10 +145,12 @@ function init() {
   });
 
   document.getElementById("chatInput").addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 700;
+    if (e.key === "Enter" && !e.shiftKey && !isMobile) {
       e.preventDefault();
       sendChat();
     }
+    // 📱 Mobile pe Enter dabane se sirf newline aayega, message send nahi hoga
   });
 
   document.addEventListener("click", e => {
@@ -170,7 +172,8 @@ function init() {
   const guruInput = document.getElementById('guruInput');
   if (guruInput) {
     guruInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 700;
+      if (e.key === 'Enter' && !e.shiftKey && !isMobile) {
         e.preventDefault();
         sendGuruWithVideo();
       }
@@ -181,7 +184,8 @@ function init() {
   const avatarInput = document.getElementById('avatarInput');
   if (avatarInput) {
     avatarInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 700;
+      if (e.key === 'Enter' && !e.shiftKey && !isMobile) {
         e.preventDefault();
         sendAvatarWithVideo();
       }
@@ -271,7 +275,7 @@ async function loadLimitStatus() {
     `;
     
     if (isPremium) {
-      bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">Premium Account</span>`;
+      bar.innerHTML = `<span style="color: #1a1a1a; font-weight: 700; font-size: 0.9rem;">💎 Premium Account</span>`;
       return;
     }
     
@@ -302,7 +306,7 @@ function updateLimitBar(total, premium) {
   }
 
   if (premium) {
-    bar.innerHTML = `<span style="color:#1a1a1a; font-weight:700; font-size:0.9rem;">Premium Account</span>`;
+    bar.innerHTML = `<span style="color:#1a1a1a; font-weight:700; font-size:0.9rem;">💎 Premium Account</span>`;
     return;
   }
 
