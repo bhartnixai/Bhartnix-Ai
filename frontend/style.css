@@ -383,7 +383,7 @@ header::-webkit-scrollbar { display:none; }
   border-radius: var(--radius);
   border: 1px solid var(--border);
   box-shadow: none;
-  padding: 0 24px;  /* ← YEH ADD KARO — left-right gap */
+  /* padding hatao — media queries mein daalenge */
 }
 
 #panel-chat {
@@ -425,7 +425,7 @@ header::-webkit-scrollbar { display:none; }
   border-radius: 20px;
   word-break: break-word;
   transition: var(--t);
-  max-width: 75%;  /* Mobile default */
+  max-width: 85%;  /* Default mobile-friendly */
 }
 
 /* Desktop — thoda gap */
@@ -534,17 +534,33 @@ header::-webkit-scrollbar { display:none; }
   border-bottom-right-radius: var(--radius);
 }
 
-/* 🔥 Desktop — input area ko thoda gap do (messages ke match) */
+/* ===== DESKTOP — Gap chahiye ===== */
 @media (min-width: 701px) {
-  .input-area {
-    padding: 10px 40px 14px 40px;  /* Left-right gap increase */
+  .chat-container {
+    padding: 0 24px !important;   /* Desktop — gap */
+  }
+  
+  .msg-bubble {
+    max-width: 75% !important;    /* Desktop — thoda center */
+  }
+  
+  .messages {
+    padding: 20px 20px !important;
   }
 }
 
-/* 🔥 Mobile — side se chipka (default) */
+/* ===== MOBILE — Chipka rehna chahiye ===== */
 @media (max-width: 700px) {
-  .input-area {
-    padding: 10px 14px 14px 14px;  /* Chhota gap */
+  .chat-container {
+    padding: 0 4px !important;    /* Mobile — chipka */
+  }
+  
+  .msg-bubble {
+    max-width: 92% !important;    /* Mobile — full width */
+  }
+  
+  .messages {
+    padding: 12px 8px !important;
   }
 }
 
