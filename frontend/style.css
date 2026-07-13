@@ -506,21 +506,51 @@ header::-webkit-scrollbar { display:none; }
   transform: translateY(-1px);
 }
 
-/* Welcome Message */
+/* Welcome Message — ChatGPT-style: top-left, not centered */
 .welcome-message {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  min-height: 280px;
-  text-align: center;
-  font-size: 1.35rem;
-  font-weight: 600;
-  color: var(--text-light);color: #1b2c57;
-  letter-spacing: -0.3px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 28px 20px 0 20px;
   pointer-events: none;
   background: transparent;
 }
+.welcome-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  background: linear-gradient(90deg, #0d1b3e 0%, var(--accent) 55%, #6366f1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.welcome-icons {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  pointer-events: auto;
+}
+.welcome-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--t);
+}
+.welcome-icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.welcome-icon-btn svg { width: 17px; height: 17px; }
 
 /* ============================================================
    INPUT AREA

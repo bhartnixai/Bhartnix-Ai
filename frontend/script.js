@@ -67,7 +67,17 @@ function showWelcomeMessage() {
   const welcomeDiv = document.createElement("div");
   welcomeDiv.id = "welcomeMsg";
   welcomeDiv.className = "welcome-message";
-  welcomeDiv.innerText = "How can I help you today?";
+  welcomeDiv.innerHTML = `
+    <div class="welcome-text">Hello! How can I help you today? 😊</div>
+    <div class="welcome-icons">
+      <button class="welcome-icon-btn" title="New chat" onclick="newChat()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <button class="welcome-icon-btn" title="Attach file or image" onclick="triggerFileUpload()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      </button>
+    </div>
+  `;
   messagesDiv.appendChild(welcomeDiv);
 }
 
@@ -442,8 +452,9 @@ function handleFileUpload(event) {
     } else {
       attachedFile = { type: 'file', name: file.name, data, dataType: file.type };
     }
-    const oldPreview = document.getElementById("attachPreview");
-    if (oldPreview) oldPreview.remove();
+    // 🔥 FIX: pehle poora #attachPreview DOM se remove ho jata tha,
+    // isliye showAttachPreview() ko wahi element dobara nahi milta tha
+    // aur preview kabhi dikhta hi nahi tha. Ab hum sirf innerHTML update karte hain.
     showAttachPreview();
   };
   if (isImage || isPDF) reader.readAsDataURL(file);
@@ -755,8 +766,10 @@ function newChat() {
   attachedFile = null;
   lastInputWasMic = false;
   window.speechSynthesis.cancel();
+  // 🔥 FIX: preview ko DOM se remove nahi karna — sirf hide + clear karna,
+  // warna is element ke gayab hone ke baad future attachments kabhi show nahi honge
   const preview = document.getElementById("attachPreview");
-  if (preview) preview.remove();
+  if (preview) { preview.style.display = "none"; preview.innerHTML = ""; }
   const chatInput = document.getElementById("chatInput");
   chatInput.disabled = false;
   chatInput.placeholder = "Type here...";
