@@ -714,16 +714,29 @@ function addUserMessage(text) {
 function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
 function formatText(text) {
-  let escaped = escapeHtml(text);
+  // 🔥 FIX: pehle poora text escape ho jata tha, fir code block ke andar wala
+  // content DOBARA escape hota tha (double-escaping) — isliye "<" jaisi cheezein
+  // "&amp;lt;" ban jati thi aur browser me literal "&lt;" text dikhta tha.
+  // Ab hum pehle raw code blocks nikaal ke placeholder rakhte hain,
+  // baaki text ko escape karte hain, aur aakhir me code blocks wapas jod dete hain.
+  const codeBlocks = [];
   const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
-  let formatted = escaped.replace(codeBlockRegex, function(match, lang, code) {
+
+  let withPlaceholders = text.replace(codeBlockRegex, function(match, lang, code) {
     let cleanCode = code.trim();
     let language = lang || 'plaintext';
-    return `<div class="code-block-wrapper"><div class="code-header"><span class="code-lang">${language.toUpperCase()}</span><button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button></div><pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre></div>`;
+    const html = `<div class="code-block-wrapper"><div class="code-header"><span class="code-lang">${language.toUpperCase()}</span><button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button></div><pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre></div>`;
+    codeBlocks.push(html);
+    return `\u0000CODEBLOCK${codeBlocks.length - 1}\u0000`;
   });
+
+  let formatted = escapeHtml(withPlaceholders);
   formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   formatted = formatted.replace(/\n/g, '<br>');
+  formatted = formatted.replace(/\u0000CODEBLOCK(\d+)\u0000/g, function(match, i) {
+    return codeBlocks[Number(i)];
+  });
   return formatted;
 }
 
