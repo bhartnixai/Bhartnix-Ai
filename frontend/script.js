@@ -1005,14 +1005,24 @@ function showGuruVideoMode(showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
       video.style.display = 'block';
-      video.playbackRate = 1.0;   // 🔥 FIX: force normal speed, ignore any leftover rate
+      video.playbackRate = 1.0;   // force normal speed
       video.currentTime = 0;
+      // 🔥 FIX: manual repeat instead of relying only on native `loop` attribute
+      // (some browsers/webviews handle native loop unreliably) — this
+      // guarantees the 15s clip keeps restarting until we explicitly pause it
+      // when the spoken answer finishes.
+      video.onended = () => {
+        video.currentTime = 0;
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      };
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {}); // avoid unhandled rejection if play gets interrupted
     }
     if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
   } else {
     if (video) {
+      video.onended = null;   // stop auto-repeat once we intentionally hide it
       video.pause();
       video.currentTime = 0;
       video.style.display = 'none';
@@ -1124,14 +1134,20 @@ function showVideoMode(showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
       video.style.display = 'block';
-      video.playbackRate = 1.0;   // 🔥 FIX: force normal speed
+      video.playbackRate = 1.0;   // force normal speed
       video.currentTime = 0;
+      video.onended = () => {
+        video.currentTime = 0;
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      };
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {});
     }
     if (statusSpan) statusSpan.innerText = ' Avatar is speaking...';
   } else {
     if (video) {
+      video.onended = null;
       video.pause();
       video.currentTime = 0;
       video.style.display = 'none';
