@@ -1005,8 +1005,10 @@ function showGuruVideoMode(showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
       video.style.display = 'block';
+      video.playbackRate = 1.0;   // 🔥 FIX: force normal speed, ignore any leftover rate
       video.currentTime = 0;
-      video.play();
+      const playPromise = video.play();
+      if (playPromise && playPromise.catch) playPromise.catch(() => {}); // avoid unhandled rejection if play gets interrupted
     }
     if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
   } else {
@@ -1122,8 +1124,10 @@ function showVideoMode(showVideo) {
     if (staticImg) staticImg.style.display = 'none';
     if (video) {
       video.style.display = 'block';
+      video.playbackRate = 1.0;   // 🔥 FIX: force normal speed
       video.currentTime = 0;
-      video.play();
+      const playPromise = video.play();
+      if (playPromise && playPromise.catch) playPromise.catch(() => {});
     }
     if (statusSpan) statusSpan.innerText = ' Avatar is speaking...';
   } else {
