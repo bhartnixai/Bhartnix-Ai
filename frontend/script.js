@@ -1007,14 +1007,17 @@ function showGuruVideoMode(showVideo) {
       video.style.display = 'block';
       video.playbackRate = 1.0;   // force normal speed
       video.currentTime = 0;
-      // 🔥 FIX: manual repeat instead of relying only on native `loop` attribute
-      // (some browsers/webviews handle native loop unreliably) — this
-      // guarantees the 15s clip keeps restarting until we explicitly pause it
-      // when the spoken answer finishes.
-      video.onended = () => {
+      // 🔥 FIX: loop using BOTH 'ended' and 'timeupdate' — some video files
+      // have unreliable duration metadata which stops 'ended' from firing
+      // reliably, so timeupdate acts as a safety net to force the restart.
+      const restart = () => {
         video.currentTime = 0;
         const p = video.play();
         if (p && p.catch) p.catch(() => {});
+      };
+      video.onended = restart;
+      video.ontimeupdate = () => {
+        if (video.duration && video.currentTime >= video.duration - 0.15) restart();
       };
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {}); // avoid unhandled rejection if play gets interrupted
@@ -1022,7 +1025,8 @@ function showGuruVideoMode(showVideo) {
     if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
   } else {
     if (video) {
-      video.onended = null;   // stop auto-repeat once we intentionally hide it
+      video.onended = null;
+      video.ontimeupdate = null;   // stop auto-repeat once we intentionally hide it
       video.pause();
       video.currentTime = 0;
       video.style.display = 'none';
@@ -1136,10 +1140,14 @@ function showVideoMode(showVideo) {
       video.style.display = 'block';
       video.playbackRate = 1.0;   // force normal speed
       video.currentTime = 0;
-      video.onended = () => {
+      const restart = () => {
         video.currentTime = 0;
         const p = video.play();
         if (p && p.catch) p.catch(() => {});
+      };
+      video.onended = restart;
+      video.ontimeupdate = () => {
+        if (video.duration && video.currentTime >= video.duration - 0.15) restart();
       };
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {});
@@ -1148,6 +1156,7 @@ function showVideoMode(showVideo) {
   } else {
     if (video) {
       video.onended = null;
+      video.ontimeupdate = null;
       video.pause();
       video.currentTime = 0;
       video.style.display = 'none';
