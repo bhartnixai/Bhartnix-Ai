@@ -335,7 +335,7 @@ def chat():
     'cabinet', 'parliament', 'assembly',
 
     # New leader related
-    'new cm', 'new pm', 'new chief minister',
+    'new cm', 'new pm', 'new chief minister', 'new education minister'
     'नया मुख्यमंत्री', 'नए मुख्यमंत्री',
     'नया प्रधानमंत्री', 'नए प्रधानमंत्री',
 
