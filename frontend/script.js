@@ -981,6 +981,8 @@ async function speakGuruVideo(text) {
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
     
+  
+    
     try {
         const res = await fetch(`${API}/tts`, {
             method: "POST",
@@ -1225,3 +1227,4 @@ function toggleAvatarMic() {
 }
 
 window.onload = init;
+
