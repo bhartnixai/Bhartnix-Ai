@@ -1143,6 +1143,36 @@ def delete_history():
     
     return jsonify({"success": True, "message": "History deleted"})
 
+# ====== TEXT TO SPEECH (IDOL FACE) ======
+@app.route("/api/tts", methods=["POST"])
+def text_to_speech_api():
+    data = request.json
+    text = data.get("text", "")
+    language = data.get("language", "hi-IN")
+    speaker = data.get("speaker", "shubh")
+    
+    if not text:
+        return jsonify({"error": "No text provided"})
+    
+    try:
+        url = "https://api.sarvam.ai/text-to-speech"
+        payload = {
+            "inputs": [text],
+            "target_language_code": language,
+            "speaker": speaker,
+            "model": "bulbul:v3"
+        }
+        headers = {
+            "api-subscription-key": SARVAM_API_KEY,
+            "Content-Type": "application/json"
+        }
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        data = response.json()
+        audio_b64 = data["audios"][0]
+        return jsonify({"audio": audio_b64})
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)

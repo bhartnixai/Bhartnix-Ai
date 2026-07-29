@@ -977,24 +977,45 @@ async function sendGuruWithVideo() {
   }
 }
 
-function speakGuruVideo(text) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'hi-IN';
-  utterance.rate = 0.9;
-  utterance.pitch = 1.0;
-  utterance.onend = () => {
-    showGuruVideoMode(false);
+async function speakGuruVideo(text) {
     const statusSpan = document.getElementById('guruStatusText');
-    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-  };
-  utterance.onerror = () => {
-    showGuruVideoMode(false);
-    const statusSpan = document.getElementById('guruStatusText');
-    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-  };
-  window.speechSynthesis.speak(utterance);
+    if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
+    
+    try {
+        const res = await fetch(`${API}/tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, language: "hi-IN", speaker: "shubh" })
+        });
+        const data = await res.json();
+        if (data.audio) {
+            const audio = new Audio("data:audio/wav;base64," + data.audio);
+            audio.onended = () => {
+                showGuruVideoMode(false);
+                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+            };
+            audio.onerror = () => {
+                showGuruVideoMode(false);
+                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+            };
+            audio.play();
+        } else {
+            throw new Error("No audio");
+        }
+    } catch (e) {
+        console.error("TTS error:", e);
+        // Fallback to browser TTS
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'hi-IN';
+            utterance.rate = 0.9;
+            utterance.onend = () => {
+                showGuruVideoMode(false);
+                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+    }
 }
 
 function showGuruVideoMode(showVideo) {
