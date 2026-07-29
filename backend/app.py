@@ -1150,10 +1150,10 @@ def text_to_speech_api():
     text = data.get("text", "")
     language = data.get("language", "hi-IN")
     speaker = data.get("speaker", "shubh")
-    
+
     if not text:
-        return jsonify({"error": "No text provided"})
-    
+        return jsonify({"error": "No text provided"}), 400
+
     try:
         url = "https://api.sarvam.ai/text-to-speech"
         payload = {
@@ -1167,11 +1167,19 @@ def text_to_speech_api():
             "Content-Type": "application/json"
         }
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        data = response.json()
-        audio_b64 = data["audios"][0]
+        # 🔥 FIX: raise on non-200 so we don't silently try to parse an error
+        # body as if it had audio in it (that was causing silent fallback to
+        # a random browser voice on the frontend).
+        response.raise_for_status()
+        result = response.json()
+        audio_b64 = result["audios"][0]
         return jsonify({"audio": audio_b64})
     except Exception as e:
-        return jsonify({"error": str(e)})
+        # 🔥 FIX: log the real error so it shows up in your Render logs —
+        # makes it possible to see WHY Sarvam failed (rate limit, bad key,
+        # invalid speaker name, etc.) instead of it being a silent mystery.
+        print(f"[TTS ERROR] speaker={speaker} lang={language} error={e}")
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))

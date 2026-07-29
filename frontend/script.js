@@ -977,47 +977,46 @@ async function sendGuruWithVideo() {
   }
 }
 
+// ==================== RELIABLE IDOL VOICE (always "shubh", retries instead of switching voice) ====================
+async function speakWithShubhVoice(text, onEnded) {
+  const MAX_RETRIES = 2;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const res = await fetch(`${API}/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language: "hi-IN", speaker: "shubh" })
+      });
+      const data = await res.json();
+      if (data.audio) {
+        const audio = new Audio("data:audio/wav;base64," + data.audio);
+        audio.onended = onEnded;
+        audio.onerror = onEnded;
+        audio.play();
+        return; // success — stop retrying
+      }
+      throw new Error(data.error || "No audio in response");
+    } catch (e) {
+      console.error(`[shubh voice] attempt ${attempt + 1} failed:`, e);
+      if (attempt < MAX_RETRIES) {
+        await new Promise(r => setTimeout(r, 800)); // short pause before retry
+      }
+    }
+  }
+  // 🔥 All retries failed — do NOT fall back to a different browser voice
+  // (that's what caused the "sometimes shubh, sometimes random voice" bug).
+  // Better to stay silent than break voice consistency.
+  console.error("[shubh voice] all retries failed — staying silent instead of switching voice");
+  onEnded();
+}
+
 async function speakGuruVideo(text) {
     const statusSpan = document.getElementById('guruStatusText');
     if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
-    
-  
-    
-    try {
-        const res = await fetch(`${API}/tts`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, language: "hi-IN", speaker: "shubh" })
-        });
-        const data = await res.json();
-        if (data.audio) {
-            const audio = new Audio("data:audio/wav;base64," + data.audio);
-            audio.onended = () => {
-                showGuruVideoMode(false);
-                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-            };
-            audio.onerror = () => {
-                showGuruVideoMode(false);
-                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-            };
-            audio.play();
-        } else {
-            throw new Error("No audio");
-        }
-    } catch (e) {
-        console.error("TTS error:", e);
-        // Fallback to browser TTS
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'hi-IN';
-            utterance.rate = 0.9;
-            utterance.onend = () => {
-                showGuruVideoMode(false);
-                if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-            };
-            window.speechSynthesis.speak(utterance);
-        }
-    }
+    await speakWithShubhVoice(text, () => {
+      showGuruVideoMode(false);
+      if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+    });
 }
 
 function showGuruVideoMode(showVideo) {
@@ -1030,9 +1029,10 @@ function showGuruVideoMode(showVideo) {
       video.style.display = 'block';
       video.playbackRate = 1.0;   // force normal speed
       video.currentTime = 0;
-      // 🔥 FIX: loop using BOTH 'ended' and 'timeupdate' — some video files
-      // have unreliable duration metadata which stops 'ended' from firing
-      // reliably, so timeupdate acts as a safety net to force the restart.
+      // 🔥 FIX: loop using 'ended' + 'timeupdate' (some video files have
+      // unreliable duration metadata which stops 'ended' from firing
+      // reliably) PLUS a watchdog interval as a last-resort safety net in
+      // case the video ever gets stuck paused without any event firing.
       const restart = () => {
         video.currentTime = 0;
         const p = video.play();
@@ -1042,6 +1042,10 @@ function showGuruVideoMode(showVideo) {
       video.ontimeupdate = () => {
         if (video.duration && video.currentTime >= video.duration - 0.15) restart();
       };
+      if (window._guruLoopWatchdog) clearInterval(window._guruLoopWatchdog);
+      window._guruLoopWatchdog = setInterval(() => {
+        if (video.style.display !== 'none' && video.paused) restart();
+      }, 500);
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {}); // avoid unhandled rejection if play gets interrupted
     }
@@ -1054,6 +1058,7 @@ function showGuruVideoMode(showVideo) {
       video.currentTime = 0;
       video.style.display = 'none';
     }
+    if (window._guruLoopWatchdog) { clearInterval(window._guruLoopWatchdog); window._guruLoopWatchdog = null; }
     if (staticImg) staticImg.style.display = 'block';
     if (statusSpan) statusSpan.innerText = '🟢 Ready to Inspire';
   }
@@ -1133,24 +1138,13 @@ async function sendAvatarWithVideo() {
   }
 }
 
-function speakWithVideo(text) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'hi-IN';
-  utterance.rate = 0.9;
-  utterance.pitch = 1.0;
-  utterance.onend = () => {
+async function speakWithVideo(text) {
+  const statusSpan = document.getElementById('avatarStatusText');
+  if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
+  await speakWithShubhVoice(text, () => {
     showVideoMode(false);
-    const statusSpan = document.getElementById('avatarStatusText');
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-  };
-  utterance.onerror = () => {
-    showVideoMode(false);
-    const statusSpan = document.getElementById('avatarStatusText');
-    if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
-  };
-  window.speechSynthesis.speak(utterance);
+  });
 }
 
 function showVideoMode(showVideo) {
@@ -1172,6 +1166,10 @@ function showVideoMode(showVideo) {
       video.ontimeupdate = () => {
         if (video.duration && video.currentTime >= video.duration - 0.15) restart();
       };
+      if (window._avatarLoopWatchdog) clearInterval(window._avatarLoopWatchdog);
+      window._avatarLoopWatchdog = setInterval(() => {
+        if (video.style.display !== 'none' && video.paused) restart();
+      }, 500);
       const playPromise = video.play();
       if (playPromise && playPromise.catch) playPromise.catch(() => {});
     }
@@ -1184,6 +1182,7 @@ function showVideoMode(showVideo) {
       video.currentTime = 0;
       video.style.display = 'none';
     }
+    if (window._avatarLoopWatchdog) { clearInterval(window._avatarLoopWatchdog); window._avatarLoopWatchdog = null; }
     if (staticImg) staticImg.style.display = 'block';
     if (statusSpan) statusSpan.innerText = '🟢 Ready to Inspire';
   }
@@ -1227,4 +1226,3 @@ function toggleAvatarMic() {
 }
 
 window.onload = init;
-
