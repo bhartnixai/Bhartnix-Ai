@@ -1,4 +1,4 @@
-aimport sys
+import sys
 import io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
@@ -779,6 +779,8 @@ def generate_image():
         
         payload = {
             "prompt": prompt,
+            "width": 1024,
+            "height": 1024,
             "steps": 8
         }
         
