@@ -37,7 +37,7 @@ CORS(app)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 SARVAM_API_KEY = os.getenv("SARVAM_API_KEY")
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_BASE_URL = "https://api.groq.com/v1"
 SARVAM_BASE_URL = "https://api.sarvam.ai"
 
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")

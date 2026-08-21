@@ -3,189 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy - BHARTNIX AI</title>
+  <meta name="description" content="BHARTNIX AI Privacy Policy — how we collect, use, and protect your data. Compliant with Indian DPDP Act 2023." />
+  <title>Privacy Policy — BHARTNIX AI</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --muted:#55607a;
+      --accent:#3b82f6;
+      --accent-2:#7c3aed;
+      --radius:16px;
+      --max-width:980px;
     }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #ffffff;
-      color: #000000;
-      padding: 0px 0px;
-      line-height: 1.7;
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans",sans-serif;
+      background:linear-gradient(180deg,var(--bg),#eef4ff 70%);
+      color:#0f1724;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+      padding:48px 20px;
     }
-
-    .privacy-container {
-      max-width: 820px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 28px;
-      padding: 50px 44px;
-      box-shadow: 0 8px 40px rgba(34, 85, 244, 0.08);
-      border: 1px solid #ffffff;
+    .container{
+      max-width:var(--max-width);
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:1fr 320px;
+      gap:28px;
+      align-items:start;
     }
-
-    .privacy-container h1 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #000000;
-      margin-bottom: 6px;
-      letter-spacing: -0.5px;
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:34px;
+      box-shadow:0 10px 30px rgba(16,24,40,0.06);
+      border:1px solid rgba(15,23,36,0.04);
     }
-
-    .privacy-container .last-updated {
-      font-size: 0.8rem;
-      color: #000000;
-      margin-bottom: 32px;
-      border-bottom: 1px solid #ffffff;
-      padding-bottom: 18px;
+    header.site-head{
+      display:flex;gap:16px;align-items:center;margin-bottom:18px
     }
-
-    .privacy-container h2 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #0d1b3e;
-      margin-top: 36px;
-      margin-bottom: 10px;
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;
+      box-shadow:0 6px 18px rgba(59,130,246,0.18);
     }
+    .title-block h1{font-size:1.5rem;margin-bottom:4px}
+    .title-block p{color:var(--muted);font-size:0.92rem;margin:0}
 
-    .privacy-container p, 
-    .privacy-container li {
-      font-size: 0.95rem;
-      color: #000000;
-      margin-bottom: 12px;
-    }
+    .meta{color:var(--muted);font-size:0.88rem;margin-bottom:18px}
 
-    .privacy-container ul {
-      padding-left: 24px;
-      margin: 8px 0 16px;
-    }
+    h2{font-size:1.05rem;color:#10204a;margin-top:20px;margin-bottom:8px}
+    p,li{color:#263043;font-size:0.975rem}
+    ul{padding-left:20px;margin:8px 0 14px}
+    .note{background:#f2f8ff;border-left:4px solid rgba(59,130,246,0.12);padding:12px 14px;border-radius:8px;margin:14px 0;color:#123764}
 
-    .privacy-container ul li {
-      margin-bottom: 6px;
-    }
+    .toc{position:sticky;top:24px}
+    .toc .box{background:transparent;padding:18px;border-radius:12px}
+    .toc h3{margin:0 0 8px;font-size:1rem}
+    .toc a{display:block;color:#0f1724;padding:6px 0;text-decoration:none;font-size:0.95rem}
+    .toc a:hover{color:var(--accent)}
 
-    .privacy-container .highlight-box {
-      background: #f6f8ff;
-      border-left: 4px solid #c28080;
-      padding: 16px 20px;
-      border-radius: 12px;
-      margin: 20px 0;
-    }
+    .actions{margin-top:20px}
+    .btn{display:inline-block;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+    .btn.ghost{background:transparent;border:1px solid rgba(15,23,36,0.06);color:#0f1724}
 
-    .back-btn {
-      display: inline-block;
-      margin-top: 40px;
-      padding: 12px 28px;
-      background: linear-gradient(135deg, #f42222, #4f46e5);
-      color: #fff;
-      border-radius: 40px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: 0.2s;
-      font-size: 0.9rem;
-    }
+    footer{margin-top:22px;color:var(--muted);font-size:0.88rem;text-align:center}
 
-    .back-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(244, 34, 34, 0.25);
-    }
-
-    .brand-footer {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid #dce6f8;
-      font-size: 0.75rem;
-      color: #000000;
-      text-align: center;
-    }
-
-    @media (max-width: 600px) {
-      .privacy-container {
-        padding: 28px 18px;
-      }
-      .privacy-container h1 {
-        font-size: 1.6rem;
-      }
+    /* small screens */
+    @media(max-width:980px){
+      .container{grid-template-columns:1fr;padding:0 6px}
+      .toc{order:2}
     }
   </style>
 </head>
 <body>
+  <main class="container" aria-labelledby="page-title">
+    <section class="card" aria-label="Privacy policy content">
+      <header class="site-head">
+        <div class="logo" aria-hidden="true">B</div>
+        <div class="title-block">
+          <h1 id="page-title">Privacy Policy</h1>
+          <p class="meta">BHARTNIX AI — protecting your data & your rights</p>
+        </div>
+      </header>
 
-<div class="privacy-container">
-  <h1>Privacy Policy</h1>
-  <div class="last-updated">Last Updated: June 2026</div>
+      <div class="meta">Last updated: <time datetime="2026-06-01">June 2026</time></div>
 
-  <p>
-    <strong>BHARTNIEX AI Private Limited</strong> (hereinafter referred to as "BHARTNIX AI", "we", "us", or "our") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our AI assistant, search engine, and related services (collectively, the "Services").
-  </p>
+      <p><strong>BHARTNIX AI Private Limited</strong> ("BHARTNIX AI", "we", "us", or "our") is committed to protecting your privacy. This Privacy Policy explains what information we collect, why we collect it, how we use it, and the choices you have.</p>
+      <p>We handle personal data in accordance with applicable Indian law, including the Information Technology Act, 2000 and the Digital Personal Data Protection (DPDP) Act, 2023.</p>
 
-  <p>
-    We respect your privacy and are dedicated to protecting the personal information you share with us, in compliance with the <strong>Information Technology Act, 2000</strong> and the <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong> of India.
-  </p>
+      <h2 id="info-collect">1. Information We Collect</h2>
+      <p>We collect information necessary to operate and improve the Services:</p>
+      <ul>
+        <li><strong>Account Information:</strong> name, email, and authentication details (e.g., Google sign-in). Payment processing for subscriptions is handled securely via Razorpay.</li>
+        <li><strong>User Content:</strong> text, voice inputs, files (PDFs, images, documents), prompts and other content you submit to the Services.</li>
+        <li><strong>Usage Data:</strong> interactions with the Services, features used, chat history, and search queries.</li>
+        <li><strong>Device & Log Data:</strong> IP address, browser, OS and device metadata for diagnostics and security.</li>
+        <li><strong>Support Communications:</strong> any information you provide when contacting support.</li>
+      </ul>
 
-  <!-- 1. Information We Collect -->
-  <h2>1. Information We Collect</h2>
-  <p>We collect the following types of information to provide and improve our Services:</p>
+      <div class="note"><strong>We do not collect:</strong> GPS-based physical location, biometric data, or sensitive health records unless you explicitly provide such information for a specific file analysis or feature.</div>
 
-  <ul>
-    <li><strong>Account Information:</strong> When you sign up for BHARTNIX AI, we collect your name, email address, and Google authentication details. If you opt for a premium subscription, payment information is processed securely through Razorpay.</li>
-    <li><strong>User Content:</strong> We collect the text, voice inputs, files (PDFs, images, documents), and prompts you provide to our AI assistant, search engine, or translation tools.</li>
-    <li><strong>Usage Data:</strong> We collect information about how you interact with our Services, such as the features you use, chat history, search queries, and time spent on the platform.</li>
-    <li><strong>Device and Log Data:</strong> We automatically collect your IP address, browser type, operating system, and device information to improve performance and detect fraudulent activities.</li>
-    <li><strong>Communication Information:</strong> If you contact us via email or support, we collect your name, email, and the contents of your messages.</li>
-  </ul>
+      <h2 id="use-data">2. How We Use Your Data</h2>
+      <ul>
+        <li><strong>To provide and operate the Services:</strong> respond to queries, generate AI outputs, translate text, and process files.</li>
+        <li><strong>To improve our models:</strong> we use anonymized and aggregated data to enhance performance. We do <em>not</em> train our core models on personal or sensitive content from individual users.</li>
+        <li><strong>To personalize experience:</strong> remember language preferences, settings and chat history when you choose to retain them.</li>
+        <li><strong>For security and fraud prevention:</strong> detect and prevent abuse, and protect accounts.</li>
+        <li><strong>To communicate:</strong> send service updates, billing notices, and responses to support requests.</li>
+        <li><strong>Legal compliance:</strong> disclose information when required by law or to protect rights and safety.</li>
+      </ul>
 
-  <div class="highlight-box">
-    <strong>We DO NOT collect or store:</strong> Your physical location (GPS), biometric data, or sensitive personal data (like health records) unless explicitly provided by you for file analysis.
-  </div>
+      <h2 id="storage">3. Data Storage & Security</h2>
+      <p>Data is hosted on secure cloud infrastructure (Render.com, Supabase/PostgreSQL). Transport is protected via HTTPS/TLS. We take administrative, technical, and physical safeguards to protect your information.</p>
+      <p>We use third-party AI and processing services (e.g., Groq, Sarvam AI, Cloudflare Workers, Tavily). These providers process queries to generate responses and are contractually required to follow our data handling rules; they do not retain data for their own use.</p>
 
-  <!-- 2. How We Use Your Data -->
-  <h2>2. How We Use Your Data</h2>
-  <p>We use your information for the following purposes:</p>
+      <h2 id="disclosure">4. Disclosure of Data</h2>
+      <p>We do not sell or rent personal information. We may share data in limited circumstances:</p>
+      <ul>
+        <li><strong>Trusted service providers:</strong> vendors who help operate the Services (hosting, payments, APIs).</li>
+        <li><strong>Legal processes:</strong> when required by law, regulation, or a valid legal request.</li>
+        <li><strong>Business transfers:</strong> in connection with mergers, acquisitions, or asset sales (with privacy protections preserved).</li>
+      </ul>
 
-  <ul>
-    <li><strong>To Provide Services:</strong> To respond to your queries, generate AI responses, translate text, process files, and deliver search results.</li>
-    <li><strong>To Improve Our AI:</strong> We use anonymized and aggregated data to improve the accuracy and performance of our AI models. <strong>We do NOT train our models on your personal or sensitive content.</strong></li>
-    <li><strong>To Personalize Experience:</strong> To remember your language preferences, chat history, and settings for a seamless experience.</li>
-    <li><strong>For Security:</strong> To detect and prevent fraudulent activities, misuse, or unauthorized access to our Services.</li>
-    <li><strong>To Communicate:</strong> To send you important updates, billing information, or respond to your support requests.</li>
-    <li><strong>To Comply with Law:</strong> To comply with legal obligations under Indian law and respond to lawful requests from government or law enforcement agencies.</li>
-  </ul>
+      <h2 id="rights">5. Your Rights</h2>
+      <p>Under the DPDP Act and related laws, you have rights including:</p>
+      <ul>
+        <li><strong>Access:</strong> request a copy of personal data we hold about you.</li>
+        <li><strong>Correction:</strong> update or correct inaccurate data.</li>
+        <li><strong>Deletion:</strong> request deletion of your account and associated data (we aim to remove data within 30 days where applicable).</li>
+        <li><strong>Withdraw consent:</strong> where processing relies on consent, you may withdraw it (subject to legal/contractual limits).</li>
+        <li><strong>Grievance redressal:</strong> contact our Grievance Officer for disputes or concerns.</li>
+      </ul>
+      <p>To exercise any right, email us at <strong>bhartnixai@gmail.com</strong> or use the account settings within the BHARTNIX AI platform.</p>
 
-  <!-- 3. Data Storage & Security -->
-  <h2>3. Data Storage & Security</h2>
-  <p>
-    Your data is hosted on secure cloud servers provided by <strong>Render.com</strong> and <strong>Supabase (PostgreSQL)</strong>, both of which are compliant with international security standards. We implement industry-standard encryption (HTTPS/TLS) to protect your data during transmission. 
-    We do not store your data outside India unless required for technical processing, and we ensure that any third-party we work with adheres to strict data protection standards.
-  </p>
-  <p>
-    <strong>Note:</strong> We use third-party APIs like Groq, Sarvam AI, Cloudflare Workers, and Tavily to power AI features. These providers process your queries temporarily to generate responses but <strong>do not retain your data</strong> for their own purposes.
-  </p>
+      <h2 id="grievance">6. Grievance Officer</h2>
+      <p>In compliance with applicable law, our Grievance Officer is:</p>
+      <ul>
+        <li><strong>Name:</strong> Siddharth Kumar (Founder)</li>
+        <li><strong>Email:</strong> <a href="mailto:siddharthvlogs75@gmail.com">siddharthvlogs75@gmail.com</a></li>
+        <li><strong>Phone:</strong> +91 8210214294</li>
+      </ul>
 
-  <!-- 4. Disclosure of Data -->
-  <h2>4. Disclosure of Data</h2>
-  <p>We do not sell, trade, or rent your personal information to anyone. We may share your information only in the following limited cases:</p>
+      <h2 id="children">7. Children’s Privacy</h2>
+      <p>Services are not intended for children under 13. We do not knowingly collect information from children under 13; if discovered, we will take steps to delete such data. Users under 18 should have parental consent to use the Services.</p>
 
-  <ul>
-    <li><strong>With Service Providers:</strong> We share data with trusted vendors who assist us in operating our Services (e.g., hosting, payment processing via Razorpay, AI APIs). These vendors are contractually obligated to keep your data secure and use it only for the purposes we specify.</li>
-    <li><strong>For Legal Compliance:</strong> If required by law, regulation, or legal process (such as a court order), we may disclose your information to relevant authorities.</li>
-    <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets, your data may be transferred to the new entity, with the same privacy commitments.</li>
-  </ul>
+      <h2 id="changes">8. Changes to this Policy</h2>
+      <p>We may update this policy. Significant changes will be posted on this page with an updated "Last updated" date. Please review this page periodically.</p>
 
-  <!-- 5. Your Rights -->
-  <h2>5. Your Rights</h2>
-  <p>Under Indian law (DPDP Act, 2023), you have the following rights regarding your personal data:</p>
+      <h2 id="contact">9. Contact Us</h2>
+      <p>If you have questions or concerns about this policy, please contact us:</p>
+      <ul>
+        <li><strong>Email:</strong> <a href="mailto:bhartnixai@gmail.com">bhartnixai@gmail.com</a></li>
+        <li><strong>Phone:</strong> +91 8210214294</li>
+      </ul>
 
-  <ul>
-    <li><strong>Right to Access:</strong> You can request a copy of the personal data we hold about you.</li>
-    <li><strong>Right to Correction:</strong> You can update or correct your account information anytime.</li>
-    <li><strong>Right to Deletion:</strong> You can delete your account and associated data. We will remove your data within 30 days.</li>
+      <div class="actions">
+        <a class="btn primary" href="/">← Back to Home</a>
+        <a class="btn ghost" href="mailto:bhartnixai@gmail.com">Contact Support</a>
+      </div>
+
+      <footer aria-hidden="false">
+        © 2026 BHARTNIX AI — Made in India. Sovereign. Secure. Swadeshi.
+      </footer>
+    </section>
+
+    <aside class="toc">
+      <div class="card box" aria-label="Table of contents">
+        <h3>On this page</h3>
+        <nav>
+          <a href="#info-collect">1. Information We Collect</a>
+          <a href="#use-data">2. How We Use Your Data</a>
+          <a href="#storage">3. Data Storage & Security</a>
+          <a href="#disclosure">4. Disclosure of Data</a>
+          <a href="#rights">5. Your Rights</a>
+          <a href="#grievance">6. Grievance Officer</a>
+          <a href="#children">7. Children’s Privacy</a>
+          <a href="#changes">8. Changes</a>
+          <a href="#contact">9. Contact Us</a>
+        </nav>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>t your account information anytime.</li>    <li><strong>Right to Deletion:</strong> You can delete your account and associated data. We will remove your data within 30 days.</li>
     <li><strong>Right to Withdraw Consent:</strong> You can withdraw your consent for data processing, subject to legal and contractual limitations.</li>
     <li><strong>Right to Grievance Redressal:</strong> If you have any concerns, you can contact our Grievance Officer.</li>
   </ul>
