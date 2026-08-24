@@ -947,34 +947,71 @@ let guruMicActive = false;
 let guruVideoPlaying = false;
 
 async function sendGuruWithVideo() {
-  const input = document.getElementById('guruInput');
-  const question = input.value.trim();
-  if (!question) return;
-  input.value = '';
-  showGuruVideoMode(true);
-  const statusSpan = document.getElementById('guruStatusText');
-  if (statusSpan) statusSpan.innerText = 'Guru is speaking...';
-  try {
-    const res = await fetch(`${API}/gemini/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: question,
-        system_prompt: `You are a wise, inspiring teacher. Respond short, warm, motivating (2-3 sentences). Start with "My dear student,". Reply in simple English or Hinglish.`,
-        history: guruHistory,
-        username: currentUser
-      })
-    });
-    const data = await res.json();
-    const reply = data.reply || "My dear student, please try again.";
-    guruHistory.push({ role: "user", content: question });
-    guruHistory.push({ role: "assistant", content: reply });
-    if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
-    speakGuruVideo(reply);
-  } catch (e) {
-    console.error(e);
-    speakGuruVideo("My dear student, there's a connection issue. Please try again.");
-  }
+    const input = document.getElementById('guruInput');
+    const question = input.value.trim();
+    if (!question) return;
+    input.value = '';
+    showGuruVideoMode(true);
+    const statusSpan = document.getElementById('guruStatusText');
+    if (statusSpan) statusSpan.innerText = 'Avatar is speaking...';
+    
+    try {
+        // Step 1: LLM se reply lo
+        const chatRes = await fetch(`${API}/gemini/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: question,
+                system_prompt: `You are a wise, inspiring teacher. Respond short, warm, motivating (2-3 sentences). Start with "My dear student,". Reply in simple English or Hinglish.`,
+                history: guruHistory,
+                username: currentUser
+            })
+        });
+        const chatData = await chatRes.json();
+        const reply = chatData.reply || "My dear student, please try again.";
+        
+        // Step 2: Sarvam TTS se audio generate karo
+        const ttsRes = await fetch(`${API}/tts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: reply, language: "hi-IN", speaker: "shubh" })
+        });
+        const ttsData = await ttsRes.json();
+        
+        // Step 3: D-ID Avatar generate karo
+        // 🔥 Pehle photo ko public URL pe upload karo (Supabase / Imgur)
+        const photoUrl = "https://uploads.onecompiler.io/43nytgtsf/1785346618853/teacher.pic.jpg"; // 🔥 Yahan change karo
+        
+        const avatarRes = await fetch(`${API}/did-avatar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                photo_url: photoUrl,
+                audio_url: ttsData.audio_url  // Agar D-ID audio accept kare
+                // Ya script: reply (agar D-ID TTS use karna hai)
+            })
+        });
+        const avatarData = await avatarRes.json();
+        
+        if (avatarData.video_url) {
+            // Video play karo
+            const video = document.getElementById('teacherVideo');
+            video.src = avatarData.video_url;
+            video.play();
+        } else {
+            throw new Error("Avatar generation failed");
+        }
+        
+        guruHistory.push({ role: "user", content: question });
+        guruHistory.push({ role: "assistant", content: reply });
+        if (guruHistory.length > 20) guruHistory = guruHistory.slice(-20);
+        
+    } catch (e) {
+        console.error(e);
+        showGuruVideoMode(false);
+        const statusSpan = document.getElementById('guruStatusText');
+        if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
+    }
 }
 
 // ==================== RELIABLE IDOL VOICE (always "shubh", retries instead of switching voice) ====================
