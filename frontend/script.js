@@ -627,7 +627,7 @@ async function sendChat() {
   }
 
   const typing = addTyping();
-  const langInstruction = `IMPORTANT: Default reply language is ENGLISH. Only reply in Hindi if the user's message below is clearly written in Hindi (Devanagari script or a full Hinglish sentence). Only reply in Bhojpuri if it is clearly Bhojpuri. If the message is a short phrase, single word, name, or ambiguous term written in plain English letters (e.g. "hack4bihar", "chat gpt"), you MUST reply in English. Do not mix languages.\n\nUser message: `;
+  const langInstruction = `IMPORTANT: Detect the language of the user's message below and reply in THAT SAME language — this applies to Hindi, Bhojpuri, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu, Assamese, or any other Indian language, not just Hindi. If the message is written in a native script (Devanagari, Tamil, Telugu, Gujarati, etc.) or a clear romanized sentence in that language, reply in that same language and script. Default reply language is ENGLISH only when the message is in English, or is a short phrase, single word, name, or ambiguous term written in plain English letters (e.g. "hack4bihar", "chat gpt"). Do not mix languages.\n\nUser message: `;
 
   try {
     let res;
