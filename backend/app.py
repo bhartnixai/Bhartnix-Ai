@@ -779,8 +779,6 @@ def generate_image():
         
         payload = {
             "prompt": prompt,
-            "width": 1024,
-            "height": 1024,
             "steps": 8
         }
         
