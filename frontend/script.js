@@ -842,7 +842,7 @@ function loadSession(index) {
   document.getElementById('historyModal').style.display = 'none';
   document.getElementById("messages").innerHTML = "";
   chatHistory = [];
-  session.messages.forEach(m => { addUserMessage(m.message); addBotMessage(m.response); chatHistory.push({ role: "user", content: m.message }); chatHistory.push({ role: "model", content: m.response }); });
+  session.messages.forEach(m => { addUserMessage(m.message); addBotMessage(m.response); chatHistory.push({ role: "user", content: m.message }); chatHistory.push({ role: "assistant", content: m.response }); });
   hideWelcomeMessage();
   switchMode("chat");
 }
