@@ -381,10 +381,9 @@ def chat():
     'सावधान', 'चेतावनी', 'आपातकाल',
     'बाढ़', 'भूकंप',
 
-    # General Search Intent
-    'who', 'what', 'when', 'where',
-    'why', 'how', 'कौन', 'क्या',
-    'कब', 'कहां', 'क्यों', 'कैसे',
+    # (removed overly-generic "who/what/when/where/why/how" words —
+    # they matched almost every normal question and forced a slow web
+    # search call before every single reply, causing the reply delay)
 
     # Extra Hindi
     'घटना', 'मामला', 'फैसला',
@@ -779,8 +778,6 @@ def generate_image():
         
         payload = {
             "prompt": prompt,
-            "width": 1024,
-            "height": 1024,
             "steps": 8
         }
         
