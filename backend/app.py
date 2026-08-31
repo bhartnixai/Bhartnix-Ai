@@ -221,7 +221,7 @@ def add_no_cache_headers(response):
     response.headers["Expires"] = "0"
     return response
 
-@app.route("/")
+@app.route("/home")
 def homepage():
     return send_from_directory(FRONTEND_DIR, 'home.html')
 
