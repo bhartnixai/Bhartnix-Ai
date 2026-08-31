@@ -206,18 +206,6 @@ def call_groq(messages_list, max_tokens=1024):
         logging.error(f"Groq Exception: {str(e)}")
         return None, str(e)
 
-# ====== NO-CACHE FIX ======
-# Without this, browsers cache the served HTML/CSS/JS aggressively, so a
-# normal reload/visit shows the OLD landing page/script until the user
-# does a hard refresh (Ctrl+Shift+R). This forces every response to be
-# revalidated, so updates show up on a normal reload too.
-@app.after_request
-def add_no_cache_headers(response):
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
-    return response
-
 # ====== FRONTEND SERVE ======
 @app.route("/privacy")
 def privacy_policy():
@@ -225,7 +213,7 @@ def privacy_policy():
 
 @app.route("/")
 def landing():
-    return send_from_directory(FRONTEND_DIR, 'land-ing.html')
+    return send_from_directory(FRONTEND_DIR, 'landing.html')
 
 @app.route("/chat")
 def chat_interface():
