@@ -213,7 +213,7 @@ def privacy_policy():
 
 @app.route("/")
 def landing():
-    return send_from_directory(FRONTEND_DIR, 'land-ing.html')
+    return send_from_directory(FRONTEND_DIR, 'landing.html')
 
 @app.route("/chat")
 def chat_interface():
