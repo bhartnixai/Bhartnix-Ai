@@ -222,8 +222,8 @@ def add_no_cache_headers(response):
     return response
 
 @app.route("/")
-def landing():
-    return send_from_directory(FRONTEND_DIR, 'landing.html')
+def homepage():
+    return send_from_directory(FRONTEND_DIR, 'home.html')
 
 @app.route("/chat")
 def chat_interface():
@@ -1192,4 +1192,3 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
 
-    
