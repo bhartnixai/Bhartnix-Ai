@@ -6,6 +6,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2255f4">
   <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
+  
   <script type="application/ld+json"> 
   {
     "@context": "https://schema.org",
@@ -19,11 +20,19 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BHARTNIX AI - Your Indian AI Assistant</title>
-  <meta name="description" content="Bhartnix AI - Ek powerful Indian AI assistant jo PDF, Image, aur multiple languages support karta hai.">
-  <meta property="og:title" content="Bhartnix AI">
-  <meta property="og:site_name" content="Bhartnix AI">
+  
+  <title>BHARTNIX AI — India's Own AI Assistant</title>
+  
+  <!-- 🔥 NEW META DESCRIPTION (Professional) -->
+  <meta name="description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
+  <meta property="og:title" content="BHARTNIX AI — India's Own AI Assistant">
+  <meta property="og:site_name" content="BHARTNIX AI">
+  <meta property="og:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
   <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BHARTNIX AI — India's Own AI Assistant">
+  <meta name="twitter:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE. DPIIT recognized.">
+  
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -69,7 +78,7 @@
 
     <div class="sidebar-section" style="margin-top:auto;">
       <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
-        Made by BHARTNIX Team
+        <a href="/privacy" style="color:var(--text-muted);text-decoration:none;">Privacy Policy</a>
       </div>
     </div>
   </div>
@@ -105,15 +114,15 @@
       style="display:none" onchange="handleFileUpload(event)">
   </div>
 
-  <!-- 🔥 DISCLAIMER - ChatGPT style (SIRF EK BAAR, SAHI JAGAH) -->
+  <!-- 🔥 DISCLAIMER + PRIVACY LINK -->
   <div style="text-align:center; font-size:0.65rem; color:var(--text-muted); margin-top:8px; opacity:0.6;">
-    BHARTNIX is AI and can make mistakes.
+    BHARTNIX is AI and can make mistakes. · <a href="/privacy" style="color:var(--text-muted);text-decoration:underline;">Privacy Policy</a>
   </div>
 </div>
 
     </div><!-- /panel-chat -->
 
-    <!-- TRANSLATE PANEL (Updated with 22 languages) -->
+    <!-- TRANSLATE PANEL -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translateSource" style="flex:1">
@@ -175,7 +184,7 @@
       <div class="result-box" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL (Updated with 22 languages) -->
+    <!-- TRANSLITERATE PANEL -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translitSource" style="flex:1">
@@ -295,5 +304,3 @@
 </script>
 </body>
 </html>
-
-
