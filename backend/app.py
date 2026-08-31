@@ -213,7 +213,7 @@ def privacy_policy():
 
 # ====== NO-CACHE FIX (DO NOT DELETE — meta tags in HTML alone don't work,
 # this is the real fix that forces browsers to always fetch the latest
-# landing page/JS/CSS instead of showing an old cached version) ======
+# home page/JS/CSS instead of showing an old cached version) ======
 @app.after_request
 def add_no_cache_headers(response):
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -221,7 +221,7 @@ def add_no_cache_headers(response):
     response.headers["Expires"] = "0"
     return response
 
-@app.route("/home")
+@app.route("/")
 def homepage():
     return send_from_directory(FRONTEND_DIR, 'home.html')
 
@@ -1191,4 +1191,3 @@ def text_to_speech_api():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
-
