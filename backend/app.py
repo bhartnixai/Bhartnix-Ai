@@ -1164,7 +1164,7 @@ def generate_video():
         return jsonify({"error": "Prompt is required"}), 400
     
     try:
-        # 1. Submit video generation task
+        # Submit video generation task
         response = requests.post(
             f"{AGNES_BASE_URL}/videos",
             headers={
@@ -1174,22 +1174,28 @@ def generate_video():
             json={
                 "model": "agnes-video-v2.0",
                 "prompt": prompt,
-                "num_frames": 121,
+                "duration": 5,
                 "width": 720,
                 "height": 1280
             },
             timeout=60
         )
-        response.raise_for_status()
+        
+        # 🔥 LOG THE FULL RESPONSE
+        print(f"[Video] Status: {response.status_code}")
+        print(f"[Video] Response: {response.text}")
+        
+        if response.status_code != 200:
+            return jsonify({"error": f"Agnes API error: {response.text}"}), 500
+        
         task_data = response.json()
         task_id = task_data.get("id")
         
         if not task_id:
-            return jsonify({"error": "Failed to start video generation"}), 500
+            return jsonify({"error": "No task ID received"}), 500
         
-        # 2. Poll for result (max 60 attempts, 5 sec each = ~5 min — video
-        # generation realistically takes a few minutes, 100s was too short)
-        for _ in range(60):
+        # Poll for result
+        for i in range(20):
             time.sleep(5)
             status_res = requests.get(
                 f"{AGNES_BASE_URL}/videos/{task_id}",
@@ -1197,6 +1203,7 @@ def generate_video():
             )
             status_data = status_res.json()
             status = status_data.get("status")
+            print(f"[Video] Attempt {i+1}: status={status}")
             
             if status == "completed":
                 video_url = status_data.get("video_url")
@@ -1207,7 +1214,7 @@ def generate_video():
         return jsonify({"error": "Video generation timed out"}), 408
         
     except Exception as e:
-        print(f"[Video Generation Error] {e}")
+        print(f"[Video Error] {e}")
         return jsonify({"error": str(e)}), 500
     
 # ====== TEXT TO SPEECH (IDOL FACE) ======
