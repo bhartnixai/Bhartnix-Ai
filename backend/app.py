@@ -1187,8 +1187,9 @@ def generate_video():
         if not task_id:
             return jsonify({"error": "Failed to start video generation"}), 500
         
-        # 2. Poll for result (max 20 attempts, 5 sec each = 100 sec)
-        for _ in range(20):
+        # 2. Poll for result (max 60 attempts, 5 sec each = ~5 min — video
+        # generation realistically takes a few minutes, 100s was too short)
+        for _ in range(60):
             time.sleep(5)
             status_res = requests.get(
                 f"{AGNES_BASE_URL}/videos/{task_id}",
