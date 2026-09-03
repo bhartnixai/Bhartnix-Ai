@@ -1174,7 +1174,7 @@ def generate_video():
             json={
                 "model": "agnes-video-v2.0",
                 "prompt": prompt,
-                "duration": 5,
+                "num_frames": 121,
                 "width": 720,
                 "height": 1280
             },

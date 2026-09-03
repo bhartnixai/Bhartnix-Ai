@@ -545,7 +545,7 @@ function switchMode(mode) {
   if (activeBtn) activeBtn.classList.add("active");
 
   // Sab panels ko hide karo
-  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-guru"];
+  const allPanels = ["panel-chat", "panel-translate", "panel-transliterate", "panel-image", "panel-video", "panel-guru"];
   allPanels.forEach(id => {
     const el = document.getElementById(id);
     if (el) {

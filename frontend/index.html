@@ -255,6 +255,14 @@
       <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🖼️ Image will appear here</div>
     </div>
 
+    <!-- VIDEO GEN PANEL -->
+    <div id="panel-video" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
+      <textarea id="videoInput" placeholder="Describe video..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
+      <button class="action-btn" onclick="generateVideo()" style="padding:10px; align-self:center; min-width:120px;">Generate</button>
+      <button id="saveVideoBtn" onclick="saveGeneratedVideo()" style="padding:10px; align-self:center; min-width:120px; display:none;">Save Video</button>
+      <div id="videoResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🎬 Video will appear here</div>
+    </div>
+
     <!-- GURU PANEL -->
     <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
       <div style="text-align:center; padding:20px;">
@@ -263,7 +271,6 @@
           <video id="teacherVideo" src="teacher.vid.mp4" preload="auto" style="width:100%; height:100%; border-radius:0; object-fit:cover; display:none;" muted playsinline></video>
         </div>
 
-    <button class="tool-btn" id="btn-video" onclick="switchMode('video')">Video</button>
         <div style="margin-top:16px;">
           <span class="guru-dot"></span>
           <span id="guruStatusText" style="font-size:0.8rem; color:var(--text-muted);">Ready to Inspire</span>
