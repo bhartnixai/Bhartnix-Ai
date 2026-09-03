@@ -25,6 +25,7 @@ import time
 import urllib.parse
 import random
 from dotenv import load_dotenv
+AGNES_API_KEY = os.getenv("AGNES_API_KEY")
 import razorpay
 
 # Tesseract path for Windows (local)
@@ -1150,6 +1151,64 @@ def delete_history():
     
     return jsonify({"success": True, "message": "History deleted"})
 
+# ====== VIDEO GENERATION (Agnes AI) ======
+AGNES_API_KEY = os.getenv("AGNES_API_KEY")
+AGNES_BASE_URL = "https://apihub.agnes-ai.com/v1"
+
+@app.route("/api/generate-video", methods=["POST"])
+def generate_video():
+    data = request.json
+    prompt = data.get("prompt", "")
+    
+    if not prompt:
+        return jsonify({"error": "Prompt is required"}), 400
+    
+    try:
+        # 1. Submit video generation task
+        response = requests.post(
+            f"{AGNES_BASE_URL}/videos",
+            headers={
+                "Authorization": f"Bearer {AGNES_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "agnes-video-v2.0",
+                "prompt": prompt,
+                "duration": 5,
+                "width": 720,
+                "height": 1280
+            },
+            timeout=60
+        )
+        response.raise_for_status()
+        task_data = response.json()
+        task_id = task_data.get("id")
+        
+        if not task_id:
+            return jsonify({"error": "Failed to start video generation"}), 500
+        
+        # 2. Poll for result (max 20 attempts, 5 sec each = 100 sec)
+        for _ in range(20):
+            time.sleep(5)
+            status_res = requests.get(
+                f"{AGNES_BASE_URL}/videos/{task_id}",
+                headers={"Authorization": f"Bearer {AGNES_API_KEY}"}
+            )
+            status_data = status_res.json()
+            status = status_data.get("status")
+            
+            if status == "completed":
+                video_url = status_data.get("video_url")
+                return jsonify({"video_url": video_url})
+            elif status == "failed":
+                return jsonify({"error": "Video generation failed"}), 500
+        
+        return jsonify({"error": "Video generation timed out"}), 408
+        
+    except Exception as e:
+        print(f"[Video Generation Error] {e}")
+        return jsonify({"error": str(e)}), 500
+    
 # ====== TEXT TO SPEECH (IDOL FACE) ======
 @app.route("/api/tts", methods=["POST"])
 def text_to_speech_api():

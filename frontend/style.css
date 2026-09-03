@@ -1078,6 +1078,14 @@ header::-webkit-scrollbar { display:none; }
   font-weight: 400;
 }
 
+/* Video Panel */
+#panel-video .result-box video {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
 /* ===== TABLE STYLING (For Markdown tables) ===== */
 .msg-bubble table {
   width: 100%;

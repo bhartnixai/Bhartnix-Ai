@@ -59,6 +59,64 @@ const LANGS = {
     "th-TH": "ไทย (Thai)"
 };
 
+// ==================== VIDEO GENERATION PANEL ====================
+let currentGeneratedVideo = null;
+const AGNES_API_KEY = "sk-Wll4Cb223CsQcBqm4LXCpNDAFaHLTInOuItOA8saEBIkMlZR";
+
+async function generateVideo() {
+    const input = document.getElementById('videoInput');
+    const prompt = input.value.trim();
+    const resultBox = document.getElementById('videoResult');
+    const saveBtn = document.getElementById('saveVideoBtn');
+    
+    if (!prompt) {
+        resultBox.innerHTML = '⚠️ Please enter a prompt first!';
+        return;
+    }
+    
+    resultBox.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div><p style="margin-top:8px;font-size:0.75rem;color:var(--text-muted);">Generating video... (may take 1-2 minutes)</p>`;
+    saveBtn.style.display = 'none';
+    
+    try {
+        const response = await fetch(`${API}/generate-video`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt })
+        });
+        
+        const data = await response.json();
+        
+        if (data.video_url) {
+            currentGeneratedVideo = data.video_url;
+            resultBox.innerHTML = `
+                <video controls autoplay loop style="max-width:100%; max-height:400px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                    <source src="${data.video_url}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            `;
+            saveBtn.style.display = 'block';
+        } else {
+            resultBox.innerHTML = `❌ Error: ${data.error || 'Failed to generate video'}`;
+        }
+    } catch (error) {
+        console.error('Video generation error:', error);
+        resultBox.innerHTML = `❌ Error: ${error.message || 'Failed to generate video'}`;
+    }
+}
+
+function saveGeneratedVideo() {
+    if (!currentGeneratedVideo) {
+        alert('No video to save! Generate a video first.');
+        return;
+    }
+    const link = document.createElement('a');
+    link.href = currentGeneratedVideo;
+    link.download = `bhartnix_ai_video_${Date.now()}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 function showWelcomeMessage() {
   const messagesDiv = document.getElementById("messages");
   if (!messagesDiv) return;
