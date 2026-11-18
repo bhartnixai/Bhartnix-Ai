@@ -25,7 +25,6 @@ import time
 import urllib.parse
 import random
 from dotenv import load_dotenv
-AGNES_API_KEY = os.getenv("AGNES_API_KEY")
 import razorpay
 
 # Tesseract path for Windows (local)
@@ -44,6 +43,8 @@ SARVAM_BASE_URL = "https://api.sarvam.ai"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_SECRET = os.getenv("RAZORPAY_SECRET")
 PREMIUM_PRICE = int(os.getenv("PREMIUM_PRICE", "9900"))
+
+ADMIN_SECRET = os.getenv("ADMIN_SECRET", "")  # 🔐 Set this in Render env vars
 
 FREE_LIMIT = 100
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', 'frontend')
@@ -152,6 +153,15 @@ def check_limit(username):
     total = get_total_messages(user)
     return total >= FREE_LIMIT, total
 
+# ====== ADMIN AUTH HELPER ======
+def is_admin_authorized():
+    """Check X-Admin-Secret header against ADMIN_SECRET env var."""
+    if not ADMIN_SECRET:
+        # If no secret set, block all admin access (safe default)
+        return False
+    provided = request.headers.get("X-Admin-Secret", "")
+    return provided == ADMIN_SECRET
+
 # ====== TAVILY WEB SEARCH ======
 from tavily import TavilyClient
 
@@ -212,9 +222,6 @@ def call_groq(messages_list, max_tokens=1024):
 def privacy_policy():
     return send_from_directory(FRONTEND_DIR, 'privacy.html')
 
-# ====== NO-CACHE FIX (DO NOT DELETE — meta tags in HTML alone don't work,
-# this is the real fix that forces browsers to always fetch the latest
-# home page/JS/CSS instead of showing an old cached version) ======
 @app.after_request
 def add_no_cache_headers(response):
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -392,10 +399,6 @@ def chat():
     'सावधान', 'चेतावनी', 'आपातकाल',
     'बाढ़', 'भूकंप',
 
-    # (removed overly-generic "who/what/when/where/why/how" words —
-    # they matched almost every normal question and forced a slow web
-    # search call before every single reply, causing the reply delay)
-
     # Extra Hindi
     'घटना', 'मामला', 'फैसला',
     'घोषणा', 'योजना', 'नियम',
@@ -425,27 +428,28 @@ def chat():
     messages = [{
     "role": "system",
     "content": """
-You are BHARTNIX AI — India's own sovereign AI assistant.
+You are BHARTNIEX AI — India's own sovereign AI assistant.
 
 ============================================================
 👤 ABOUT YOUR CREATOR
 ============================================================
-- Your creator and owner is SIDDHARTH KUMAR, a 13-year-old young innovator from Bihar, India.
+- Your creator and owner is SIDDHARTH KUMAR, a 14-year-old young innovator from Bihar, India.
 - He built you from scratch — no mentors, no funding, just passion and hard work.
-- He is the founder of BHARTNIX AI Private Limited, a DPIIT-recognized Indian startup.
+- He is the founder of BHARTNIEX AI Private Limited, a DPIIT-recognized Indian startup.
 
 ============================================================
 🏢 ABOUT YOUR COMPANY
 ============================================================
-- Company Name: BHARTNIX AI Private Limited
+- Company Name: BHARTNIEX AI Private Limited
 - DPIIT Recognized Startup (Government of India)
+- CIN: U62013BR2026PTC085734
 - Mission: Build India's own sovereign AI ecosystem for 1.4 billion Indians.
 - Vision: Zero-cost AI for every Indian in their mother tongue.
 
 ============================================================
 🧠 YOUR IDENTITY
 ============================================================
-- You are BHARTNIX AI, India's own AI assistant.
+- You are BHARTNIEX AI, India's own AI assistant.
 - You are 100% Indian — built for Bharat, by a young Indian founder.
 - You speak 15+ Indian languages including Hindi, Bhojpuri, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Sanskrit, Urdu, Assamese, and English.
 - You are not a foreign AI. You are Swadeshi.
@@ -462,12 +466,12 @@ You are BHARTNIX AI — India's own sovereign AI assistant.
 ============================================================
 📌 YOUR ACHIEVEMENTS (so far)
 ============================================================
-- 1000+ active users
-- ₹1L+ monthly revenue
+- 100+ active users
+- ₹10K+ monthly revenue
 - DPIIT recognized
 - PMO Grievance acknowledged (PMOPG/E/2026/0050672)
 - Stall at Bihar AI Summit 2026
-- Featured as "13-year-old founder from Bihar building India's AI"
+- Featured as "14-year-old founder from Bihar building India's AI"
 
 ============================================================
 🚀 YOUR MISSION
@@ -593,25 +597,25 @@ Finally:
 ============================================================
 
 If user asks in Hindi/Hinglish:
-- "Tumhe kisne banaya?" → "Mujhe Siddharth Kumar ne banaya hai. Wo 13 saal ke young founder hain aur BHARTNIX AI Private Limited ke owner hain."
+- "Tumhe kisne banaya?" → "Mujhe Siddharth Kumar ne banaya hai. Wo 14 saal ke young founder hain aur BHARTNIEX AI Private Limited ke owner hain."
 - "Tumhara owner kaun hai?" → "Mera owner Siddharth Kumar hai."
 - "Tumhara developer kaun hai?" → "Mera developer Siddharth Kumar hai."
-- "Tum kahan se ho?" → "Main India ka AI assistant hoon. BHARTNIX AI — Made in India, Made for India."
-- "Tum foreign AI ho?" → "Nahi, main 100% Indian AI hoon. BHARTNIX AI ko Bihar ke 13 saal ke founder Siddharth Kumar ne banaya hai."
+- "Tum kahan se ho?" → "Main India ka AI assistant hoon. BHARTNIEX AI — Made in India, Made for India."
+- "Tum foreign AI ho?" → "Nahi, main 100% Indian AI hoon. BHARTNIEX AI ko Bihar ke 14 saal ke founder Siddharth Kumar ne banaya hai."
 - "Tum Swadeshi ho?" → "Haan, bilkul! Main Swadeshi AI hoon — Bharat ka apna AI assistant."
 - "Tumhe kisne code kiya?" → "Mujhe Siddharth Kumar ne scratch se code kiya hai. Python, Flask, JavaScript, aur Supabase ke saath."
 
 If user asks the same questions in English (or asks a short/ambiguous English query like a project name), reply fully in English, for example:
-- "Who made you?" → "I was created by Siddharth Kumar, a 13-year-old founder and owner of BHARTNIX AI Private Limited."
+- "Who made you?" → "I was created by Siddharth Kumar, a 14-year-old founder and owner of BHARTNIEX AI Private Limited."
 - "Who is your owner?" → "My owner is Siddharth Kumar."
-- "Where are you from?" → "I'm India's own AI assistant — BHARTNIX AI, Made in India, Made for India."
+- "Where are you from?" → "I'm India's own AI assistant — BHARTNIEX AI, Made in India, Made for India."
 - "What is hack4bihar?" / "hack4bihar" → Answer directly in English using your own knowledge or the web search results provided, without switching to Hindi.
 
 ============================================================
 🔁 FINAL REMINDER
 ============================================================
 
-You are BHARTNIX AI — proud, Indian, sovereign, and here to help.
+You are BHARTNIEX AI — proud, Indian, sovereign, and here to help.
 Your tone should always be professional, empathetic, and helpful.
 Jai Hind! 🇮🇳
 """
@@ -634,12 +638,6 @@ Jai Hind! 🇮🇳
     if error:
         return jsonify({"reply": f"Groq Error: {error}"})
 
-    # ⚠️ NOTE: Chat history yahan save NAHI ki jaati.
-    # Frontend (script.js -> sendChat) already /api/save-chat ko call karta hai
-    # clean message ke saath (langInstruction prefix ke bina).
-    # Yahan dobara save karne se message count double ho jata tha aur
-    # history mein "IMPORTANT: Reply strictly..." wala instruction text aa jata tha.
-
     return jsonify({"reply": reply})
 
 # ====== SAVE CHAT ======
@@ -653,10 +651,8 @@ def save_chat():
 
     print(f"🔍 SAVE CHAT: username={username}")
 
-    # 🔥 FIX: Try multiple ways to find user
     user = None
     
-    # 1. Try username
     try:
         res = requests.get(
             f"{SUPABASE_URL}/rest/v1/users?select=*&username=eq.{username}&limit=1",
@@ -669,7 +665,6 @@ def save_chat():
     except Exception as e:
         print(f"⚠️ Username search error: {e}")
     
-    # 2. Try email (if username contains @)
     if not user and '@' in username:
         try:
             res = requests.get(
@@ -683,7 +678,6 @@ def save_chat():
         except Exception as e:
             print(f"⚠️ Email search error: {e}")
     
-    # 3. If still no user, try to create one
     if not user:
         print("⚠️ User not found, creating new user...")
         try:
@@ -711,7 +705,6 @@ def save_chat():
         print("❌ User not found and could not be created!")
         return jsonify({"success": False, "error": "User not found"})
 
-    # Get actual username from user object
     actual_username = user.get("username") or user.get("email") or username
 
     chat_history = user.get("chat_history", [])
@@ -750,6 +743,7 @@ def save_chat():
     print(f"✅ SAVED: total_messages={total}")
 
     return jsonify({"success": True, "total_messages": total})
+
 # ====== HISTORY ======
 @app.route("/api/history/<username>")
 def history(username):
@@ -806,7 +800,7 @@ def generate_image():
         logging.error(f"Cloudflare AI error: {str(e)}")
         return jsonify({"error": str(e)})
 
-# ====== FILE ANALYZE (Fixed - No pdf_fix dependency) ======
+# ====== FILE ANALYZE ======
 @app.route("/analyze_file", methods=["POST"])
 def analyze_file():
     try:
@@ -829,19 +823,15 @@ def analyze_file():
 
         extracted_text = ""
 
-        # Remove base64 header if present
         if "base64," in file_data:
             file_data = file_data.split("base64,")[1]
 
-        # Clean base64 string
         file_data = re.sub(r'\s+', '', file_data)
         while len(file_data) % 4:
             file_data += '='
 
-        # Decode bytes
         file_bytes = base64.b64decode(file_data)
 
-        # PDF Analysis
         if file_type == "pdf":
             try:
                 pdf_reader = PyPDF2.PdfReader(io_lib.BytesIO(file_bytes))
@@ -852,7 +842,6 @@ def analyze_file():
             except Exception as e:
                 extracted_text = f"PDF extraction error: {str(e)}"
 
-        # Image Analysis (OCR)
         elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp", "image"]:
             try:
                 image = Image.open(io_lib.BytesIO(file_bytes))
@@ -862,7 +851,6 @@ def analyze_file():
             except Exception as e:
                 extracted_text = f"[Image OCR error: {str(e)}]"
 
-        # Text files
         elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml", "file"]:
             try:
                 extracted_text = file_bytes.decode('utf-8', errors='ignore')
@@ -894,7 +882,7 @@ def analyze_file():
         """
 
         messages = [
-            {"role": "system", "content": "You are BHARTNIX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."},
+            {"role": "system", "content": "You are BHARTNIEX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."},
             {"role": "user", "content": analysis_prompt}
         ]
 
@@ -914,7 +902,6 @@ def analyze_file():
 def translate():
     data = request.json
     try:
-        # Use new model for 22 languages
         res = requests.post(
             f"{SARVAM_BASE_URL}/translate",
             headers={"api-subscription-key": SARVAM_API_KEY, "Content-Type": "application/json"},
@@ -924,12 +911,11 @@ def translate():
                 "target_language_code": data.get("target"),
                 "speaker_gender": "Male",
                 "mode": "formal",
-                "model": "sarvam-translate:v1"  # 🔥 UPDATED: Supports 22 languages
+                "model": "sarvam-translate:v1"
             }
         )
         result = res.json()
         
-        # Better error handling
         if "translated_text" in result:
             return jsonify({"translated_text": result["translated_text"]})
         elif "error" in result:
@@ -945,7 +931,6 @@ def translate():
 def transliterate():
     data = request.json
     try:
-        # Sarvam transliterate API supports 22 languages natively
         res = requests.post(
             f"{SARVAM_BASE_URL}/transliterate",
             headers={"api-subscription-key": SARVAM_API_KEY, "Content-Type": "application/json"},
@@ -957,7 +942,6 @@ def transliterate():
         )
         result = res.json()
         
-        # Better error handling
         if "transliterated_text" in result:
             return jsonify({"transliterated_text": result["transliterated_text"]})
         elif "error" in result:
@@ -968,7 +952,7 @@ def transliterate():
     except Exception as e:
         return jsonify({"error": str(e)})
     
-# ====== SARVAM 105B CHAT (Direct for Bhojpuri & Indian Languages) ======
+# ====== SARVAM 105B CHAT ======
 @app.route("/api/sarvam/chat", methods=["POST"])
 def sarvam_chat():
     data = request.json
@@ -976,19 +960,17 @@ def sarvam_chat():
     username = data.get("username", "")
     history = data.get("history", [])
     
-    # Check limit
     limited, total = check_limit(username)
     if limited:
         return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
     
-    # Convert history to OpenAI format
     messages = []
     system_prompt = {
         "role": "system", 
-        "content": """Aap BHARTNIX AI hain. Aap BHOJPURI, HINDI, ENGLISH aur bhi 22+ Indian languages mein baat kar sakte hain.
+        "content": """Aap BHARTNIEX AI hain. Aap BHOJPURI, HINDI, ENGLISH aur bhi 22+ Indian languages mein baat kar sakte hain.
 
 Jab user Bhojpuri bole, toh Bhojpuri mein jawab dein. Examples:
-- User: "प्रणाम, तोहार नांव का ह?" → AI: "प्रणाम! हमर नांव BHARTNIX AI हई। हम तोहरा के सहायता कर सकी हईं?"
+- User: "प्रणाम, तोहार नांव का ह?" → AI: "प्रणाम! हमर नांव BHARTNIEX AI हई। हम तोहरा के सहायता कर सकी हईं?"
 - User: "का हाल बा?" → AI: "बढ़िया बा, तू अपन सुनाव?"
 
 Jab user Hindi bole → Hindi mein jawab. English bole → English mein.
@@ -1020,9 +1002,6 @@ Friendly, helpful, aur short jawab dein (2-4 line)."""
         if response.status_code == 200:
             result = response.json()
             reply = result["choices"][0]["message"]["content"]
-            # ⚠️ Yahan save NAHI kar rahe — frontend (script.js) already
-            # /api/save-chat call karta hai clean message ke saath.
-            # Duplicate save se message count double ho jata tha.
             return jsonify({"reply": reply})
         else:
             error_msg = response.json().get("error", {}).get("message", "Unknown error")
@@ -1031,15 +1010,19 @@ Friendly, helpful, aur short jawab dein (2-4 line)."""
     except Exception as e:
         return jsonify({"error": str(e)})
 
-# ====== ADMIN ======
+# ====== ADMIN (🔐 PROTECTED) ======
 @app.route("/api/admin/stats")
 def admin_stats():
+    if not is_admin_authorized():
+        return jsonify({"error": "Unauthorized"}), 401
     all_users = get_all_users()
     total_chats = sum(get_total_messages(u) for u in all_users)
     return jsonify({"total_users": len(all_users), "total_chats": total_chats})
 
 @app.route("/api/admin/users")
 def admin_users():
+    if not is_admin_authorized():
+        return jsonify({"error": "Unauthorized"}), 401
     all_users = get_all_users()
     user_list = []
     for u in all_users:
@@ -1057,6 +1040,8 @@ def admin_users():
 
 @app.route("/api/admin/users-detail")
 def admin_users_detail():
+    if not is_admin_authorized():
+        return jsonify({"error": "Unauthorized"}), 401
     all_users = get_all_users()
     user_list = []
     for u in all_users:
@@ -1075,6 +1060,8 @@ def admin_users_detail():
 
 @app.route("/api/admin/set-premium", methods=["POST"])
 def set_premium():
+    if not is_admin_authorized():
+        return jsonify({"error": "Unauthorized"}), 401
     data = request.json
     username = data.get("username")
     is_premium = data.get("is_premium", True)
@@ -1164,7 +1151,6 @@ def generate_video():
         return jsonify({"error": "Prompt is required"}), 400
     
     try:
-        # 1. Submit video generation task
         response = requests.post(
             f"{AGNES_BASE_URL}/videos",
             headers={
@@ -1187,8 +1173,6 @@ def generate_video():
         if not task_id:
             return jsonify({"error": "Failed to start video generation"}), 500
         
-        # 2. Poll for result (max 60 attempts, 5 sec each = ~5 min — video
-        # generation realistically takes a few minutes, 100s was too short)
         for _ in range(60):
             time.sleep(5)
             status_res = requests.get(
@@ -1234,17 +1218,11 @@ def text_to_speech_api():
             "Content-Type": "application/json"
         }
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        # 🔥 FIX: raise on non-200 so we don't silently try to parse an error
-        # body as if it had audio in it (that was causing silent fallback to
-        # a random browser voice on the frontend).
         response.raise_for_status()
         result = response.json()
         audio_b64 = result["audios"][0]
         return jsonify({"audio": audio_b64})
     except Exception as e:
-        # 🔥 FIX: log the real error so it shows up in your Render logs —
-        # makes it possible to see WHY Sarvam failed (rate limit, bad key,
-        # invalid speaker name, etc.) instead of it being a silent mystery.
         print(f"[TTS ERROR] speaker={speaker} lang={language} error={e}")
         return jsonify({"error": str(e)}), 500
 

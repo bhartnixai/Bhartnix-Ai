@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BHARTNIX AI – Admin Panel</title>
+  <title>BHARTNIEX AI – Admin Panel</title>
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     body {
@@ -85,11 +85,60 @@
       padding: 8px 20px;
       cursor: pointer;
     }
+    .logout-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 8px 20px;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    #authGate {
+      max-width: 400px;
+      margin: 80px auto;
+      background: white;
+      padding: 32px;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(34,85,244,0.1);
+      text-align: center;
+    }
+    #authGate h2 { margin-bottom: 20px; font-size: 1.3rem; }
+    #authGate input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #dce6f8;
+      margin-bottom: 16px;
+      font-size: 1rem;
+    }
+    #authGate button {
+      width: 100%;
+      background: #2255f4;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #authError { color: #ef4444; font-size: 0.85rem; margin-top: 8px; }
+    #dashboard { display: none; }
   </style>
 </head>
 <body>
-<div class="container">
-  <h1>🔐 BHARTNIX AI Admin</h1>
+
+<!-- 🔐 LOGIN GATE -->
+<div id="authGate">
+  <h2>🔐 Admin Login</h2>
+  <input type="password" id="adminSecret" placeholder="Enter admin secret" onkeydown="if(event.key==='Enter')tryLogin()">
+  <button onclick="tryLogin()">Login</button>
+  <div id="authError"></div>
+</div>
+
+<!-- 📊 DASHBOARD -->
+<div class="container" id="dashboard">
+  <h1>🔐 BHARTNIEX AI Admin</h1>
   <div class="sub">Monitor users, manage premium, track growth</div>
 
   <div class="stats-grid" id="statsGrid">
@@ -102,6 +151,7 @@
   <div class="search-bar">
     <input type="text" id="searchInput" placeholder="Search by username or email...">
     <button class="refresh-btn" onclick="fetchUsers()">⟳ Refresh</button>
+    <button class="logout-btn" onclick="logout()">Logout</button>
   </div>
 
   <div style="overflow-x: auto;">
@@ -117,28 +167,67 @@
 </div>
 
 <script>
-  const API_BASE = 'https://bhartnix-ai-1.onrender.com/api/admin';  // change if needed
+  const API_BASE = '/api/admin';   // ✅ relative path — works local + production
   let allUsers = [];
+  let adminSecret = localStorage.getItem('adminSecret') || '';
+
+  function authHeaders() {
+    return { 'X-Admin-Secret': adminSecret };
+  }
+
+  async function tryLogin() {
+    const input = document.getElementById('adminSecret');
+    const secret = input.value.trim();
+    if (!secret) { showAuthError('Secret daalo'); return; }
+
+    // Test by calling stats
+    try {
+      const res = await fetch(`${API_BASE}/stats`, { headers: { 'X-Admin-Secret': secret } });
+      if (res.status === 401) { showAuthError('Galat secret!'); return; }
+      if (!res.ok) { showAuthError('Server error'); return; }
+      adminSecret = secret;
+      localStorage.setItem('adminSecret', secret);
+      showDashboard();
+    } catch(e) {
+      showAuthError('Network error: ' + e.message);
+    }
+  }
+
+  function showAuthError(msg) {
+    document.getElementById('authError').innerText = msg;
+  }
+
+  function showDashboard() {
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    fetchStats();
+    fetchUsers();
+  }
+
+  function logout() {
+    localStorage.removeItem('adminSecret');
+    location.reload();
+  }
 
   async function fetchStats() {
     try {
-      const res = await fetch(`${API_BASE}/stats`);
+      const res = await fetch(`${API_BASE}/stats`, { headers: authHeaders() });
+      if (res.status === 401) { logout(); return; }
       const data = await res.json();
       document.getElementById('totalUsers').innerText = data.total_users || 0;
       document.getElementById('totalChats').innerText = data.total_chats || 0;
-      // extra: premium count from /users
     } catch(e) { console.error(e); }
   }
 
   async function fetchUsers() {
     try {
-      const res = await fetch(`${API_BASE}/users`);
+      const res = await fetch(`${API_BASE}/users`, { headers: authHeaders() });
+      if (res.status === 401) { logout(); return; }
       const users = await res.json();
       allUsers = users.users || [];
       renderUserTable(allUsers);
       const premiumCount = allUsers.filter(u => u.is_premium).length;
       document.getElementById('premiumUsers').innerText = premiumCount;
-      // rough revenue estimate (₹99 per premium)
       document.getElementById('monthlyRevenue').innerText = `₹${premiumCount * 99}`;
     } catch(e) {
       document.getElementById('userTableBody').innerHTML = '<tr><td colspan="6">Failed to load users</td></tr>';
@@ -164,11 +253,12 @@
     try {
       const res = await fetch(`${API_BASE}/set-premium`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ username, is_premium: makePremium })
       });
+      if (res.status === 401) { logout(); return; }
       if (res.ok) {
-        fetchUsers(); // refresh
+        fetchUsers();
         fetchStats();
       } else { alert('Failed to update premium status'); }
     } catch(e) { alert('Error: ' + e.message); }
@@ -182,8 +272,15 @@
     renderUserTable(filtered);
   });
 
-  fetchStats();
-  fetchUsers();
+  // Auto-login if secret already saved
+  if (adminSecret) {
+    fetch(`${API_BASE}/stats`, { headers: { 'X-Admin-Secret': adminSecret } })
+      .then(res => {
+        if (res.ok) showDashboard();
+        else { localStorage.removeItem('adminSecret'); }
+      })
+      .catch(() => {});
+  }
 </script>
 </body>
 </html>
