@@ -320,6 +320,11 @@ async function loadLimitStatus() {
     totalMessages = data.total_messages || 0;
     isPremium = data.is_premium || false;
     
+    // Hide upgrade button if user is premium
+const upgradeBtn = document.querySelector('.upgrade-btn');
+if (upgradeBtn && isPremium) {
+    upgradeBtn.style.display = 'none';
+}
     // ✅ DIRECT DOM UPDATE (No function call)
     const bar = document.getElementById("limitBar");
     if (!bar) {
@@ -1281,6 +1286,41 @@ function toggleAvatarMic() {
     if (statusSpan) statusSpan.innerText = 'Ready to Inspire';
   };
   AvatarMicRecognition.start();
+}
+
+// ==================== SIDEBAR UPGRADE BUTTON LOGIC ====================
+async function openUpgradeModal() {
+    // 1. Check if user is logged in
+    if (!currentUser) {
+        window.location.href = '/login';
+        return;
+    }
+
+    // 2. Check if already premium
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (isPremium || user.is_premium) {
+        alert("🎉 Aap pehle se hi Premium member hain! Unlimited chats enjoy karein.");
+        return;
+    }
+
+    // 3. Hide the upgrade button temporarily (optional)
+    const btn = document.querySelector('.upgrade-btn');
+    if (btn) {
+        btn.innerHTML = "⏳ Loading...";
+        btn.disabled = true;
+    }
+
+    // 4. Trigger the existing payment logic
+    // (Tumhare paas already showPayment() function hai, hum usi ko call kar rahe hain)
+    await showPayment();
+
+    // 5. Restore button if payment fails or user closes Razorpay
+    if (btn) {
+        setTimeout(() => {
+            btn.innerHTML = "⚡ Upgrade to Premium";
+            btn.disabled = false;
+        }, 2000);
+    }
 }
 
 window.onload = init;
