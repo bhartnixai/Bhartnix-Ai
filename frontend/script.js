@@ -410,8 +410,7 @@ function showLimitReached() {
 }
 
 async function showPayment() {
-  const btn = document.querySelector('[onclick="showPayment()"]');
-  if (btn) btn.disabled = true;
+  // Button disable logic ab openUpgradeModal mein handle ho rahi hai
   try {
     const res = await fetch(`${API}/create-order`, {
       method: "POST",
