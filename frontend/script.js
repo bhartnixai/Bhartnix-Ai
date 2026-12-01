@@ -1287,7 +1287,7 @@ function toggleAvatarMic() {
   AvatarMicRecognition.start();
 }
 
-// ==================== SIDEBAR UPGRADE BUTTON LOGIC ====================
+// ==================== SIDEBAR UPGRADE BUTTON LOGIC (FIXED) ====================
 async function openUpgradeModal() {
     // 1. Check if user is logged in
     if (!currentUser) {
@@ -1295,9 +1295,18 @@ async function openUpgradeModal() {
         return;
     }
 
-    // 2. Check if already premium
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    if (isPremium || user.is_premium) {
+    // 🔥 FIX: Safe check for premium status (handles both string and object in localStorage)
+    const storedUser = localStorage.getItem('user');
+    let userIsPremium = false;
+    if (storedUser && storedUser.startsWith('{')) {
+        try {
+            userIsPremium = JSON.parse(storedUser).is_premium;
+        } catch (e) {
+            console.log("JSON Parse error handled:", e);
+        }
+    }
+
+    if (isPremium || userIsPremium) {
         alert("🎉 Aap pehle se hi Premium member hain! Unlimited chats enjoy karein.");
         return;
     }
@@ -1318,7 +1327,7 @@ async function openUpgradeModal() {
         setTimeout(() => {
             btn.innerHTML = "⚡ Upgrade to Premium";
             btn.disabled = false;
-        }, 2000);
+        }, 3000);
     }
 }
 
