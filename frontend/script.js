@@ -770,12 +770,11 @@ function addUserMessage(text) {
   const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message user";
-  // Copy button add kiya aur wrapper banaya relative positioning ke liye
   div.innerHTML = `
-    <div style="position:relative; display:flex; flex-direction:column; align-items:flex-end;">
-      <div class="msg-bubble" style="padding-right: 36px;">${escapeHtml(text)}</div>
-      <button class="copy-btn" onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'")}')" style="position:absolute; top:8px; right:8px; width:20px; height:20px; border:none; background:transparent; cursor:pointer; opacity:0.5; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
-        <img src="${COPY_ICON}" style="width:100%; height:100%; object-fit:contain;">
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+      <button onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'")}')" style="background:transparent; border:none; cursor:pointer; display:flex; align-items:center; gap:4px; opacity:0.6; padding:0; font-size:0.7rem; color:#64748b; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
+        <img src="${COPY_ICON}" style="width:14px; height:14px; object-fit:contain;"> Copy
       </button>
     </div>
   `;
@@ -823,12 +822,11 @@ function addBotMessage(text) {
   const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message bot";
-  // Yahan bhi copy button add kiya hai
   div.innerHTML = `
-    <div style="position:relative; display:flex; flex-direction:column; align-items:flex-start;">
-      <div class="msg-bubble" style="padding-right: 36px;">${formatText(text)}</div>
-      <button class="copy-btn" onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')" style="position:absolute; top:8px; right:8px; width:20px; height:20px; border:none; background:transparent; cursor:pointer; opacity:0.5; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
-        <img src="${COPY_ICON}" style="width:100%; height:100%; object-fit:contain;">
+    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
+      <div class="msg-bubble">${formatText(text)}</div>
+      <button onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')" style="background:transparent; border:none; cursor:pointer; display:flex; align-items:center; gap:4px; opacity:0.6; padding:0; font-size:0.7rem; color:#64748b; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
+        <img src="${COPY_ICON}" style="width:14px; height:14px; object-fit:contain;"> Copy
       </button>
     </div>
   `;
