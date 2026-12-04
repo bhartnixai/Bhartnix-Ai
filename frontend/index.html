@@ -4,7 +4,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#2255f4">
   <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
   
   <script type="application/ld+json"> 
@@ -183,8 +183,8 @@
         </select>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;"></textarea>
-        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); cursor:pointer;">၊၊||၊</button>
+        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea>
+        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button>
       </div>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box" id="translateResult">Results here</div>
@@ -245,8 +245,8 @@
         </select>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px;"></textarea>
-        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); cursor:pointer;">၊၊||၊</button>
+        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea>
+        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button>
       </div>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box" id="translitResult">Results here</div>
@@ -254,7 +254,7 @@
 
     <!-- IMAGE PANEL -->
     <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);"></textarea>
+      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
       <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">Generate</button>
       <button id="saveImageBtn" onclick="saveGeneratedImage()" style="padding:10px; align-self:center; min-width:120px;">Save Image</button>
       <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🖼️ Image will appear here</div>
@@ -262,7 +262,7 @@
 
     <!-- VIDEO GEN PANEL -->
     <div id="panel-video" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="videoInput" placeholder="Describe video..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);"></textarea>
+      <textarea id="videoInput" placeholder="Describe video..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
       <button class="action-btn" onclick="generateVideo()" style="padding:10px; align-self:center; min-width:120px;">Generate</button>
       <button id="saveVideoBtn" onclick="saveGeneratedVideo()" style="padding:10px; align-self:center; min-width:120px; display:none;">Save Video</button>
       <div id="videoResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🎬 Video will appear here</div>
@@ -281,7 +281,7 @@
           <span id="guruStatusText" style="font-size:0.8rem; color:var(--text-muted);">Ready to Inspire</span>
         </div>
       <div class="input-area" style="margin-top:auto; border-top:1px solid var(--border); background:var(--surface); padding:12px 16px;">
-        <div class="input-row" style="display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:30px; padding:6px 12px;">
+        <div class="input-row" style="display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:30px; padding:6px 12px;">
           <textarea id="guruInput" placeholder="Ask something..." rows="1" style="flex:1; background:transparent; border:none; outline:none; resize:none; padding:10px 0; font-family:inherit; font-size:0.9rem; line-height:1.4; max-height:100px;"></textarea>
           <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()" style="background:transparent; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.1rem; color:var(--text-muted);">၊၊||၊</button>
           <button class="send-btn" onclick="sendGuruWithVideo()" style="background:linear-gradient(135deg, var(--accent), #4f46e5); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; box-shadow:0 2px 6px rgba(34,85,244,0.3);">➤</button>
