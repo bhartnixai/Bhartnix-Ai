@@ -15,6 +15,8 @@ let isPremium = false;
 
 let currentGeneratedImage = null;
 
+const COPY_ICON = "https://uploads.onecompiler.io/43nytgtsf/1796405180782/copy-button-icon.webp";
+
 const LANGS = {
     // ===== SARVAM 22 INDIAN LANGUAGES =====
     "hi-IN": "हिन्दी (Hindi)",
@@ -768,7 +770,15 @@ function addUserMessage(text) {
   const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message user";
-  div.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+  // Copy button add kiya aur wrapper banaya relative positioning ke liye
+  div.innerHTML = `
+    <div style="position:relative; display:flex; flex-direction:column; align-items:flex-end;">
+      <div class="msg-bubble" style="padding-right: 36px;">${escapeHtml(text)}</div>
+      <button class="copy-btn" onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'")}')" style="position:absolute; top:8px; right:8px; width:20px; height:20px; border:none; background:transparent; cursor:pointer; opacity:0.5; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+        <img src="${COPY_ICON}" style="width:100%; height:100%; object-fit:contain;">
+      </button>
+    </div>
+  `;
   messagesDiv.appendChild(div);
   scrollDown();
 }
@@ -813,7 +823,15 @@ function addBotMessage(text) {
   const messagesDiv = document.getElementById("messages");
   const div = document.createElement("div");
   div.className = "message bot";
-  div.innerHTML = `<div class="msg-bubble">${formatText(text)}</div>`;
+  // Yahan bhi copy button add kiya hai
+  div.innerHTML = `
+    <div style="position:relative; display:flex; flex-direction:column; align-items:flex-start;">
+      <div class="msg-bubble" style="padding-right: 36px;">${formatText(text)}</div>
+      <button class="copy-btn" onclick="copyText(this, '${escapeHtml(text).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')" style="position:absolute; top:8px; right:8px; width:20px; height:20px; border:none; background:transparent; cursor:pointer; opacity:0.5; transition:0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+        <img src="${COPY_ICON}" style="width:100%; height:100%; object-fit:contain;">
+      </button>
+    </div>
+  `;
   messagesDiv.appendChild(div);
   scrollDown();
   if (lastInputWasMic) { lastInputWasMic = false; speakText(text); }
@@ -1329,6 +1347,20 @@ async function openUpgradeModal() {
             btn.disabled = false;
         }, 3000);
     }
+}
+
+// ==================== COPY BUTTON LOGIC ====================
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    // Icon ko temporarily green tick banao
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<span style="color:#10b981; font-size:16px; font-weight:bold;">✔</span>';
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+    }, 2000);
+  }).catch((err) => {
+    console.error("Copy failed: ", err);
+  });
 }
 
 window.onload = init;
