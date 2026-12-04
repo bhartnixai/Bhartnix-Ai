@@ -3,325 +3,576 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>BHARTNIX AI - Premium Login</title>
-
+  <title>BHARTNIX AI — Login</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
+    :root {
+      --accent:      #3b82f6;
+      --accent2:     #6366f1;
+      --accent-sky:  #22d3ee;
+      --accent-glow: rgba(59, 130, 246, 0.4);
+      --text:        #f1f5f9;
+      --text-2:      #cbd5e1;
+      --text-muted:  #94a3b8;
+      --bg-deep:     #05080f;
     }
 
-    body{
-      min-height:100vh;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      overflow:hidden;
-      font-family:'Poppins',sans-serif;
-      background:#050816;
-      position:relative;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-deep);
+      overflow: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
     }
 
-    body::before{
-      content:'';
-      position:absolute;
-      width:200%;
-      height:200%;
+    /* Background orbs */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
       background:
-      radial-gradient(circle at 20% 20%, #6c5ce7 0%, transparent 25%),
-      radial-gradient(circle at 80% 30%, #00cec9 0%, transparent 25%),
-      radial-gradient(circle at 50% 80%, #fd79a8 0%, transparent 25%);
-      animation: moveBg 15s linear infinite;
-      z-index:-2;
-      filter: blur(80px);
+        radial-gradient(ellipse 70% 50% at 15% 20%, rgba(59,130,246,0.2), transparent 50%),
+        radial-gradient(ellipse 60% 45% at 85% 70%, rgba(99,102,241,0.15), transparent 45%),
+        radial-gradient(ellipse 50% 40% at 50% 90%, rgba(34,211,238,0.08), transparent 50%),
+        linear-gradient(180deg, #05080f 0%, #0a0f1c 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+    }
+    .orb-1 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(59,130,246,0.55), transparent 70%);
+      top: -140px; left: -100px;
+      animation: float 18s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(99,102,241,0.4), transparent 70%);
+      bottom: -100px; right: -80px;
+      animation: float 22s ease-in-out infinite reverse;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(20px, -30px); }
     }
 
-    @keyframes moveBg{
-      0%{transform:translate(0,0);}
-      50%{transform:translate(-10%, -10%);}
-      100%{transform:translate(0,0);}
+    /* noise */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
     }
 
-    .circle{
-      position:absolute;
-      border-radius:50%;
-      backdrop-filter:blur(8px);
-      background:rgba(255,255,255,0.05);
-      animation:float 8s infinite ease-in-out;
+    /* ── MAIN CARD (split) ── */
+    .login-shell {
+      position: relative;
+      z-index: 2;
+      width: 920px;
+      max-width: 94vw;
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow:
+        0 32px 80px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1);
     }
 
-    .circle:nth-child(1){
-      width:280px;
-      height:280px;
-      top:-80px;
-      left:-80px;
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(36px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .circle:nth-child(2){
-      width:200px;
-      height:200px;
-      bottom:-60px;
-      right:-60px;
-      animation-delay:2s;
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      position: relative;
+      background: linear-gradient(160deg, rgba(59,130,246,0.18), rgba(99,102,241,0.12), rgba(10,15,28,0.4));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 40px;
+      overflow: hidden;
     }
 
-    .circle:nth-child(3){
-      width:120px;
-      height:120px;
-      top:15%;
-      right:15%;
-      animation-delay:4s;
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(34,211,238,0.2), transparent 70%);
+      bottom: -60px; left: -40px;
+      filter: blur(40px);
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%);
+      top: -40px; right: -30px;
+      filter: blur(30px);
     }
 
-    @keyframes float{
-      0%,100%{
-        transform:translateY(0px);
-      }
-      50%{
-        transform:translateY(-20px);
-      }
+    .left-top {
+      position: relative;
+      z-index: 1;
     }
 
-    .login-card{
-      width:400px;
-      max-width:92%;
-      padding:45px 35px;
-      border-radius:30px;
-      background:rgba(255,255,255,0.08);
-      backdrop-filter:blur(20px);
-      border:1px solid rgba(255,255,255,0.15);
-      box-shadow:0 20px 60px rgba(0,0,0,0.4);
-      text-align:center;
-      position:relative;
-      overflow:hidden;
-      animation:fadeIn 1s ease;
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .brand-logo {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #fff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    @keyframes fadeIn{
-      from{
-        opacity:0;
-        transform:translateY(30px);
-      }
-      to{
-        opacity:1;
-        transform:translateY(0);
-      }
+    .left-headline {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+      letter-spacing: -0.6px;
+      margin-bottom: 14px;
+    }
+    .left-headline span {
+      background: linear-gradient(135deg, #60a5fa, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .login-card::before{
-      content:'';
-      position:absolute;
-      width:200px;
-      height:200px;
-      background:linear-gradient(45deg,#6c5ce7,#00cec9);
-      border-radius:50%;
-      top:-120px;
-      right:-120px;
-      opacity:0.3;
+    .left-desc {
+      font-size: 0.9rem;
+      color: var(--text-2);
+      line-height: 1.65;
+      max-width: 300px;
     }
 
-    .logo{
-      width:90px;
-      height:90px;
-      margin:auto;
-      border-radius:25px;
-      overflow:hidden;
-      box-shadow:0 10px 30px rgba(0,0,0,0.4);
-      animation:pulse 2s infinite;
+    /* visual illustration area */
+    .visual-area {
+      position: relative;
+      z-index: 1;
+      margin-top: 28px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 180px;
     }
 
-    .logo img{
-      width:100%;
-      height:100%;
-      object-fit:cover;
+    .visual-card {
+      width: 100%;
+      max-width: 300px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      transform: perspective(800px) rotateY(-4deg) rotateX(4deg);
+      transition: transform 0.4s ease;
+    }
+    .visual-card:hover {
+      transform: perspective(800px) rotateY(0) rotateX(0);
     }
 
-    @keyframes pulse{
-      0%,100%{
-        transform:scale(1);
-      }
-      50%{
-        transform:scale(1.05);
-      }
+    .vc-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .vc-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .vc-dot:nth-child(1) { background: #ef4444; }
+    .vc-dot:nth-child(2) { background: #f59e0b; }
+    .vc-dot:nth-child(3) { background: #10b981; }
+
+    .vc-chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vc-msg {
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      max-width: 88%;
+    }
+    .vc-msg.bot {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-2);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .vc-msg.user {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
-    h1{
-      margin-top:22px;
-      font-size:32px;
-      font-weight:700;
-      color:#fff;
-      letter-spacing:1px;
+    .left-footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 12px;
+      border-radius: 40px;
+    }
+    .stat-pill strong {
+      color: #60a5fa;
+      font-weight: 700;
     }
 
-    .tagline{
-      color:rgba(255,255,255,0.75);
-      margin-top:8px;
-      font-size:14px;
-      margin-bottom:35px;
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      background: rgba(8, 12, 22, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 44px;
+      position: relative;
     }
 
-    .loading{
-      display:none;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      margin-top:20px;
-      padding:10px;
-      background:rgba(255,255,255,0.1);
-      border-radius:12px;
+    .right-inner {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
     }
 
-    .loading.show{
-      display:flex;
+    .welcome-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #60a5fa;
+      margin-bottom: 10px;
     }
 
-    .spinner{
-      width:20px;
-      height:20px;
-      border:2px solid rgba(255,255,255,0.3);
-      border-top-color:#00cec9;
-      border-radius:50%;
-      animation:spin 0.8s linear infinite;
+    .welcome-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
     }
 
-    @keyframes spin{
-      to{transform:rotate(360deg);}
+    .welcome-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 36px;
     }
 
-    .loading span{
-      color:rgba(255,255,255,0.8);
-      font-size:13px;
+    /* Google button */
+    .google-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      font-family: inherit;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22,1,0.36,1);
+      backdrop-filter: blur(8px);
+    }
+    .google-btn:hover {
+      background: rgba(255,255,255,0.11);
+      border-color: rgba(255,255,255,0.28);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+    }
+    .google-btn:active { transform: scale(0.98); }
+    .google-btn img {
+      width: 22px;
+      height: 22px;
     }
 
-    .msg{
-      margin-top:15px;
-      font-size:13px;
-      min-height:20px;
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 26px 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
     }
-
-    .msg.error{
-      color:#ff7675;
-    }
-
-    .msg.success{
-      color:#55efc4;
-    }
-
-    .login-btn{
-      width:100%;
-      padding:15px;
-      border:none;
-      border-radius:16px;
-      background:linear-gradient(135deg,#6c5ce7,#00cec9);
-      color:white;
-      font-size:16px;
-      font-weight:600;
-      cursor:pointer;
-      transition:0.35s;
-      margin-top:10px;
-      position:relative;
-      overflow:hidden;
-    }
-
-    .login-btn:hover{
-      transform:translateY(-3px);
-      box-shadow:0 15px 25px rgba(0,206,201,0.3);
-    }
-
-    .divider{
-      display:flex;
-      align-items:center;
-      margin:28px 0;
-      color:rgba(255,255,255,0.5);
-      font-size:13px;
-    }
-
     .divider::before,
-    .divider::after{
-      content:'';
-      flex:1;
-      height:1px;
-      background:rgba(255,255,255,0.15);
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+    .divider span { margin: 0 14px; }
+
+    .info-box {
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: var(--text-2);
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+    .info-box strong {
+      color: #93c5fd;
+      font-weight: 600;
     }
 
-    .divider span{
-      margin:0 10px;
+    /* loading + msg */
+    .loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+    }
+    .loading.show { display: flex; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent-sky);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading span {
+      color: var(--text-2);
+      font-size: 0.82rem;
     }
 
-    .google-btn{
-      width:100%;
-      padding:14px;
-      border:none;
-      border-radius:16px;
-      background:#fff;
-      color:#111;
-      font-weight:600;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      gap:12px;
-      cursor:pointer;
-      transition:0.3s;
+    .msg {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      min-height: 20px;
+      text-align: center;
+    }
+    .msg.error { color: #f87171; }
+    .msg.success { color: #34d399; }
+
+    .footer-note {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .footer-note a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* back link */
+    .back-home {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 40px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s;
+      backdrop-filter: blur(10px);
+    }
+    .back-home:hover {
+      color: #fff;
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
     }
 
-    .google-btn:hover{
-      transform:translateY(-2px);
-      box-shadow:0 10px 25px rgba(255,255,255,0.15);
-    }
-
-    .google-btn img{
-      width:22px;
-    }
-
-    .footer{
-      margin-top:28px;
-      color:rgba(255,255,255,0.5);
-      font-size:12px;
-    }
-
-    @media(max-width:500px){
-      .login-card{
-        padding:35px 25px;
+    /* ── MOBILE ── */
+    @media (max-width: 780px) {
+      body { overflow-y: auto; padding: 24px 0; }
+      .login-shell {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        max-width: 420px;
       }
-      h1{
-        font-size:26px;
+      .left-panel {
+        padding: 32px 28px 24px;
+        min-height: 280px;
       }
+      .left-headline { font-size: 1.5rem; }
+      .visual-area { min-height: 140px; margin-top: 16px; }
+      .visual-card {
+        transform: none;
+        max-width: 100%;
+      }
+      .right-panel {
+        padding: 36px 28px 40px;
+      }
+      .back-home {
+        top: 12px;
+        left: 12px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .left-panel { padding: 28px 22px 20px; }
+      .right-panel { padding: 28px 22px 36px; }
+      .welcome-title { font-size: 1.4rem; }
     }
   </style>
 </head>
 
 <body>
 
-  <div class="circle"></div>
-  <div class="circle"></div>
-  <div class="circle"></div>
+  <div class="bg-layer">
+    <div class="bg-gradient"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
 
-  <div class="login-card">
-    <div class="logo">
-      <img src="https://uploads.onecompiler.io/44n4x382b/44p45svkw/logo.png" alt="BHARTNIX">
+  <a href="/" class="back-home">← Home</a>
+
+  <div class="login-shell">
+
+    <!-- LEFT: visual / brand -->
+    <div class="left-panel">
+      <div class="left-top">
+        <div class="brand-row">
+          <img class="brand-logo" src="logo.png" alt="BHARTNIX" onerror="this.style.display='none'">
+          <span class="brand-name">BHARTNIX AI</span>
+        </div>
+        <h2 class="left-headline">
+          Your language.<br>
+          <span>Your AI.</span>
+        </h2>
+        <p class="left-desc">
+          Sovereign compute. 32+ Indian languages. Voice, files & images — one assistant built for India.
+        </p>
+      </div>
+
+      <div class="visual-area">
+        <div class="visual-card">
+          <div class="vc-bar">
+            <div class="vc-dot"></div>
+            <div class="vc-dot"></div>
+            <div class="vc-dot"></div>
+          </div>
+          <div class="vc-chat">
+            <div class="vc-msg bot">Namaste! Main BHARTNIX hoon. Aaj kya madad chahiye?</div>
+            <div class="vc-msg user">PM-KISAN scheme ke bare mein batao</div>
+            <div class="vc-msg bot">PM-KISAN ke under eligible farmers ko ₹6,000/year milta hai...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="left-footer">
+      </div>
     </div>
 
-    <h1>BHARTNIX AI</h1>
-    <p class="tagline">Next India Experience Ai Assistant</p>
+    <!-- RIGHT: login form -->
+    <div class="right-panel">
+      <div class="right-inner">
+        <div class="welcome-label">Welcome back</div>
+        <h1 class="welcome-title">Sign in to continue</h1>
+        <p class="welcome-sub">One click with Google. No password, no waitlist.</p>
 
-    <button class="google-btn" onclick="googleLogin()">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
-      Continue with Google
-    </button>
+        <button class="google-btn" onclick="googleLogin()" id="googleBtn">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
+          Continue with Google
+        </button>
 
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <span>Authenticating...</span>
+        <div class="divider"><span>secure auth</span></div>
+
+        <div class="info-box">
+          <strong>Why Google?</strong> Fast, secure, and no extra password to remember. We only use your name, email & Age to create your account.
+        </div>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <span>Authenticating...</span>
+        </div>
+
+        <div class="msg" id="msg"></div>
+
+        <div class="footer-note">
+          By continuing you agree to our<br>
+          <a href="/privacy">Privacy Policy</a> · BHARTNIX AI © 2026
+        </div>
+      </div>
     </div>
 
-    <div class="msg" id="msg"></div>
-
-    <div class="footer">
-      Secure Authentication • Powered by BHARTNIX
-    </div>
   </div>
 
   <script>
@@ -334,6 +585,7 @@
     function showLoading(show) {
       const loader = document.getElementById('loading');
       loader.classList.toggle('show', show);
+      document.getElementById('googleBtn').disabled = show;
     }
 
     function showMsg(text, isError) {
@@ -342,7 +594,7 @@
       msgDiv.className = isError ? 'msg error' : 'msg success';
       setTimeout(() => {
         if (msgDiv.textContent === text) msgDiv.textContent = '';
-      }, 3000);
+      }, 3500);
     }
 
     async function googleLogin() {
