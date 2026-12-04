@@ -804,7 +804,8 @@ function formatText(text) {
   let formatted = escapeHtml(withPlaceholders);
   formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  formatted = formatted.replace(/\n/g, '<br>');
+  formatted = formatted.replace(/\n\n/g, '<br><br>');
+  formatted = formatted.replace(/\n/g, ' ');
   formatted = formatted.replace(/\u0000CODEBLOCK(\d+)\u0000/g, function(match, i) {
     return codeBlocks[Number(i)];
   });
