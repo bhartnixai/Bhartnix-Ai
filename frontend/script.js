@@ -673,7 +673,7 @@ async function sendChat() {
   if (!originalMessage.trim()) return;
   
   // Sirf extra spaces collapse karo, new lines ko preserve karo
-  let fixedMessage = originalMessage.replace(/[ \t]{2,}/g, ' ').trim();
+  let fixedMessage = originalMessage.replace(/\n+/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
   
   // Reset input
   input.value = "";
@@ -805,7 +805,7 @@ function formatText(text) {
   formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   formatted = formatted.replace(/\n\n/g, '<br><br>');
-  formatted = formatted.replace(/\n/g, ' ');
+  formatted = formatted.replace(/\n/g, '<br>');
   formatted = formatted.replace(/\u0000CODEBLOCK(\d+)\u0000/g, function(match, i) {
     return codeBlocks[Number(i)];
   });

@@ -423,9 +423,10 @@ header::-webkit-scrollbar { display:none; }
   font-size: 0.875rem;
   line-height: 1.65;
   border-radius: 20px;
-  word-break: break-word;
+  word-break: normal;     
+  overflow-wrap: break-word; 
   transition: var(--t);
-  max-width: 85%;  /* Default mobile-friendly */
+  max-width: 85%; 
 }
 
 /* Desktop — thoda gap */

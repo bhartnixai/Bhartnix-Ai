@@ -603,6 +603,7 @@
         const client = google.accounts.oauth2.initTokenClient({
           client_id: CLIENT_ID,
           scope: 'email profile',
+          ux_mode: 'popup', // 🔥 Ye line popup kholne ke liye hai
           callback: async (tokenResponse) => {
             if (tokenResponse.error) {
               showMsg("Google login failed", true);
