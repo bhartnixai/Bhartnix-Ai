@@ -351,6 +351,43 @@
       height: 22px;
     }
 
+    /* Guest button */
+    .guest-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 0.92rem;
+      font-family: inherit;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+    .guest-btn:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.2);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .guest-btn:active { transform: scale(0.98); }
+    .guest-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .guest-btn svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.85;
+    }
+
     .divider {
       display: flex;
       align-items: center;
@@ -546,17 +583,25 @@
       <div class="right-inner">
         <div class="welcome-label">Welcome back</div>
         <h1 class="welcome-title">Sign in to continue</h1>
-        <p class="welcome-sub">One click with Google. No password, no waitlist.</p>
+        <p class="welcome-sub">One click with Google, or try as Guest. No password needed.</p>
 
         <button class="google-btn" onclick="googleLogin()" id="googleBtn">
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
           Continue with Google
         </button>
 
+        <button class="guest-btn" onclick="guestLogin()" id="guestBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Sign in as Guest
+        </button>
+
         <div class="divider"><span>secure auth</span></div>
 
         <div class="info-box">
-          <strong>Why Google?</strong> Fast, secure, and no extra password to remember. We only use your name, email & Age to create your account.
+          <strong>Why Google?</strong> Fast, secure, and no extra password to remember. We only use your name, email & Age to create your account. Guest mode works without an account.
         </div>
 
         <div class="loading" id="loading">
@@ -586,6 +631,8 @@
       const loader = document.getElementById('loading');
       loader.classList.toggle('show', show);
       document.getElementById('googleBtn').disabled = show;
+      const guestBtn = document.getElementById('guestBtn');
+      if (guestBtn) guestBtn.disabled = show;
     }
 
     function showMsg(text, isError) {
@@ -597,13 +644,23 @@
       }, 3500);
     }
 
+    function guestLogin() {
+      showLoading(true);
+      localStorage.setItem('user', 'guest');
+      localStorage.setItem('email', 'guest@bhartnix.ai');
+      localStorage.setItem('name', 'Guest');
+      localStorage.setItem('isGuest', 'true');
+      showMsg("Guest mode enabled! Redirecting...", false);
+      setTimeout(() => { window.location.href = '/chat'; }, 700);
+    }
+
     async function googleLogin() {
       showLoading(true);
       try {
         const client = google.accounts.oauth2.initTokenClient({
           client_id: CLIENT_ID,
           scope: 'email profile',
-          ux_mode: 'popup', // 🔥 Ye line popup kholne ke liye hai
+          ux_mode: 'popup',
           callback: async (tokenResponse) => {
             if (tokenResponse.error) {
               showMsg("Google login failed", true);
@@ -652,6 +709,7 @@
           localStorage.setItem('user', data.username);
           localStorage.setItem('email', email);
           localStorage.setItem('name', name);
+          localStorage.removeItem('isGuest');
           showMsg("Login successful! Redirecting...", false);
           setTimeout(() => { window.location.href = '/chat'; }, 800);
         } else {
