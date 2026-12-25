@@ -4,10 +4,9 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2255f4">
+  <meta name="theme-color" content="#2563eb">
   <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
-  
-  <script type="application/ld+json"> 
+  <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -20,18 +19,13 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
   <title>BHARTNIX AI — India's Own AI Assistant</title>
-  
   <meta name="description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
   <meta property="og:title" content="BHARTNIX AI — India's Own AI Assistant">
   <meta property="og:site_name" content="BHARTNIX AI">
-  <meta property="og:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
+  <meta property="og:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE.">
   <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BHARTNIX AI — India's Own AI Assistant">
-  <meta name="twitter:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE. DPIIT recognized.">
-  
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -46,38 +40,47 @@
   </div>
 
   <nav class="sidebar-nav">
-    <button class="nav-item active" onclick="showHome()">
+    <button class="nav-item active" id="nav-home" onclick="showHome()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
       New chat
     </button>
-    <button class="nav-item" onclick="switchMode('chat')">
+    <button class="nav-item" id="nav-chat" onclick="switchMode('chat')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       Chat
     </button>
-    <button class="nav-item" onclick="switchMode('translate')">
+    <button class="nav-item" id="nav-translate" onclick="switchMode('translate')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
       Translate
     </button>
-    <button class="nav-item" onclick="switchMode('transliterate')">
+    <button class="nav-item" id="nav-transliterate" onclick="switchMode('transliterate')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
       Transliterate
     </button>
-    <button class="nav-item" onclick="switchMode('image')">
+    <button class="nav-item" id="nav-image" onclick="switchMode('image')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
       Image
     </button>
-    <button class="nav-item" onclick="switchMode('guru')">
+    <button class="nav-item" id="nav-guru" onclick="switchMode('guru')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       Idol
     </button>
-    <button class="nav-item" onclick="switchMode('video')">
+    <button class="nav-item" id="nav-video" onclick="switchMode('video')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
       Video
     </button>
   </nav>
 
+  <!-- Language selector (required by script.js init) -->
+  <div class="sidebar-section">
+    <div class="sidebar-title">Language</div>
+    <select class="lang-select" id="langSelect"></select>
+  </div>
+
+  <!-- Limit bar (required by script.js) -->
+  <div class="sidebar-section" id="limitBar"></div>
+
   <div class="sidebar-bottom">
-    <button class="nav-item" onclick="openUpgradeModal()">
+    <button class="nav-item upgrade-btn" onclick="openUpgradeModal()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       Upgrade to Premium
     </button>
@@ -98,197 +101,204 @@
   </div>
 </aside>
 
-<!-- Mobile sidebar toggle -->
 <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
 </button>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<!-- ===== MAIN CONTENT ===== -->
+<!-- ===== MAIN ===== -->
 <main class="main">
 
-  <!-- HOME / LANDING (Knowward style) -->
+  <!-- HOME (Knowward style) -->
   <div id="panel-home" class="home-panel">
     <div class="home-content">
       <h1 class="home-title">What would you like to do?</h1>
 
       <div class="home-input-wrap">
-        <button class="plus-btn" onclick="togglePlusMenu()">+</button>
+        <button class="plus-btn" type="button" onclick="togglePlusMenu()">+</button>
         <input type="text" id="homeInput" class="home-input" placeholder="Ask BHARTNIX..." autocomplete="off"
                onkeydown="if(event.key==='Enter'){startChatFromHome()}">
-        <button class="home-send" onclick="startChatFromHome()">
+        <button class="home-send" type="button" onclick="startChatFromHome()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
         </button>
       </div>
 
       <div class="action-grid">
-        <button class="action-card" onclick="switchMode('chat')">
-          <span class="card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </span>
+        <button class="action-card" type="button" onclick="switchMode('chat')">
+          <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
           <span class="card-text">Start a chat</span>
           <span class="card-arrow">›</span>
         </button>
-
-        <button class="action-card" onclick="switchMode('translate')">
-          <span class="card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
-          </span>
+        <button class="action-card" type="button" onclick="switchMode('translate')">
+          <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></span>
           <span class="card-text">Translate text</span>
           <span class="card-arrow">›</span>
         </button>
-
-        <button class="action-card" onclick="switchMode('image')">
-          <span class="card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </span>
+        <button class="action-card" type="button" onclick="switchMode('image')">
+          <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
           <span class="card-text">Generate image</span>
           <span class="card-arrow">›</span>
         </button>
-
-        <button class="action-card" onclick="switchMode('guru')">
-          <span class="card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </span>
+        <button class="action-card" type="button" onclick="switchMode('guru')">
+          <span class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           <span class="card-text">Talk to Idol</span>
           <span class="card-arrow">›</span>
         </button>
       </div>
     </div>
-
-    <div class="home-footer">
-      BHARTNIX can make mistakes. Verify important details.
-    </div>
+    <div class="home-footer">BHARTNIX can make mistakes. Verify important details.</div>
   </div>
 
-  <!-- CHAT PANEL -->
-  <div id="panel-chat" class="panel hidden">
+  <!-- CHAT -->
+  <div id="panel-chat" class="panel hidden" style="display:none;">
     <div class="messages" id="messages"></div>
     <div class="input-area">
       <div id="attachPreview" style="display:none;"></div>
       <div class="input-row">
         <div class="plus-wrapper">
-          <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+          <button class="plus-btn" type="button" onclick="togglePlusMenu()">＋</button>
           <div class="plus-menu" id="plusMenu">
-            <button onclick="triggerFileUpload()">PDF / File / Image</button>
+            <button type="button" onclick="triggerFileUpload()">PDF / File / Image</button>
           </div>
         </div>
         <textarea id="chatInput" placeholder="Ask something..." rows="1"></textarea>
-        <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎙️</button>
-        <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleMic()">🎙️</button>
+        <button class="send-btn" id="sendBtn" type="button" onclick="sendChat()">➤</button>
         <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
       </div>
       <div class="input-disclaimer">BHARTNIX is AI and can make mistakes. · <a href="/privacy">Privacy Policy</a></div>
     </div>
   </div>
 
-  <!-- TRANSLATE PANEL -->
-  <div id="panel-translate" class="panel hidden">
+  <!-- TRANSLATE -->
+  <div id="panel-translate" class="panel hidden" style="display:none;">
     <div class="panel-header">
       <h2>Translate</h2>
-      <button class="back-btn" onclick="showHome()">← Back</button>
+      <button class="back-btn" type="button" onclick="showHome()">← Back</button>
     </div>
-    <div class="panel-row">
-      <select class="lang-select" id="translateSource">
-        <option value="en-IN">English</option>
-        <option value="hi-IN">Hindi</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="te-IN">Telugu</option>
-        <option value="mr-IN">Marathi</option>
-        <option value="ta-IN">Tamil</option>
-        <option value="gu-IN">Gujarati</option>
-        <option value="kn-IN">Kannada</option>
-        <option value="ml-IN">Malayalam</option>
-        <option value="pa-IN">Punjabi</option>
-        <option value="or-IN">Odia</option>
-        <option value="as-IN">Assamese</option>
-        <option value="ur-IN">Urdu</option>
-      </select>
-      <select class="lang-select" id="translateTarget">
-        <option value="hi-IN">Hindi</option>
-        <option value="en-IN">English</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="te-IN">Telugu</option>
-        <option value="mr-IN">Marathi</option>
-        <option value="ta-IN">Tamil</option>
-        <option value="gu-IN">Gujarati</option>
-        <option value="kn-IN">Kannada</option>
-        <option value="ml-IN">Malayalam</option>
-        <option value="pa-IN">Punjabi</option>
-        <option value="or-IN">Odia</option>
-        <option value="as-IN">Assamese</option>
-        <option value="ur-IN">Urdu</option>
-      </select>
+    <div class="panel-body">
+      <div class="panel-row">
+        <select class="lang-select" id="translateSource">
+          <option value="en-IN">English</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="or-IN">Odia</option>
+          <option value="as-IN">Assamese</option>
+          <option value="ur-IN">Urdu</option>
+          <option value="bho-IN">Bhojpuri</option>
+        </select>
+        <select class="lang-select" id="translateTarget">
+          <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="or-IN">Odia</option>
+          <option value="as-IN">Assamese</option>
+          <option value="ur-IN">Urdu</option>
+          <option value="bho-IN">Bhojpuri</option>
+        </select>
+      </div>
+      <div class="input-with-mic">
+        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
+        <button type="button" id="micBtnTranslate" class="mic-side-btn" onclick="toggleTranslateMic()">🎙️</button>
+      </div>
+      <button class="action-btn" type="button" onclick="runTranslate()">Translate →</button>
+      <div class="result-box" id="translateResult">Results here</div>
     </div>
-    <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
-    <button class="action-btn" onclick="runTranslate()">Translate →</button>
-    <div class="result-box" id="translateResult">Results here</div>
   </div>
 
-  <!-- TRANSLITERATE PANEL -->
-  <div id="panel-transliterate" class="panel hidden">
+  <!-- TRANSLITERATE -->
+  <div id="panel-transliterate" class="panel hidden" style="display:none;">
     <div class="panel-header">
       <h2>Transliterate</h2>
-      <button class="back-btn" onclick="showHome()">← Back</button>
+      <button class="back-btn" type="button" onclick="showHome()">← Back</button>
     </div>
-    <div class="panel-row">
-      <select class="lang-select" id="translitSource">
-        <option value="en-IN">English (Roman)</option>
-        <option value="hi-IN">Hindi (Devanagari)</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="te-IN">Telugu</option>
-        <option value="ta-IN">Tamil</option>
-        <option value="gu-IN">Gujarati</option>
-        <option value="kn-IN">Kannada</option>
-        <option value="ml-IN">Malayalam</option>
-        <option value="pa-IN">Punjabi</option>
-      </select>
-      <select class="lang-select" id="translitTarget">
-        <option value="hi-IN">Hindi (Devanagari)</option>
-        <option value="en-IN">English (Roman)</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="te-IN">Telugu</option>
-        <option value="ta-IN">Tamil</option>
-        <option value="gu-IN">Gujarati</option>
-        <option value="kn-IN">Kannada</option>
-        <option value="ml-IN">Malayalam</option>
-        <option value="pa-IN">Punjabi</option>
-      </select>
+    <div class="panel-body">
+      <div class="panel-row">
+        <select class="lang-select" id="translitSource">
+          <option value="en-IN">English (Roman)</option>
+          <option value="hi-IN">Hindi (Devanagari)</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="mr-IN">Marathi</option>
+        </select>
+        <select class="lang-select" id="translitTarget">
+          <option value="hi-IN">Hindi (Devanagari)</option>
+          <option value="en-IN">English (Roman)</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="te-IN">Telugu</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="mr-IN">Marathi</option>
+        </select>
+      </div>
+      <div class="input-with-mic">
+        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
+        <button type="button" id="micBtnTransliterate" class="mic-side-btn" onclick="toggleTransliterateMic()">🎙️</button>
+      </div>
+      <button class="action-btn" type="button" onclick="runTransliterate()">Transliterate →</button>
+      <div class="result-box" id="translitResult">Results here</div>
     </div>
-    <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
-    <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
-    <div class="result-box" id="translitResult">Results here</div>
   </div>
 
-  <!-- IMAGE PANEL -->
-  <div id="panel-image" class="panel hidden">
+  <!-- IMAGE -->
+  <div id="panel-image" class="panel hidden" style="display:none;">
     <div class="panel-header">
       <h2>Generate Image</h2>
-      <button class="back-btn" onclick="showHome()">← Back</button>
+      <button class="back-btn" type="button" onclick="showHome()">← Back</button>
     </div>
-    <textarea id="imageInput" placeholder="Describe the image you want..." rows="3"></textarea>
-    <button class="action-btn" onclick="runImageGen()">Generate</button>
-    <button id="saveImageBtn" onclick="saveGeneratedImage()" class="action-btn secondary">Save Image</button>
-    <div id="imageResult" class="result-box image-result">🖼️ Image will appear here</div>
+    <div class="panel-body">
+      <textarea id="imageInput" placeholder="Describe the image you want..." rows="3"></textarea>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action-btn" type="button" onclick="runImageGen()">Generate</button>
+        <button id="saveImageBtn" class="action-btn secondary" type="button" onclick="saveGeneratedImage()" style="display:none;">Save Image</button>
+      </div>
+      <div id="imageResult" class="result-box image-result">🖼️ Image will appear here</div>
+    </div>
   </div>
 
-  <!-- VIDEO PANEL -->
-  <div id="panel-video" class="panel hidden">
+  <!-- VIDEO -->
+  <div id="panel-video" class="panel hidden" style="display:none;">
     <div class="panel-header">
       <h2>Generate Video</h2>
-      <button class="back-btn" onclick="showHome()">← Back</button>
+      <button class="back-btn" type="button" onclick="showHome()">← Back</button>
     </div>
-    <textarea id="videoInput" placeholder="Describe the video..." rows="3"></textarea>
-    <button class="action-btn" onclick="generateVideo()">Generate</button>
-    <button id="saveVideoBtn" onclick="saveGeneratedVideo()" class="action-btn secondary" style="display:none;">Save Video</button>
-    <div id="videoResult" class="result-box">🎬 Video will appear here</div>
+    <div class="panel-body">
+      <textarea id="videoInput" placeholder="Describe the video..." rows="3"></textarea>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="action-btn" type="button" onclick="generateVideo()">Generate</button>
+        <button id="saveVideoBtn" class="action-btn secondary" type="button" onclick="saveGeneratedVideo()" style="display:none;">Save Video</button>
+      </div>
+      <div id="videoResult" class="result-box">🎬 Video will appear here</div>
+    </div>
   </div>
 
-  <!-- GURU / IDOL PANEL -->
-  <div id="panel-guru" class="panel hidden">
+  <!-- GURU / IDOL -->
+  <div id="panel-guru" class="panel hidden" style="display:none;">
     <div class="panel-header">
       <h2>Idol Face</h2>
-      <button class="back-btn" onclick="showHome()">← Back</button>
+      <button class="back-btn" type="button" onclick="showHome()">← Back</button>
     </div>
     <div class="guru-stage">
       <div id="guruRing">
@@ -303,15 +313,14 @@
     <div class="input-area guru-input">
       <div class="input-row">
         <textarea id="guruInput" placeholder="Ask something..." rows="1"></textarea>
-        <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">🎙️</button>
-        <button class="send-btn" onclick="sendGuruWithVideo()">➤</button>
+        <button class="mic-btn" id="guruMicBtn" type="button" onclick="toggleGuruMic()">🎙️</button>
+        <button class="send-btn" type="button" onclick="sendGuruWithVideo()">➤</button>
       </div>
     </div>
   </div>
 
 </main>
 
-<!-- History Modal -->
 <div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-content">
     <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
@@ -321,98 +330,112 @@
 
 <script src="script.js"></script>
 <script>
-  // ===== User name (not hardcoded) =====
-  function updateUserUI() {
-    let name = "User";
-    try {
-      // Common places where login name is stored
-      const stored = localStorage.getItem("userName") || localStorage.getItem("name") || localStorage.getItem("user") || sessionStorage.getItem("userName");
-      if (stored) {
-        const parsed = stored.startsWith("{") ? JSON.parse(stored) : { name: stored };
-        name = parsed.name || parsed.displayName || parsed.email || stored;
-      }
-      // Also try Firebase / Google style
-      if (window.currentUser && window.currentUser.displayName) name = window.currentUser.displayName;
-      if (window.currentUser && window.currentUser.email && name === "User") name = window.currentUser.email.split("@")[0];
-    } catch (e) {}
-    const nameEl = document.getElementById("userName");
-    const avatarEl = document.getElementById("userAvatar");
-    if (nameEl) nameEl.textContent = name;
-    if (avatarEl) avatarEl.textContent = (name || "U").charAt(0).toUpperCase();
-  }
-  // Run after script.js has a chance to set user
-  setTimeout(updateUserUI, 300);
-  setTimeout(updateUserUI, 1200);
+  // ===== Safe wrappers so script.js does not break =====
 
-  // ===== Panel switching =====
-  function showHome() {
-    document.querySelectorAll('.panel, .home-panel').forEach(p => p.classList.add('hidden'));
+  // Hide home when any mode is opened
+  const _originalSwitchMode = window.switchMode;
+  window.switchMode = function(mode) {
     const home = document.getElementById('panel-home');
-    if (home) home.classList.remove('hidden');
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const first = document.querySelector('.nav-item');
-    if (first) first.classList.add('active');
-    closeSidebar();
-  }
-
-  function switchMode(mode) {
-    document.querySelectorAll('.panel, .home-panel').forEach(p => p.classList.add('hidden'));
-    const panel = document.getElementById('panel-' + mode);
-    if (panel) {
-      panel.classList.remove('hidden');
-    } else {
-      // fallback if old script.js uses different ids
-      console.warn("Panel not found:", mode);
+    if (home) {
+      home.classList.add('hidden');
+      home.style.display = 'none';
     }
-    closeSidebar();
+    if (typeof _originalSwitchMode === 'function') {
+      _originalSwitchMode(mode);
+    } else {
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.add('hidden');
+        p.style.display = 'none';
+      });
+      const target = document.getElementById('panel-' + mode);
+      if (target) {
+        target.classList.remove('hidden');
+        target.style.display = 'flex';
+      }
+    }
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const nav = document.getElementById('nav-' + mode);
+    if (nav) nav.classList.add('active');
+    if (typeof closeSidebar === 'function') closeSidebar();
+  };
+
+  function showHome() {
+    document.querySelectorAll('.panel').forEach(p => {
+      p.classList.add('hidden');
+      p.style.display = 'none';
+    });
+    const home = document.getElementById('panel-home');
+    if (home) {
+      home.classList.remove('hidden');
+      home.style.display = 'flex';
+    }
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navHome = document.getElementById('nav-home');
+    if (navHome) navHome.classList.add('active');
+    if (typeof closeSidebar === 'function') closeSidebar();
   }
 
-  // Important: keep the full text as one string (no splitting)
+  // Start chat from home input — always one clean line
   function startChatFromHome() {
     const homeInput = document.getElementById('homeInput');
-    const val = (homeInput ? homeInput.value : "").replace(/\s+/g, " ").trim(); // normalize spaces, keep as one line
+    let val = (homeInput ? homeInput.value : '') || '';
+    val = val.replace(/\s+/g, ' ').trim();
+    if (homeInput) homeInput.value = '';
     switchMode('chat');
     if (val) {
       const input = document.getElementById('chatInput');
       if (input) {
-        input.value = val; // single string, no newlines
-        // small delay so panel is visible before send
+        input.value = val;
         setTimeout(function() {
-          if (typeof sendChat === 'function') {
-            sendChat();
-          } else if (typeof sendMessage === 'function') {
-            sendMessage();
-          }
-        }, 50);
+          if (typeof sendChat === 'function') sendChat();
+        }, 80);
       }
-      if (homeInput) homeInput.value = "";
     }
   }
 
-  function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('sidebarOverlay').classList.toggle('open');
-  }
-  function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
+  // User name from login (never hardcode Siddharth)
+  function updateUserUI() {
+    let name = 'User';
+    try {
+      const raw = localStorage.getItem('user') || localStorage.getItem('userName') || localStorage.getItem('name') || '';
+      if (raw) {
+        if (raw.startsWith('{')) {
+          const obj = JSON.parse(raw);
+          name = obj.name || obj.displayName || obj.username || obj.email || name;
+        } else {
+          name = raw;
+        }
+      }
+      if (window.currentUser && typeof window.currentUser === 'string') {
+        name = window.currentUser;
+      }
+      if (name.includes('@')) name = name.split('@')[0];
+    } catch (e) {}
+    const nameEl = document.getElementById('userName');
+    const avatarEl = document.getElementById('userAvatar');
+    if (nameEl) nameEl.textContent = name || 'User';
+    if (avatarEl) avatarEl.textContent = (name || 'U').charAt(0).toUpperCase();
   }
 
-  function togglePlusMenu() {
-    const menu = document.getElementById('plusMenu');
-    if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+  // Patch sendChat so user bubble + API never get accidental newlines
+  function patchSendChat() {
+    if (typeof window.sendChat !== 'function') return;
+    const original = window.sendChat;
+    window.sendChat = async function() {
+      const input = document.getElementById('chatInput');
+      if (input && input.value) {
+        input.value = input.value.replace(/\r\n/g, '\n').replace(/\n+/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+      }
+      return original.apply(this, arguments);
+    };
   }
-  document.addEventListener('click', function(e) {
-    const wrapper = document.querySelector('.plus-wrapper');
-    if (wrapper && !wrapper.contains(e.target)) {
-      const menu = document.getElementById('plusMenu');
-      if (menu) menu.style.display = 'none';
-    }
+
+  window.addEventListener('load', function() {
+    updateUserUI();
+    patchSendChat();
+    setTimeout(updateUserUI, 500);
+    setTimeout(updateUserUI, 1500);
   });
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function(){});
-  }
 </script>
 </body>
 </html>

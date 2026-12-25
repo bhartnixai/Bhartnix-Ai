@@ -198,21 +198,22 @@ function init() {
   }
 
   const langSelect = document.getElementById("langSelect");
-  for (const [code, name] of Object.entries(LANGS)) {
-    const opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = name;
-    if (code === "en-IN") opt.selected = true;
-    langSelect.appendChild(opt);
+  if (langSelect) {
+    for (const [code, name] of Object.entries(LANGS)) {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = name;
+      if (code === "en-IN") opt.selected = true;
+      langSelect.appendChild(opt);
+    }
+    langSelect.addEventListener("change", () => {
+      selectedLang = langSelect.value;
+      const el1 = document.getElementById("translateTarget");
+      const el2 = document.getElementById("translitTarget");
+      if (el1) el1.value = selectedLang;
+      if (el2) el2.value = selectedLang;
+    });
   }
-
-  langSelect.addEventListener("change", () => {
-    selectedLang = langSelect.value;
-    const el1 = document.getElementById("translateTarget");
-    const el2 = document.getElementById("translitTarget");
-    if (el1) el1.value = selectedLang;
-    if (el2) el2.value = selectedLang;
-  });
 
   document.getElementById("chatInput").addEventListener("keydown", e => {
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 700;
@@ -679,8 +680,8 @@ async function sendChat() {
   input.value = "";
   input.style.height = "auto";
   
-  // Show user message with original formatting (new lines preserved)
-  addUserMessage(originalMessage);
+  // Always show cleaned single-line message (no accidental newlines)
+  addUserMessage(fixedMessage);
 
   // Detect Bhojpuri language
   const isBhojpuri = detectBhojpuri(fixedMessage);
