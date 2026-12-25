@@ -27,8 +27,22 @@ import random
 from dotenv import load_dotenv
 import razorpay
 
-# Tesseract path for Windows (local)
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+# Tesseract path — auto detect Windows / Linux (Render)
+if os.name == 'nt':
+    _tess_candidates = [
+        r'C:\Program Files\Tesseract-OCR\tesseract.exe',
+        r'C:\Program Files (x86)\Tesseract-OCR\tesseract.exe',
+    ]
+    for _p in _tess_candidates:
+        if os.path.exists(_p):
+            pytesseract.pytesseract.tesseract_cmd = _p
+            break
+else:
+    # Linux / Render — system package or common paths
+    for _p in ['/usr/bin/tesseract', '/usr/local/bin/tesseract']:
+        if os.path.exists(_p):
+            pytesseract.pytesseract.tesseract_cmd = _p
+            break
 
 load_dotenv()
 
@@ -841,11 +855,37 @@ def analyze_file():
         elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp", "image"]:
             try:
                 image = Image.open(io_lib.BytesIO(file_bytes))
-                extracted_text = pytesseract.image_to_string(image)
+                # Preprocess for better OCR (especially math / handwriting)
+                if image.mode not in ("L", "RGB"):
+                    image = image.convert("RGB")
+                # Upscale small images
+                w, h = image.size
+                if max(w, h) < 1000:
+                    scale = max(2, 1200 // max(w, h))
+                    image = image.resize((w * scale, h * scale), Image.LANCZOS)
+                # Grayscale + slight contrast helps Tesseract
+                gray = image.convert("L")
+                # Try multiple OCR configs
+                configs = [
+                    "--psm 6",           # assume a single uniform block of text
+                    "--psm 4",           # single column of text
+                    "--psm 3",           # fully automatic
+                ]
+                extracted_text = ""
+                for cfg in configs:
+                    try:
+                        txt = pytesseract.image_to_string(gray, config=cfg)
+                        if txt and len(txt.strip()) > len(extracted_text.strip()):
+                            extracted_text = txt
+                    except Exception:
+                        continue
                 if not extracted_text.strip():
-                    extracted_text = "[No readable text found in this image]"
+                    # last try on original color image
+                    extracted_text = pytesseract.image_to_string(image)
+                if not extracted_text.strip():
+                    extracted_text = "[No readable text found in this image. Please type the question or use a clearer photo.]"
             except Exception as e:
-                extracted_text = f"[Image OCR error: {str(e)}]"
+                extracted_text = f"[Image OCR error: {str(e)}. Tip: On server, install tesseract-ocr system package.]"
 
         elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml", "file"]:
             try:
@@ -862,23 +902,54 @@ def analyze_file():
         if not extracted_text.strip():
             extracted_text = "[No readable text could be extracted from this file]"
 
-        analysis_prompt = f"""
-        FILE NAME: {filename}
-        FILE TYPE: {file_type.upper()}
-        
-        EXTRACTED CONTENT:
-        {extracted_text}
-        
-        USER QUESTION: {user_message}
-        
-        INSTRUCTIONS:
-        1. Answer based ONLY on the content above.
-        2. If user asks for summary, give 3-5 bullet points.
-        3. Be helpful, friendly, and give a complete response (minimum 2-3 sentences).
-        """
+        # Detect if this looks like a math problem
+        math_hints = ['solve', 'find', 'calculate', 'equation', 'integral', 'derivative',
+                      'algebra', 'geometry', 'trigonometry', 'matrix', 'limit', 'prove',
+                      '=', '∫', '∑', '√', 'x²', 'x^', 'dx', 'dy', 'math', 'गણित', 'हल',
+                      'समीकरण', 'गुणन', 'भाग', 'योग', 'घटाना', 'क्षेत्रफल', 'परिमाप']
+        combined = (extracted_text + " " + user_message).lower()
+        is_math = any(h in combined for h in math_hints) or any(c in extracted_text for c in "∫∑√±≤≥≠≈")
+
+        if is_math:
+            analysis_prompt = f"""
+FILE NAME: {filename}
+FILE TYPE: {file_type.upper()}
+
+TEXT EXTRACTED FROM IMAGE/FILE (OCR — may have small errors):
+{extracted_text}
+
+USER QUESTION: {user_message}
+
+You are an expert math tutor. The content above is a math problem (possibly from a photo).
+
+INSTRUCTIONS:
+1. Carefully reconstruct the full math problem from the OCR text (fix obvious OCR mistakes like 0/O, 1/l, ×/x).
+2. Solve it step by step with clear reasoning.
+3. Show each step on a new line.
+4. Box or clearly mark the FINAL ANSWER at the end.
+5. If the image text is incomplete or unreadable, say what is missing and ask the user to type the unclear part.
+6. Use Markdown: equations can be written in plain text or LaTeX-style ($...$).
+"""
+            system_msg = "You are BHARTNIEX AI, an expert math tutor. Solve problems step-by-step. Be precise and clear."
+        else:
+            analysis_prompt = f"""
+FILE NAME: {filename}
+FILE TYPE: {file_type.upper()}
+
+EXTRACTED CONTENT:
+{extracted_text}
+
+USER QUESTION: {user_message}
+
+INSTRUCTIONS:
+1. Answer based on the content above.
+2. If user asks for summary, give 3-5 bullet points.
+3. Be helpful and give a complete response (minimum 2-3 sentences).
+"""
+            system_msg = "You are BHARTNIEX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."
 
         messages = [
-            {"role": "system", "content": "You are BHARTNIEX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."},
+            {"role": "system", "content": system_msg},
             {"role": "user", "content": analysis_prompt}
         ]
 
