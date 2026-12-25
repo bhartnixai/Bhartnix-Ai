@@ -276,17 +276,22 @@ function init() {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  if (!sidebar) return;
+  // Always clear leftover inline display so class can control visibility
+  sidebar.style.display = "";
   if (window.innerWidth <= 700) {
     sidebar.classList.toggle('open');
     if (overlay) overlay.classList.toggle('open');
   } else {
-    sidebar.classList.toggle('hidden-sidebar');  // ✅ Yeh sahi hai
+    sidebar.classList.toggle('hidden-sidebar');
   }
 }
 
 function openSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  if (!sidebar) return;
+  sidebar.style.display = "";
   if (window.innerWidth <= 700) {
     sidebar.classList.add('open');
     if (overlay) overlay.classList.add('open');
@@ -298,11 +303,13 @@ function openSidebar() {
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  if (!sidebar) return;
   if (window.innerWidth <= 700) {
     sidebar.classList.remove('open');
     if (overlay) overlay.classList.remove('open');
   } else {
-    sidebar.classList.add('hidden-sidebar');
+    // On desktop, closeSidebar from mobile overlay shouldn't force-hide
+    // Only hide if user is on mobile
   }
 }
 
@@ -576,27 +583,20 @@ function switchMode(mode) {
     }
   }
 
-  // 🔥 SIDEBAR VISIBILITY — ALWAYS SHOW (except image mode)
+  // Sidebar: never force-hide with inline style (breaks toggle).
+  // User controls sidebar via the hamburger button only.
   const sidebar = document.getElementById("sidebar");
   const mainContainer = document.querySelector(".main");
-  
-  if (mode === "image") {
-    if (sidebar) sidebar.style.display = "none";
-    if (mainContainer) mainContainer.style.gap = "0";
-  } else {
-    // ✅ Reset inline style — CSS class handle karega
-    if (sidebar) {
-      sidebar.style.display = "";  // inline style hatao
-      // Agar hidden-sidebar class hai toh usko respect karo
-      if (!sidebar.classList.contains('hidden-sidebar')) {
-        sidebar.style.display = "flex";
-      }
-    }
-    if (mainContainer) mainContainer.style.gap = "1px";
-    if (mode === "guru") {
-      const guruInput = document.getElementById('guruInput');
-      if (guruInput) setTimeout(() => guruInput.focus(), 100);
-    }
+
+  if (sidebar) {
+    // Clear any leftover inline display from old image-mode logic
+    sidebar.style.display = "";
+  }
+  if (mainContainer) mainContainer.style.gap = "";
+
+  if (mode === "guru") {
+    const guruInput = document.getElementById("guruInput");
+    if (guruInput) setTimeout(() => guruInput.focus(), 100);
   }
 }
 
