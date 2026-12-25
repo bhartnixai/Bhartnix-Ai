@@ -951,7 +951,24 @@ async function runTranslate() {
   const resultBox = document.getElementById("translateResult");
   if (!input) return;
   resultBox.textContent = "Translating...";
-  try { const res = await fetch(`${API}/sarvam/translate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input, source, target }) }); const data = await res.json(); resultBox.textContent = data.translated_text || data.error || "No result"; resultBox.className = "result-box hindi"; } catch (e) { resultBox.textContent = "Error: " + e.message; }
+  try {
+    const res = await fetch(`${API}/sarvam/translate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input, source, target })
+    });
+    const data = await res.json();
+    let result = data.translated_text || data.translation || data.output || data.text;
+    if (!result && data.error) {
+      result = typeof data.error === "object"
+        ? (data.error.message || data.error.code || JSON.stringify(data.error))
+        : data.error;
+    }
+    resultBox.textContent = result || "No result";
+    resultBox.className = "result-box hindi";
+  } catch (e) {
+    resultBox.textContent = "Error: " + e.message;
+  }
 }
 
 async function runTransliterate() {
@@ -961,7 +978,24 @@ async function runTransliterate() {
   const resultBox = document.getElementById("translitResult");
   if (!input) return;
   resultBox.textContent = "Processing...";
-  try { const res = await fetch(`${API}/sarvam/transliterate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input, source, target }) }); const data = await res.json(); resultBox.textContent = data.transliterated_text || data.error || "No result"; resultBox.className = "result-box hindi"; } catch (e) { resultBox.textContent = "Error: " + e.message; }
+  try {
+    const res = await fetch(`${API}/sarvam/transliterate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input, source, target })
+    });
+    const data = await res.json();
+    let result = data.transliterated_text || data.transliteration || data.output || data.text;
+    if (!result && data.error) {
+      result = typeof data.error === "object"
+        ? (data.error.message || data.error.code || JSON.stringify(data.error))
+        : data.error;
+    }
+    resultBox.textContent = result || "No result";
+    resultBox.className = "result-box hindi";
+  } catch (e) {
+    resultBox.textContent = "Error: " + e.message;
+  }
 }
 
 let isRecording = false;

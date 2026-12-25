@@ -70,14 +70,11 @@
     </button>
   </nav>
 
-  <!-- Language selector (required by script.js init) -->
-  <div class="sidebar-section">
-    <div class="sidebar-title">Language</div>
-    <select class="lang-select" id="langSelect"></select>
-  </div>
-
   <!-- Limit bar (required by script.js) -->
   <div class="sidebar-section" id="limitBar"></div>
+
+  <!-- Hidden langSelect so script.js init doesn't break -->
+  <select id="langSelect" style="display:none"></select>
 
   <div class="sidebar-bottom">
     <button class="nav-item upgrade-btn" onclick="openUpgradeModal()">

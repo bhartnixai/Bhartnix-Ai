@@ -167,7 +167,7 @@ body {
 
 /* Mobile sidebar */
 .sidebar-toggle {
-  display: none;
+  display: flex;
   position: fixed;
   top: 14px;
   left: 14px;
@@ -181,6 +181,11 @@ body {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow);
+  transition: left 0.25s ease;
+}
+.sidebar:not(.hidden-sidebar):not(.open) ~ .sidebar-toggle,
+body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
+  /* when sidebar open on desktop, move toggle a bit */
 }
 .sidebar-overlay {
   display: none;
@@ -399,6 +404,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  /* allow welcome to center vertically */
+  justify-content: flex-start;
+}
+.messages:has(.welcome-message) {
+  justify-content: center;
+  align-items: center;
 }
 
 .message {
@@ -728,8 +739,13 @@ textarea:focus { border-color: var(--accent); }
 }
 
 @media (min-width: 769px) {
-  .sidebar-toggle { display: none !important; }
   .sidebar-overlay { display: none !important; }
+  .sidebar.hidden-sidebar {
+    display: none !important;
+  }
+  .sidebar-toggle {
+    display: flex !important;
+  }
 }
 
 /* ===== Extra for new structure ===== */
@@ -806,4 +822,100 @@ textarea:focus { border-color: var(--accent); }
 
 #limitBar {
   min-height: 20px;
+}
+
+
+/* Welcome message — centered */
+.welcome-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 280px;
+  text-align: center;
+  pointer-events: none;
+  background: transparent;
+  flex: 1;
+}
+.welcome-text {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #1f2937;
+  margin-bottom: 16px;
+}
+.welcome-icons {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+.welcome-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.welcome-icon-btn:hover {
+  background: var(--surface2);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.welcome-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+/* Sidebar toggle always available */
+.sidebar-toggle {
+  left: 14px;
+}
+/* When sidebar is open (desktop), move toggle next to it */
+@media (min-width: 769px) {
+  .sidebar:not(.hidden-sidebar) ~ .sidebar-toggle,
+  body:has(#sidebar:not(.hidden-sidebar)) .sidebar-toggle {
+    left: 274px; /* 260px sidebar + 14px gap */
+  }
+}
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    left: 14px;
+  }
+}
+
+/* Welcome fully centered */
+.messages:has(#welcomeMsg),
+.messages:has(.welcome-message) {
+  justify-content: center !important;
+  align-items: center !important;
+}
+.welcome-message {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 60vh;
+  text-align: center;
+  pointer-events: none;
+}
+.welcome-text {
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: #374151;
+  letter-spacing: -0.2px;
+}
+.welcome-icons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  pointer-events: auto;
 }
