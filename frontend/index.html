@@ -86,10 +86,10 @@
       History
     </button>
     <div class="user-row">
-      <div class="user-avatar">S</div>
+      <div class="user-avatar" id="userAvatar">U</div>
       <div class="user-info">
-        <div class="user-name">Siddharth Kumar</div>
-        <div class="user-status">Signed in</div>
+        <div class="user-name" id="userName">User</div>
+        <div class="user-status" id="userStatus">Signed in</div>
       </div>
       <button class="logout-icon" onclick="logout()" title="Logout">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -321,31 +321,71 @@
 
 <script src="script.js"></script>
 <script>
-  // Basic panel switching (works even if script.js is missing some functions)
+  // ===== User name (not hardcoded) =====
+  function updateUserUI() {
+    let name = "User";
+    try {
+      // Common places where login name is stored
+      const stored = localStorage.getItem("userName") || localStorage.getItem("name") || localStorage.getItem("user") || sessionStorage.getItem("userName");
+      if (stored) {
+        const parsed = stored.startsWith("{") ? JSON.parse(stored) : { name: stored };
+        name = parsed.name || parsed.displayName || parsed.email || stored;
+      }
+      // Also try Firebase / Google style
+      if (window.currentUser && window.currentUser.displayName) name = window.currentUser.displayName;
+      if (window.currentUser && window.currentUser.email && name === "User") name = window.currentUser.email.split("@")[0];
+    } catch (e) {}
+    const nameEl = document.getElementById("userName");
+    const avatarEl = document.getElementById("userAvatar");
+    if (nameEl) nameEl.textContent = name;
+    if (avatarEl) avatarEl.textContent = (name || "U").charAt(0).toUpperCase();
+  }
+  // Run after script.js has a chance to set user
+  setTimeout(updateUserUI, 300);
+  setTimeout(updateUserUI, 1200);
+
+  // ===== Panel switching =====
   function showHome() {
     document.querySelectorAll('.panel, .home-panel').forEach(p => p.classList.add('hidden'));
-    document.getElementById('panel-home').classList.remove('hidden');
+    const home = document.getElementById('panel-home');
+    if (home) home.classList.remove('hidden');
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.querySelector('.nav-item').classList.add('active');
+    const first = document.querySelector('.nav-item');
+    if (first) first.classList.add('active');
     closeSidebar();
   }
 
   function switchMode(mode) {
     document.querySelectorAll('.panel, .home-panel').forEach(p => p.classList.add('hidden'));
     const panel = document.getElementById('panel-' + mode);
-    if (panel) panel.classList.remove('hidden');
+    if (panel) {
+      panel.classList.remove('hidden');
+    } else {
+      // fallback if old script.js uses different ids
+      console.warn("Panel not found:", mode);
+    }
     closeSidebar();
   }
 
+  // Important: keep the full text as one string (no splitting)
   function startChatFromHome() {
-    const val = document.getElementById('homeInput').value.trim();
+    const homeInput = document.getElementById('homeInput');
+    const val = (homeInput ? homeInput.value : "").replace(/\s+/g, " ").trim(); // normalize spaces, keep as one line
     switchMode('chat');
     if (val) {
       const input = document.getElementById('chatInput');
       if (input) {
-        input.value = val;
-        if (typeof sendChat === 'function') sendChat();
+        input.value = val; // single string, no newlines
+        // small delay so panel is visible before send
+        setTimeout(function() {
+          if (typeof sendChat === 'function') {
+            sendChat();
+          } else if (typeof sendMessage === 'function') {
+            sendMessage();
+          }
+        }, 50);
       }
+      if (homeInput) homeInput.value = "";
     }
   }
 
@@ -358,7 +398,6 @@
     document.getElementById('sidebarOverlay').classList.remove('open');
   }
 
-  // Keep existing plus menu behaviour
   function togglePlusMenu() {
     const menu = document.getElementById('plusMenu');
     if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -372,7 +411,7 @@
   });
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
   }
 </script>
 </body>
