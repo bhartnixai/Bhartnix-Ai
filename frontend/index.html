@@ -1,134 +1,118 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2255f4">
-  <meta name="google-site-verification" content="fuouDEBP_rUm0T0hYm00IORYkol7z8gaMv7INqU31IY" />
-  
-  <script type="application/ld+json"> 
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "BHARTNIX AI",
-    "url": "https://bhartnix-ai-1.onrender.com",
-    "logo": "https://bhartnix-ai-1.onrender.com/logo.png",
-    "sameAs": ["https://t.me/bhartnix_ai_bot"]
-  }
-  </script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <title>BHARTNIX AI — India's Own AI Assistant</title>
-  
-  <!-- 🔥 NEW META DESCRIPTION (Professional) -->
-  <meta name="description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
-  <meta property="og:title" content="BHARTNIX AI — India's Own AI Assistant">
-  <meta property="og:site_name" content="BHARTNIX AI">
-  <meta property="og:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE — a talking avatar technology. Built by a 14-year-old from Bihar. DPIIT recognized.">
-  <meta property="og:image" content="https://bhartnix-ai-1.onrender.com/logo.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BHARTNIX AI — India's Own AI Assistant">
-  <meta name="twitter:description" content="BHARTNIX AI is India's own AI assistant supporting 24 Indian languages, voice chat, file analysis, AI image generation, and IDOL FACE. DPIIT recognized.">
-  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHARTNIX AI — Workspace</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <img src="logo.png" onclick="toggleSidebar()" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'">
-    <div class="toolbar">
-      <button class="tool-btn active" id="btn-chat" onclick="switchMode('chat')">Chat</button>
-      <button class="tool-btn" id="btn-translate" onclick="switchMode('translate')">Translate</button>
-      <button class="tool-btn" id="btn-transliterate" onclick="switchMode('transliterate')">Transliterate</button>
-      <button class="tool-btn" id="btn-image" onclick="switchMode('image')">Image</button>
-      <button class="tool-btn" id="btn-guru" onclick="switchMode('guru')">Idol</button>
-      <button class="tool-btn" id="btn-video" onclick="switchMode('video')">Video</button>
-    </div>
-  </div>
-  <div class="header-right"></div>
-</header>
-
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-
-<div class="main">
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
-    <div class="sidebar-close-btn"><button onclick="closeSidebar()">✕</button></div>
+    <div class="sidebar-header">
+      <img class="sidebar-logo" src="logo.png" alt="BHARTNIX" onclick="toggleSidebar()">
+      <span class="sidebar-brand">BHARTNIX AI</span>
+    </div>
 
+    <!-- Language Select -->
     <div class="sidebar-section">
       <div class="sidebar-title">Language</div>
       <select class="lang-select" id="langSelect">
-        <!-- Options populated by script.js -->
+        <!-- Options script.js se populate honge -->
       </select>
     </div>
 
+    <!-- Limit Bar -->
     <div class="sidebar-section" id="limitBar"></div>
 
-        <div class="sidebar-section">
-      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">New Chat</button>
-      <button class="history-btn" onclick="showHistory(); closeSidebar();">History</button>
-      
-      <!-- 🔥 NAYA UPGRADE BUTTON YAHAN DALO -->
-      <button class="upgrade-btn" onclick="openUpgradeModal()" style="margin-top: 12px; width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #f97316); color: white; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px;">
+    <!-- Chat Actions -->
+    <div class="sidebar-section">
+      <button class="new-chat-btn" onclick="newChat(); closeSidebar();">＋ New Chat</button>
+      <button class="history-btn" onclick="showHistory(); closeSidebar();">↻ History</button>
+    </div>
+
+    <!-- Upgrade -->
+    <div class="sidebar-section">
+      <button class="upgrade-btn" onclick="openUpgradeModal()" style="width: 100%; padding: 12px; border-radius: 10px; background: #111; color: white; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
         ⚡ Upgrade to Premium
       </button>
     </div>
 
+    <div class="sidebar-divider"></div>
+
+    <!-- Tools -->
     <div class="sidebar-section">
-      <button class="logout-btn" onclick="logout()">Logout</button>
+      <div class="sidebar-title">Tools</div>
+      <div class="nav-item active" id="nav-chat" onclick="switchMode('chat'); closeSidebar();">
+        <span class="nav-icon">💬</span> Chat
+      </div>
+      <div class="nav-item" id="nav-translate" onclick="switchMode('translate'); closeSidebar();">
+        <span class="nav-icon">🔄</span> Translate
+      </div>
+      <div class="nav-item" id="nav-transliterate" onclick="switchMode('transliterate'); closeSidebar();">
+        <span class="nav-icon">🔤</span> Transliterate
+      </div>
+      <div class="nav-item" id="nav-image" onclick="switchMode('image'); closeSidebar();">
+        <span class="nav-icon">🎨</span> Image
+      </div>
+      <div class="nav-item" id="nav-guru" onclick="switchMode('guru'); closeSidebar();">
+        <span class="nav-icon">🎭</span> Idol
+      </div>
+      <div class="nav-item" id="nav-video" onclick="switchMode('video'); closeSidebar();">
+        <span class="nav-icon">🎬</span> Video
+      </div>
     </div>
 
-    <div class="sidebar-section" style="margin-top:auto;">
-      <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;">
-        <a href="/privacy" style="color:var(--text-muted);text-decoration:none;">Privacy Policy</a>
+    <!-- User Profile -->
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">User</div>
+          <div class="user-status">Signed in</div>
+        </div>
       </div>
+      <div class="sign-out" onclick="logout()">Sign out</div>
     </div>
   </div>
 
-  <!-- CHAT CONTAINER -->
-  <div class="chat-container">
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-    <!-- CHAT PANEL -->
-    <div id="panel-chat" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+    <!-- ===== CHAT PANEL ===== -->
+    <div id="panel-chat" class="panel" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <h1 class="greeting">What would you like to do?</h1>
+      
       <div class="messages" id="messages"></div>
 
-<div class="input-area">
-  <!-- Attach Preview -->
-  <div id="attachPreview" style="display:none; align-items:center; gap:8px; padding:5px 14px;
-    background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:30px;
-    font-size:0.74rem; font-weight:500; color:var(--accent); width:fit-content; margin-bottom:10px;">
-  </div>
-
-  <!-- Input Row -->
-  <div class="input-row">
-    <div class="plus-wrapper">
-      <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
-      <div class="plus-menu" id="plusMenu">
-        <button onclick="triggerFileUpload()">PDF / File / Image</button>
+      <div class="input-area">
+        <div id="attachPreview" style="display:none;"></div>
+        <div class="prompt-box">
+          <textarea class="prompt-input" id="chatInput" placeholder="Ask Bhartnix..." rows="1"></textarea>
+          <div class="prompt-actions">
+            <div class="plus-wrapper">
+              <button class="plus-btn" onclick="togglePlusMenu()">＋</button>
+              <div class="plus-menu" id="plusMenu">
+                <button onclick="triggerFileUpload()">PDF / File / Image</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
+              <button class="send-btn" id="sendBtn" onclick="sendChat()">↑</button>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
+        </div>
+        <div class="input-footer">Bhartnix AI can make mistakes. Verify important details.</div>
       </div>
     </div>
 
-    <textarea id="chatInput" placeholder="Ask something..." rows="1" style="white-space: nowrap; overflow-x: auto;"></textarea>
-
-    <button class="mic-btn" id="micBtn" onclick="toggleMic()">၊၊||၊</button>
-    <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
-    <input type="file" id="fileInput" accept=".pdf,.txt,image/*"
-      style="display:none" onchange="handleFileUpload(event)">
-  </div>
-
-  <!-- 🔥 DISCLAIMER + PRIVACY LINK -->
-  <div style="text-align:center; font-size:0.65rem; color:var(--text-muted); margin-top:8px; opacity:0.6;">
-    BHARTNIX is AI and can make mistakes. · <a href="/privacy" style="color:var(--text-muted);text-decoration:underline;">Privacy Policy</a>
-  </div>
-</div>
-
-    </div><!-- /panel-chat -->
-
-    <!-- TRANSLATE PANEL -->
+    <!-- ===== TRANSLATE PANEL ===== -->
     <div id="panel-translate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translateSource" style="flex:1">
@@ -144,20 +128,11 @@
           <option value="pa-IN">Punjabi</option>
           <option value="or-IN">Odia</option>
           <option value="as-IN">Assamese</option>
-          <option value="brx-IN">Bodo</option>
-          <option value="doi-IN">Dogri</option>
-          <option value="kok-IN">Konkani</option>
-          <option value="ks-IN">Kashmiri</option>
-          <option value="mai-IN">Maithili</option>
-          <option value="mni-IN">Manipuri</option>
-          <option value="ne-IN">Nepali</option>
-          <option value="sa-IN">Sanskrit</option>
-          <option value="sat-IN">Santali</option>
-          <option value="sd-IN">Sindhi</option>
           <option value="ur-IN">Urdu</option>
         </select>
         <select class="lang-select" id="translateTarget" style="flex:1">
           <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English</option>
           <option value="bn-IN">Bengali</option>
           <option value="te-IN">Telugu</option>
           <option value="mr-IN">Marathi</option>
@@ -168,29 +143,18 @@
           <option value="pa-IN">Punjabi</option>
           <option value="or-IN">Odia</option>
           <option value="as-IN">Assamese</option>
-          <option value="brx-IN">Bodo</option>
-          <option value="doi-IN">Dogri</option>
-          <option value="kok-IN">Konkani</option>
-          <option value="ks-IN">Kashmiri</option>
-          <option value="mai-IN">Maithili</option>
-          <option value="mni-IN">Manipuri</option>
-          <option value="ne-IN">Nepali</option>
-          <option value="en-IN">English</option>
-          <option value="sa-IN">Sanskrit</option>
-          <option value="sat-IN">Santali</option>
-          <option value="sd-IN">Sindhi</option>
           <option value="ur-IN">Urdu</option>
         </select>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea>
-        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button>
+        <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1;"></textarea>
+        <button id="micBtnTranslate" onclick="toggleTranslateMic()" style="width:44px; height:44px; border-radius:50%; border:1px solid #e5e7eb; background:#fff; cursor:pointer;">၊၊||၊</button>
       </div>
       <button class="action-btn" onclick="runTranslate()">Translate →</button>
       <div class="result-box" id="translateResult">Results here</div>
     </div>
 
-    <!-- TRANSLITERATE PANEL -->
+    <!-- ===== TRANSLITERATE PANEL ===== -->
     <div id="panel-transliterate" class="panel hidden">
       <div class="panel-row">
         <select class="lang-select" id="translitSource" style="flex:1">
@@ -206,20 +170,11 @@
           <option value="pa-IN">Punjabi</option>
           <option value="or-IN">Odia</option>
           <option value="as-IN">Assamese</option>
-          <option value="brx-IN">Bodo</option>
-          <option value="doi-IN">Dogri</option>
-          <option value="kok-IN">Konkani</option>
-          <option value="ks-IN">Kashmiri</option>
-          <option value="mai-IN">Maithili</option>
-          <option value="mni-IN">Manipuri</option>
-          <option value="ne-IN">Nepali</option>
-          <option value="sa-IN">Sanskrit (Devanagari)</option>
-          <option value="sat-IN">Santali</option>
-          <option value="sd-IN">Sindhi</option>
           <option value="ur-IN">Urdu</option>
         </select>
         <select class="lang-select" id="translitTarget" style="flex:1">
           <option value="hi-IN">Hindi (Devanagari)</option>
+          <option value="en-IN">English (Roman)</option>
           <option value="bn-IN">Bengali</option>
           <option value="te-IN">Telugu</option>
           <option value="mr-IN">Marathi</option>
@@ -230,91 +185,96 @@
           <option value="pa-IN">Punjabi</option>
           <option value="or-IN">Odia</option>
           <option value="as-IN">Assamese</option>
-          <option value="brx-IN">Bodo</option>
-          <option value="doi-IN">Dogri</option>
-          <option value="kok-IN">Konkani</option>
-          <option value="ks-IN">Kashmiri</option>
-          <option value="mai-IN">Maithili</option>
-          <option value="mni-IN">Manipuri</option>
-          <option value="ne-IN">Nepali</option>
-          <option value="en-IN">English (Roman)</option>
-          <option value="sa-IN">Sanskrit (Devanagari)</option>
-          <option value="sat-IN">Santali</option>
-          <option value="sd-IN">Sindhi</option>
           <option value="ur-IN">Urdu</option>
         </select>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px;"></textarea>
-        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer;">၊၊||၊</button>
+        <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="3" style="flex:1;"></textarea>
+        <button id="micBtnTransliterate" onclick="toggleTransliterateMic()" style="width:44px; height:44px; border-radius:50%; border:1px solid #e5e7eb; background:#fff; cursor:pointer;">၊၊||၊</button>
       </div>
       <button class="action-btn" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box" id="translitResult">Results here</div>
     </div>
 
-    <!-- IMAGE PANEL -->
-    <div id="panel-image" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
-      <button class="action-btn" onclick="runImageGen()" style="padding:10px; align-self:center; min-width:120px;">Generate</button>
-      <button id="saveImageBtn" onclick="saveGeneratedImage()" style="padding:10px; align-self:center; min-width:120px;">Save Image</button>
-      <div id="imageResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🖼️ Image will appear here</div>
+    <!-- ===== IMAGE PANEL ===== -->
+    <div id="panel-image" class="panel hidden">
+      <textarea id="imageInput" placeholder="Describe image..." rows="2" style="width:100%;"></textarea>
+      <button class="action-btn" onclick="runImageGen()">Generate</button>
+      <button id="saveImageBtn" onclick="saveGeneratedImage()" style="display:none;">Save Image</button>
+      <div id="imageResult" class="result-box">🖼️ Image will appear here</div>
     </div>
 
-    <!-- VIDEO GEN PANEL -->
-    <div id="panel-video" class="panel hidden" style="padding:20px; display:flex; flex-direction:column; gap:16px; height:100%;">
-      <textarea id="videoInput" placeholder="Describe video..." rows="2" style="width:100%; padding:12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);"></textarea>
-      <button class="action-btn" onclick="generateVideo()" style="padding:10px; align-self:center; min-width:120px;">Generate</button>
-      <button id="saveVideoBtn" onclick="saveGeneratedVideo()" style="padding:10px; align-self:center; min-width:120px; display:none;">Save Video</button>
-      <div id="videoResult" class="result-box" style="min-height:250px; display:flex; align-items:center; justify-content:center;">🎬 Video will appear here</div>
+    <!-- ===== VIDEO PANEL ===== -->
+    <div id="panel-video" class="panel hidden">
+      <textarea id="videoInput" placeholder="Describe video..." rows="2" style="width:100%;"></textarea>
+      <button class="action-btn" onclick="generateVideo()">Generate</button>
+      <button id="saveVideoBtn" onclick="saveGeneratedVideo()" style="display:none;">Save Video</button>
+      <div id="videoResult" class="result-box">🎬 Video will appear here</div>
     </div>
 
-    <!-- GURU PANEL -->
+    <!-- ===== GURU (IDOL) PANEL ===== -->
     <div id="panel-guru" class="panel hidden" style="display:flex; flex-direction:column; height:100%;">
       <div style="text-align:center; padding:20px;">
-        <div id="guruRing" style="width:320px; height:240px; margin:0 auto; border-radius:0; background:linear-gradient(135deg, #ef4444, #f59e0b); padding:4px; box-shadow:0 0 20px rgba(239,68,68,0.5); cursor:pointer;">
-          <img id="teacherStatic" src="teacher.pic.jpg" style="width:100%; height:100%; border-radius:0; object-fit:cover; display:block;">
-          <video id="teacherVideo" src="teacher.vid.mp4" preload="auto" style="width:100%; height:100%; border-radius:0; object-fit:cover; display:none;" muted playsinline></video>
+        <div id="guruRing" style="width:320px; height:240px; margin:0 auto; background:linear-gradient(135deg, #ef4444, #f59e0b); padding:4px; box-shadow:0 0 20px rgba(239,68,68,0.5); cursor:pointer;">
+          <img id="teacherStatic" src="teacher.pic.jpg" style="width:100%; height:100%; object-fit:cover; display:block;">
+          <video id="teacherVideo" src="teacher.vid.mp4" preload="auto" style="width:100%; height:100%; object-fit:cover; display:none;" muted playsinline></video>
         </div>
-
         <div style="margin-top:16px;">
-          <span class="guru-dot"></span>
-          <span id="guruStatusText" style="font-size:0.8rem; color:var(--text-muted);">Ready to Inspire</span>
+          <span id="guruStatusText" style="font-size:0.8rem; color:#6b7280;">Ready to Inspire</span>
         </div>
-      <div class="input-area" style="margin-top:auto; border-top:1px solid var(--border); background:var(--surface); padding:12px 16px;">
-        <div class="input-row" style="display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:30px; padding:6px 12px;">
-          <textarea id="guruInput" placeholder="Ask something..." rows="1" style="flex:1; background:transparent; border:none; outline:none; resize:none; padding:10px 0; font-family:inherit; font-size:0.9rem; line-height:1.4; max-height:100px;"></textarea>
-          <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()" style="background:transparent; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.1rem; color:var(--text-muted);">၊၊||၊</button>
-          <button class="send-btn" onclick="sendGuruWithVideo()" style="background:linear-gradient(135deg, var(--accent), #4f46e5); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; box-shadow:0 2px 6px rgba(34,85,244,0.3);">➤</button>
+      </div>
+      <div class="input-area" style="margin-top:auto; padding:12px 16px;">
+        <div class="prompt-box" style="padding:8px 16px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <textarea id="guruInput" placeholder="Ask something..." rows="1" style="flex:1; border:none; outline:none; resize:none; padding:8px 0; font-family:inherit; font-size:0.9rem;"></textarea>
+            <button class="mic-btn" id="guruMicBtn" onclick="toggleGuruMic()">၊၊||၊</button>
+            <button class="send-btn" onclick="sendGuruWithVideo()">➤</button>
+          </div>
         </div>
       </div>
     </div>
 
-  </div><!-- /chat-container -->
-</div><!-- /main -->
+  </div><!-- /main-area -->
 
-<div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal-content">
-    <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
-    <div id="historyContent"></div>
+  <!-- HISTORY MODAL -->
+  <div id="historyModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-content">
+      <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">&times;</span>
+      <div id="historyContent"></div>
+    </div>
   </div>
-</div>
 
-<script src="script.js"></script>
-<script>
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+  <!-- SCRIPTS -->
+  <script src="script.js"></script>
+  <script>
+    // Set user info dynamically
+    const storedName = localStorage.getItem('name') || localStorage.getItem('user') || 'User';
+    document.getElementById('userName').textContent = storedName;
+    document.getElementById('userAvatar').textContent = storedName.charAt(0).toUpperCase();
 
-  function togglePlusMenu() {
-    const menu = document.getElementById('plusMenu');
-    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-  }
-
-  document.addEventListener('click', function(e) {
-    const wrapper = document.querySelector('.plus-wrapper');
-    if (wrapper && !wrapper.contains(e.target)) {
-      const menu = document.getElementById('plusMenu');
-      if (menu) menu.style.display = 'none';
+    // Nav active state
+    function setActiveNav(mode) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const active = document.getElementById('nav-' + mode);
+      if (active) active.classList.add('active');
     }
-  });
-</script>
+
+    // Override switchMode to update nav
+    const oldSwitchMode = window.switchMode;
+    window.switchMode = function(mode) {
+      setActiveNav(mode);
+      if (oldSwitchMode) oldSwitchMode(mode);
+    };
+
+    // Sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('open');
+    }
+  </script>
 </body>
 </html>
