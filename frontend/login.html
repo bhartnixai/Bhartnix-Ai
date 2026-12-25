@@ -6,329 +6,82 @@
   <title>BHARTNIX AI — Login</title>
   <link rel="icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
-    :root {
-      --accent:      #3b82f6;
-      --accent2:     #6366f1;
-      --accent-sky:  #22d3ee;
-      --accent-glow: rgba(59, 130, 246, 0.4);
-      --text:        #f1f5f9;
-      --text-2:      #cbd5e1;
-      --text-muted:  #94a3b8;
-      --bg-deep:     #05080f;
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: 'Inter', -apple-system, sans-serif;
-      background: var(--bg-deep);
-      overflow: hidden;
-      position: relative;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Background orbs */
-    .bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .bg-gradient {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 70% 50% at 15% 20%, rgba(59,130,246,0.2), transparent 50%),
-        radial-gradient(ellipse 60% 45% at 85% 70%, rgba(99,102,241,0.15), transparent 45%),
-        radial-gradient(ellipse 50% 40% at 50% 90%, rgba(34,211,238,0.08), transparent 50%),
-        linear-gradient(180deg, #05080f 0%, #0a0f1c 100%);
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.5;
-    }
-    .orb-1 {
-      width: 480px; height: 480px;
-      background: radial-gradient(circle, rgba(59,130,246,0.55), transparent 70%);
-      top: -140px; left: -100px;
-      animation: float 18s ease-in-out infinite;
-    }
-    .orb-2 {
-      width: 380px; height: 380px;
-      background: radial-gradient(circle, rgba(99,102,241,0.4), transparent 70%);
-      bottom: -100px; right: -80px;
-      animation: float 22s ease-in-out infinite reverse;
-    }
-    @keyframes float {
-      0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(20px, -30px); }
-    }
-
-    /* noise */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.45;
-    }
-
-    /* ── MAIN CARD (split) ── */
-    .login-shell {
-      position: relative;
-      z-index: 2;
-      width: 920px;
-      max-width: 94vw;
-      min-height: 540px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-radius: 28px;
-      overflow: hidden;
-      background: rgba(255,255,255,0.04);
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow:
-        0 32px 80px rgba(0,0,0,0.5),
-        inset 0 1px 0 rgba(255,255,255,0.08);
-      animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1);
-    }
-
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(36px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
+      background: #fff;
     }
 
     /* ── LEFT PANEL ── */
     .left-panel {
-      position: relative;
-      background: linear-gradient(160deg, rgba(59,130,246,0.18), rgba(99,102,241,0.12), rgba(10,15,28,0.4));
+      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 44px 40px;
-      overflow: hidden;
-    }
-
-    .left-panel::before {
-      content: '';
-      position: absolute;
-      width: 280px; height: 280px;
-      background: radial-gradient(circle, rgba(34,211,238,0.2), transparent 70%);
-      bottom: -60px; left: -40px;
-      filter: blur(40px);
-    }
-    .left-panel::after {
-      content: '';
-      position: absolute;
-      width: 200px; height: 200px;
-      background: radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%);
-      top: -40px; right: -30px;
-      filter: blur(30px);
-    }
-
-    .left-top {
+      justify-content: center;
+      padding: 48px 64px;
+      background: #ffffff;
       position: relative;
-      z-index: 1;
+      min-height: 100vh;
     }
 
-    .brand-row {
+    .brand {
+      position: absolute;
+      top: 32px;
+      left: 48px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 36px;
+      gap: 10px;
     }
-    .brand-logo {
-      width: 42px; height: 42px;
-      border-radius: 12px;
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       object-fit: cover;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
     .brand-name {
       font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      background: linear-gradient(135deg, #fff, #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .left-headline {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.25;
-      letter-spacing: -0.6px;
-      margin-bottom: 14px;
-    }
-    .left-headline span {
-      background: linear-gradient(135deg, #60a5fa, #22d3ee);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .left-desc {
-      font-size: 0.9rem;
-      color: var(--text-2);
-      line-height: 1.65;
-      max-width: 300px;
-    }
-
-    /* visual illustration area */
-    .visual-area {
-      position: relative;
-      z-index: 1;
-      margin-top: 28px;
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      min-height: 180px;
-    }
-
-    .visual-card {
-      width: 100%;
-      max-width: 300px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 18px;
-      padding: 18px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
-      transform: perspective(800px) rotateY(-4deg) rotateX(4deg);
-      transition: transform 0.4s ease;
-    }
-    .visual-card:hover {
-      transform: perspective(800px) rotateY(0) rotateX(0);
-    }
-
-    .vc-bar {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .vc-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-    }
-    .vc-dot:nth-child(1) { background: #ef4444; }
-    .vc-dot:nth-child(2) { background: #f59e0b; }
-    .vc-dot:nth-child(3) { background: #10b981; }
-
-    .vc-chat {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .vc-msg {
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 0.72rem;
-      line-height: 1.45;
-      max-width: 88%;
-    }
-    .vc-msg.bot {
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-2);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-    .vc-msg.user {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .left-footer {
-      position: relative;
-      z-index: 1;
-      margin-top: 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .stat-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 6px 12px;
-      border-radius: 40px;
-    }
-    .stat-pill strong {
-      color: #60a5fa;
       font-weight: 700;
+      color: #111;
+      letter-spacing: -0.3px;
     }
 
-    /* ── RIGHT PANEL ── */
-    .right-panel {
-      background: rgba(8, 12, 22, 0.65);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 44px;
-      position: relative;
-    }
-
-    .right-inner {
+    .login-content {
+      max-width: 360px;
       width: 100%;
-      max-width: 340px;
       margin: 0 auto;
     }
 
-    .welcome-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.4px;
-      color: #60a5fa;
-      margin-bottom: 10px;
-    }
-
     .welcome-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #111;
       letter-spacing: -0.5px;
       margin-bottom: 8px;
     }
 
     .welcome-sub {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.55;
+      font-size: 0.95rem;
+      color: #6b7280;
       margin-bottom: 36px;
+      line-height: 1.5;
     }
 
-    /* Google button */
     .google-btn {
       width: 100%;
-      padding: 15px 20px;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 14px;
-      background: rgba(255,255,255,0.06);
-      color: #fff;
-      font-weight: 600;
+      padding: 13px 20px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      color: #111;
+      font-weight: 550;
       font-size: 0.95rem;
       font-family: inherit;
       display: flex;
@@ -336,288 +89,242 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: all 0.28s cubic-bezier(0.22,1,0.36,1);
-      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
     }
     .google-btn:hover {
-      background: rgba(255,255,255,0.11);
-      border-color: rgba(255,255,255,0.28);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+      background: #f9fafb;
+      border-color: #d1d5db;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-    .google-btn:active { transform: scale(0.98); }
+    .google-btn:active { transform: scale(0.99); }
+    .google-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .google-btn img {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
     }
 
-    /* Guest button */
-    .guest-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 14px 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      background: transparent;
-      color: var(--text-2);
-      font-weight: 600;
-      font-size: 0.92rem;
-      font-family: inherit;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
+    .guest-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-decoration: underline;
+      text-underline-offset: 3px;
       cursor: pointer;
-      transition: all 0.28s cubic-bezier(0.22,1,0.36,1);
+      background: none;
+      border: none;
+      font-family: inherit;
+      transition: color 0.15s;
     }
-    .guest-btn:hover {
-      background: rgba(255,255,255,0.06);
-      border-color: rgba(255,255,255,0.2);
-      color: #fff;
-      transform: translateY(-1px);
+    .guest-link:hover {
+      color: #111;
     }
-    .guest-btn:active { transform: scale(0.98); }
-    .guest-btn:disabled {
+    .guest-link:disabled {
       opacity: 0.5;
       cursor: not-allowed;
-      transform: none;
-    }
-    .guest-btn svg {
-      width: 18px;
-      height: 18px;
-      opacity: 0.85;
     }
 
-    .divider {
-      display: flex;
-      align-items: center;
-      margin: 26px 0;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 500;
-    }
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: rgba(255,255,255,0.1);
-    }
-    .divider span { margin: 0 14px; }
-
-    .info-box {
-      background: rgba(59,130,246,0.08);
-      border: 1px solid rgba(59,130,246,0.18);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 0.8rem;
-      color: var(--text-2);
-      line-height: 1.55;
-      margin-bottom: 8px;
-    }
-    .info-box strong {
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    /* loading + msg */
     .loading {
       display: none;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin-top: 18px;
-      padding: 12px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
+      margin-top: 20px;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: #6b7280;
     }
     .loading.show { display: flex; }
 
     .spinner {
-      width: 18px; height: 18px;
-      border: 2px solid rgba(255,255,255,0.2);
-      border-top-color: var(--accent-sky);
+      width: 16px; height: 16px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #3b82f6;
       border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+      animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .loading span {
-      color: var(--text-2);
-      font-size: 0.82rem;
-    }
-
     .msg {
       margin-top: 14px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
+      text-align: center;
       min-height: 20px;
-      text-align: center;
     }
-    .msg.error { color: #f87171; }
-    .msg.success { color: #34d399; }
+    .msg.error { color: #ef4444; }
+    .msg.success { color: #10b981; }
 
-    .footer-note {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-    .footer-note a {
-      color: #60a5fa;
-      text-decoration: none;
-      font-weight: 500;
-    }
-    .footer-note a:hover { text-decoration: underline; }
-
-    /* back link */
-    .back-home {
+    .footer-links {
       position: absolute;
-      top: 24px;
-      left: 24px;
-      z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      bottom: 28px;
+      left: 48px;
+      display: flex;
+      gap: 20px;
       font-size: 0.8rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 40px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: all 0.2s;
-      backdrop-filter: blur(10px);
+      color: #9ca3af;
     }
-    .back-home:hover {
-      color: #fff;
-      border-color: rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.08);
+    .footer-links a {
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover {
+      color: #4b5563;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      flex: 1;
+      background: #e8f0e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      min-height: 100vh;
+    }
+
+    .workspace-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 36px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+
+    .workspace-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 28px;
+      letter-spacing: -0.3px;
+    }
+
+    .next-steps-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 16px;
+    }
+
+    .step-list {
+      list-style: none;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.95rem;
+      color: #374151;
+    }
+    .step-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .step-item:first-child {
+      padding-top: 0;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: #fff;
     }
 
     /* ── MOBILE ── */
-    @media (max-width: 780px) {
-      body { overflow-y: auto; padding: 24px 0; }
-      .login-shell {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        max-width: 420px;
+    @media (max-width: 800px) {
+      body {
+        flex-direction: column;
       }
       .left-panel {
-        padding: 32px 28px 24px;
-        min-height: 280px;
+        min-height: auto;
+        padding: 80px 28px 40px;
       }
-      .left-headline { font-size: 1.5rem; }
-      .visual-area { min-height: 140px; margin-top: 16px; }
-      .visual-card {
-        transform: none;
-        max-width: 100%;
+      .brand {
+        top: 20px;
+        left: 24px;
+      }
+      .footer-links {
+        position: static;
+        margin-top: 40px;
+        justify-content: center;
       }
       .right-panel {
-        padding: 36px 28px 40px;
+        min-height: auto;
+        padding: 32px 24px 48px;
       }
-      .back-home {
-        top: 12px;
-        left: 12px;
+      .workspace-card {
+        max-width: 100%;
       }
-    }
-
-    @media (max-width: 420px) {
-      .left-panel { padding: 28px 22px 20px; }
-      .right-panel { padding: 28px 22px 36px; }
-      .welcome-title { font-size: 1.4rem; }
     }
   </style>
 </head>
 
 <body>
 
-  <div class="bg-layer">
-    <div class="bg-gradient"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+  <!-- LEFT: Login -->
+  <div class="left-panel">
+    <div class="brand">
+      <img src="logo.png" alt="BHARTNIX" onerror="this.style.display='none'">
+      <span class="brand-name">BHARTNIX AI</span>
+    </div>
+
+    <div class="login-content">
+      <h1 class="welcome-title">Welcome back</h1>
+      <p class="welcome-sub">Sign in to your workspace.</p>
+
+      <button class="google-btn" onclick="googleLogin()" id="googleBtn">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
+        Continue with Google
+      </button>
+
+      <button class="guest-link" onclick="guestLogin()" id="guestBtn">
+        Continue as guest
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <span>Authenticating...</span>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="footer-links">
+      <a href="/">Back to homepage</a>
+      <a href="/privacy">Privacy</a>
+    </div>
   </div>
 
-  <a href="/" class="back-home">← Home</a>
-
-  <div class="login-shell">
-
-    <!-- LEFT: visual / brand -->
-    <div class="left-panel">
-      <div class="left-top">
-        <div class="brand-row">
-          <img class="brand-logo" src="logo.png" alt="BHARTNIX" onerror="this.style.display='none'">
-          <span class="brand-name">BHARTNIX AI</span>
-        </div>
-        <h2 class="left-headline">
-          Your language.<br>
-          <span>Your AI.</span>
-        </h2>
-        <p class="left-desc">
-          Sovereign compute. 32+ Indian languages. Voice, files & images — one assistant built for India.
-        </p>
-      </div>
-
-      <div class="visual-area">
-        <div class="visual-card">
-          <div class="vc-bar">
-            <div class="vc-dot"></div>
-            <div class="vc-dot"></div>
-            <div class="vc-dot"></div>
-          </div>
-          <div class="vc-chat">
-            <div class="vc-msg bot">Namaste! Main BHARTNIX hoon. Aaj kya madad chahiye?</div>
-            <div class="vc-msg user">PM-KISAN scheme ke bare mein batao</div>
-            <div class="vc-msg bot">PM-KISAN ke under eligible farmers ko ₹6,000/year milta hai...</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="left-footer">
-      </div>
+  <!-- RIGHT: Workspace preview -->
+  <div class="right-panel">
+    <div class="workspace-card">
+      <h2 class="workspace-title">Your workspace</h2>
+      <p class="next-steps-label">Next steps</p>
+      <ul class="step-list">
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Chat in 32+ Indian languages
+        </li>
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Upload files & images
+        </li>
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Use voice commands
+        </li>
+      </ul>
     </div>
-
-    <!-- RIGHT: login form -->
-    <div class="right-panel">
-      <div class="right-inner">
-        <div class="welcome-label">Welcome back</div>
-        <h1 class="welcome-title">Sign in to continue</h1>
-        <p class="welcome-sub">One click with Google, or try as Guest. No password needed.</p>
-
-        <button class="google-btn" onclick="googleLogin()" id="googleBtn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
-          Continue with Google
-        </button>
-
-        <button class="guest-btn" onclick="guestLogin()" id="guestBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          Sign in as Guest
-        </button>
-
-        <div class="divider"><span>secure auth</span></div>
-
-        <div class="info-box">
-          <strong>Why Google?</strong> Fast, secure, and no extra password to remember. We only use your name, email & Age to create your account. Guest mode works without an account.
-        </div>
-
-        <div class="loading" id="loading">
-          <div class="spinner"></div>
-          <span>Authenticating...</span>
-        </div>
-
-        <div class="msg" id="msg"></div>
-
-        <div class="footer-note">
-          By continuing you agree to our<br>
-          <a href="/privacy">Privacy Policy</a> · BHARTNIX AI © 2026
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <script>
