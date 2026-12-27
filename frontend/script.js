@@ -63,7 +63,7 @@ const LANGS = {
 
 // ==================== VIDEO GENERATION PANEL ====================
 let currentGeneratedVideo = null;
-const AGNES_API_KEY = "sk-Wll4Cb223CsQcBqm4LXCpNDAFaHLTInOuItOA8saEBIkMlZR";
+
 
 async function generateVideo() {
     const input = document.getElementById('videoInput');

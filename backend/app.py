@@ -1206,61 +1206,91 @@ def delete_history():
     return jsonify({"success": True, "message": "History deleted"})
 
 # ====== VIDEO GENERATION (Agnes AI) ======
+# ====== VIDEO GENERATION (Agnes AI) ======
 AGNES_API_KEY = os.getenv("AGNES_API_KEY")
 AGNES_BASE_URL = "https://apihub.agnes-ai.com/v1"
 
 @app.route("/api/generate-video", methods=["POST"])
 def generate_video():
-    data = request.json
-    prompt = data.get("prompt", "")
+    data = request.json or {}
+    prompt = data.get("prompt", "").strip()
     
     if not prompt:
         return jsonify({"error": "Prompt is required"}), 400
     
+    if not AGNES_API_KEY:
+        return jsonify({"error": "AGNES_API_KEY not configured on server"}), 500
+
     try:
-        response = requests.post(
+        # 1. Create task
+        create_res = requests.post(
             f"{AGNES_BASE_URL}/videos",
             headers={
                 "Authorization": f"Bearer {AGNES_API_KEY}",
                 "Content-Type": "application/json"
             },
             json={
-                "model": "agnes-video-v2.0",
+                "model": "agnes-video-2.5-flash",   # ← updated model
                 "prompt": prompt,
-                "num_frames": 121,
-                "width": 720,
-                "height": 1280
+                "mode": "text",
+                # optional: "seconds": "5"   (string in some models)
             },
-            timeout=60
+            timeout=30
         )
-        response.raise_for_status()
-        task_data = response.json()
-        task_id = task_data.get("id")
         
-        if not task_id:
-            return jsonify({"error": "Failed to start video generation"}), 500
+        if create_res.status_code != 200:
+            return jsonify({
+                "error": f"Create failed: {create_res.status_code}",
+                "details": create_res.text[:300]
+            }), 500
+
+        task_data = create_res.json()
+        video_id = task_data.get("video_id") or task_data.get("id") or task_data.get("task_id")
         
-        for _ in range(60):
+        if not video_id:
+            return jsonify({"error": "No video_id returned", "raw": task_data}), 500
+
+        # 2. Poll (max ~90 seconds so Render timeout na ho)
+        for i in range(18):          # 18 × 5 = 90 sec
             time.sleep(5)
-            status_res = requests.get(
-                f"{AGNES_BASE_URL}/videos/{task_id}",
-                headers={"Authorization": f"Bearer {AGNES_API_KEY}"}
-            )
-            status_data = status_res.json()
-            status = status_data.get("status")
             
-            if status == "completed":
-                video_url = status_data.get("video_url")
-                return jsonify({"video_url": video_url})
-            elif status == "failed":
-                return jsonify({"error": "Video generation failed"}), 500
-        
-        return jsonify({"error": "Video generation timed out"}), 408
-        
+            status_res = requests.get(
+                f"https://apihub.agnes-ai.com/agnesapi",
+                params={
+                    "video_id": video_id,
+                    "model_name": "agnes-video-2.5-flash"
+                },
+                headers={"Authorization": f"Bearer {AGNES_API_KEY}"},
+                timeout=15
+            )
+            
+            if status_res.status_code != 200:
+                continue
+                
+            status_data = status_res.json()
+            status = status_data.get("status", "").lower()
+            
+            if status in ["completed", "success", "done"]:
+                # Different possible field names
+                video_url = (
+                    status_data.get("video_url") or 
+                    status_data.get("url") or 
+                    status_data.get("output", {}).get("video_url") or
+                    status_data.get("result", {}).get("video_url")
+                )
+                if video_url:
+                    return jsonify({"video_url": video_url, "video_id": video_id})
+                return jsonify({"error": "Completed but no video_url found", "raw": status_data}), 500
+            
+            if status in ["failed", "error"]:
+                return jsonify({"error": "Video generation failed", "raw": status_data}), 500
+
+        return jsonify({"error": "Timed out after 90s. Try again or check Agnes dashboard."}), 408
+
     except Exception as e:
         print(f"[Video Generation Error] {e}")
         return jsonify({"error": str(e)}), 500
-    
+        
 # ====== TEXT TO SPEECH (IDOL FACE) ======
 @app.route("/api/tts", methods=["POST"])
 def text_to_speech_api():
