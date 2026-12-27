@@ -219,7 +219,7 @@
       </div>
       <div class="input-with-mic">
         <textarea id="translateInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
-        <button type="button" id="micBtnTranslate" class="mic-side-btn" onclick="toggleTranslateMic()">🎙️</button>
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleMic()" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
       </div>
       <button class="action-btn" type="button" onclick="runTranslate()">Translate →</button>
       <div class="result-box" id="translateResult">Results here</div>
@@ -261,7 +261,7 @@
       </div>
       <div class="input-with-mic">
         <textarea id="translitInput" placeholder="Type here or click mic to speak..." rows="4"></textarea>
-        <button type="button" id="micBtnTransliterate" class="mic-side-btn" onclick="toggleTransliterateMic()">🎙️</button>
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleMic()" title="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
       </div>
       <button class="action-btn" type="button" onclick="runTransliterate()">Transliterate →</button>
       <div class="result-box" id="translitResult">Results here</div>
