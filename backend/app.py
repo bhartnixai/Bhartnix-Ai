@@ -1205,90 +1205,67 @@ def delete_history():
     
     return jsonify({"success": True, "message": "History deleted"})
 
-# ====== VIDEO GENERATION (Agnes AI) ======
-# ====== VIDEO GENERATION (Agnes AI) ======
-AGNES_API_KEY = os.getenv("AGNES_API_KEY")
-AGNES_BASE_URL = "https://apihub.agnes-ai.com/v1"
+# ====== VIDEO GENERATION (Gemini Omni) ======
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")   # Render pe yeh env variable set karo
 
 @app.route("/api/generate-video", methods=["POST"])
 def generate_video():
     data = request.json or {}
     prompt = data.get("prompt", "").strip()
-    
+
     if not prompt:
         return jsonify({"error": "Prompt is required"}), 400
-    
-    if not AGNES_API_KEY:
-        return jsonify({"error": "AGNES_API_KEY not configured on server"}), 500
+
+    if not GEMINI_API_KEY:
+        return jsonify({"error": "GEMINI_API_KEY not configured"}), 500
 
     try:
-        # 1. Create task
-        create_res = requests.post(
-            f"{AGNES_BASE_URL}/videos",
-            headers={
-                "Authorization": f"Bearer {AGNES_API_KEY}",
-                "Content-Type": "application/json"
-            },
-            json={
-                "model": "agnes-video-2.5-flash",   # ← updated model
-                "prompt": prompt,
-                "mode": "text",
-                # optional: "seconds": "5"   (string in some models)
-            },
-            timeout=30
+        url = f"https://generativelanguage.googleapis.com/v1beta/interactions?key={GEMINI_API_KEY}"
+
+        payload = {
+            "model": "gemini-omni-1.2-flash",
+            "input": prompt
+        }
+
+        response = requests.post(
+            url,
+            headers={"Content-Type": "application/json"},
+            json=payload,
+            timeout=180          # video generation time lag sakta hai
         )
-        
-        if create_res.status_code != 200:
+
+        if response.status_code != 200:
             return jsonify({
-                "error": f"Create failed: {create_res.status_code}",
-                "details": create_res.text[:300]
+                "error": f"Gemini error {response.status_code}",
+                "details": response.text[:400]
             }), 500
 
-        task_data = create_res.json()
-        video_id = task_data.get("video_id") or task_data.get("id") or task_data.get("task_id")
-        
-        if not video_id:
-            return jsonify({"error": "No video_id returned", "raw": task_data}), 500
+        result = response.json()
 
-        # 2. Poll (max ~90 seconds so Render timeout na ho)
-        for i in range(18):          # 18 × 5 = 90 sec
-            time.sleep(5)
-            
-            status_res = requests.get(
-                f"https://apihub.agnes-ai.com/agnesapi",
-                params={
-                    "video_id": video_id,
-                    "model_name": "agnes-video-2.5-flash"
-                },
-                headers={"Authorization": f"Bearer {AGNES_API_KEY}"},
-                timeout=15
-            )
-            
-            if status_res.status_code != 200:
-                continue
-                
-            status_data = status_res.json()
-            status = status_data.get("status", "").lower()
-            
-            if status in ["completed", "success", "done"]:
-                # Different possible field names
-                video_url = (
-                    status_data.get("video_url") or 
-                    status_data.get("url") or 
-                    status_data.get("output", {}).get("video_url") or
-                    status_data.get("result", {}).get("video_url")
-                )
-                if video_url:
-                    return jsonify({"video_url": video_url, "video_id": video_id})
-                return jsonify({"error": "Completed but no video_url found", "raw": status_data}), 500
-            
-            if status in ["failed", "error"]:
-                return jsonify({"error": "Video generation failed", "raw": status_data}), 500
+        # Video base64 nikalna
+        video_b64 = None
+        for step in result.get("steps", []):
+            if step.get("type") == "model_output":
+                for content in step.get("content", []):
+                    if content.get("type") == "video" and content.get("data"):
+                        video_b64 = content["data"]
+                        break
 
-        return jsonify({"error": "Timed out after 90s. Try again or check Agnes dashboard."}), 408
+        if not video_b64:
+            return jsonify({
+                "error": "Video not found in response",
+                "raw": result
+            }), 500
+
+        # Frontend ke liye data URL bana ke bhej rahe hain
+        video_url = f"data:video/mp4;base64,{video_b64}"
+
+        return jsonify({
+            "video_url": video_url
+        })
 
     except Exception as e:
-        print(f"[Video Generation Error] {e}")
+        print(f"[Gemini Video Error] {e}")
         return jsonify({"error": str(e)}), 500
         
 # ====== TEXT TO SPEECH (IDOL FACE) ======
