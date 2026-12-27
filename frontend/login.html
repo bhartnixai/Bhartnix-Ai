@@ -7,7 +7,8 @@
   <link rel="icon" href="https://uploads.onecompiler.io/44y86b5w3/1798370582985/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- 🔥 Supabase JS (new) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -20,13 +21,11 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top flag bar */
     .flag-top {
       height: 5px;
       background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
     }
 
-    /* Bottom flag bar */
     .flag-bottom {
       height: 5px;
       background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
@@ -43,7 +42,6 @@
       min-height: calc(100vh - 10px);
     }
 
-    /* ── LEFT ── */
     .left {
       padding: 40px 56px 64px;
       display: flex;
@@ -256,7 +254,6 @@
     .msg.error { color: #ef4444; }
     .msg.success { color: #10b981; }
 
-    /* ── RIGHT ── */
     .right {
       display: flex;
       align-items: center;
@@ -396,22 +393,13 @@
       box-shadow: 0 12px 28px rgba(79, 70, 229, 0.4);
     }
 
-    /* Mobile */
     @media (max-width: 900px) {
       .page { grid-template-columns: 1fr; }
-      .left {
-        padding: 28px 24px 40px;
-        min-height: auto;
-      }
+      .left { padding: 28px 24px 40px; min-height: auto; }
       .top-row { margin-bottom: 40px; }
       .hero h2 { font-size: 2.2rem; }
-      .right {
-        padding: 24px 20px 56px;
-      }
-      .made-badge {
-        top: 16px;
-        right: 20px;
-      }
+      .right { padding: 24px 20px 56px; }
+      .made-badge { top: 16px; right: 20px; }
     }
 
     @media (max-width: 480px) {
@@ -425,7 +413,6 @@
   <div class="flag-top"></div>
 
   <div class="page">
-    <!-- LEFT -->
     <section class="left">
       <div class="top-row">
         <div class="brand">
@@ -472,7 +459,6 @@
       </div>
     </section>
 
-    <!-- RIGHT -->
     <section class="right">
       <div class="made-badge">
         <span class="flag"></span>
@@ -527,7 +513,12 @@
   <div class="flag-bottom"></div>
 
   <script>
-    const CLIENT_ID = '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com';
+    // 🔥 Supabase Configuration (Render env se aayega)
+    const SUPABASE_URL = 'https://wvrpegwvacoangfadeo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tLChi8PvHqH2T738yXdEbw_AD8xbjpW'; // Render pe env variable set karo
+
+    const { createClient } = supabase;
+    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     if (localStorage.getItem('user')) {
       window.location.href = '/chat';
@@ -556,105 +547,69 @@
       setTimeout(() => { window.location.href = '/chat'; }, 700);
     }
 
-    function waitForGoogle(cb, retries = 25) {
-      if (window.google && google.accounts && google.accounts.oauth2) {
-        cb();
-      } else if (retries > 0) {
-        setTimeout(() => waitForGoogle(cb, retries - 1), 120);
-      } else {
-        showMsg("Google failed to load. Refresh the page.", true);
-        showLoading(false);
-      }
-    }
-
-    function googleLogin() {
+    // 🔥 Supabase Google OAuth Login
+    async function googleLogin() {
       showLoading(true);
       showMsg("", false);
 
-      waitForGoogle(() => {
-        try {
-          const client = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: 'email profile openid',
-            ux_mode: 'popup',
-            callback: async (tokenResponse) => {
-              if (tokenResponse.error) {
-                showMsg("Google login cancelled or failed.", true);
-                showLoading(false);
-                return;
-              }
-              try {
-                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-                });
-                if (!res.ok) throw new Error('Could not fetch profile');
-                const user = await res.json();
-                await loginToServer(user.email, user.name, user.sub);
-              } catch (e) {
-                showMsg("Error: " + e.message, true);
-                showLoading(false);
-              }
-            },
-            error_callback: () => {
-              showMsg("Google login failed. Try again.", true);
-              showLoading(false);
-            }
-          });
-          client.requestAccessToken();
-        } catch (e) {
-          showMsg("Google not ready. Refresh page.", true);
-          showLoading(false);
-        }
-      });
-    }
-
-    window.handleOneTap = async (response) => {
-      showLoading(true);
       try {
-        const payload = JSON.parse(atob(response.credential.split('.')[1]));
-        await loginToServer(payload.email, payload.name, payload.sub);
+        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin + '/chat',
+            skipBrowserRedirect: false
+          }
+        });
+
+        if (error) {
+          showMsg("Google login failed: " + error.message, true);
+          showLoading(false);
+          return;
+        }
+
+        // User will be redirected to Google. After callback, Supabase redirects to /chat.
+        // Wahan onAuthStateChange handle karega.
       } catch (e) {
-        showMsg("One Tap error!", true);
+        showMsg("Error: " + e.message, true);
         showLoading(false);
       }
-    };
+    }
 
-    async function loginToServer(email, name, google_id) {
-      try {
-        const res = await fetch('/api/google-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, name, google_id })
-        });
-        const data = await res.json();
-        if (data.success) {
-          localStorage.setItem('user', data.username || email);
-          localStorage.setItem('email', email);
-          localStorage.setItem('name', name);
-          localStorage.removeItem('isGuest');
-          showMsg("Login successful! Redirecting...", false);
-          setTimeout(() => { window.location.href = '/chat'; }, 800);
-        } else {
-          showMsg(data.message || "Login failed!", true);
+    // 🔥 Check if user is already logged in via Supabase
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        const user = session.user;
+        // Server ko batao ki user login ho gaya
+        try {
+          const res = await fetch('/api/google-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: user.email,
+              name: user.user_metadata?.full_name || user.email,
+              google_id: user.id,
+              supabase_user_id: user.id
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            localStorage.setItem('user', data.username || user.email);
+            localStorage.setItem('email', user.email);
+            localStorage.setItem('name', user.user_metadata?.full_name || user.email);
+            localStorage.removeItem('isGuest');
+            showMsg("Login successful! Redirecting...", false);
+            setTimeout(() => { window.location.href = '/chat'; }, 800);
+          } else {
+            showMsg(data.message || "Login failed!", true);
+            showLoading(false);
+          }
+        } catch (e) {
+          showMsg("Server error: " + e.message, true);
           showLoading(false);
         }
-      } catch (e) {
-        // Offline / no backend fallback for testing
-        localStorage.setItem('user', email.split('@')[0]);
-        localStorage.setItem('email', email);
-        localStorage.setItem('name', name);
-        localStorage.removeItem('isGuest');
-        showMsg("Logged in (offline). Redirecting...", false);
-        setTimeout(() => { window.location.href = '/chat'; }, 800);
       }
-    }
+    });
   </script>
-
-  <div id="g_id_onload"
-    data-client_id="954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com"
-    data-callback="handleOneTap"
-    data-auto_prompt="true">
-  </div>
 
 </body>
 </html>
