@@ -3,548 +3,438 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>BHARTNIX AI - Welcome</title>
+  <title>BHARTNIX AI — Login</title>
+  <link rel="icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       min-height: 100vh;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #f7f3ee;
-      color: #1c1917;
+      display: flex;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: #fff;
     }
 
-    /* Top India flag stripe */
-    .flag-top {
-      height: 6px;
-      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%, #138808 100%);
-    }
-
-    /* Bottom India flag stripe */
-    .flag-bottom {
-      height: 6px;
-      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%, #138808 100%);
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-    }
-
-    .page {
-      min-height: calc(100vh - 12px);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #f7f3ee;
-    }
-
-    /* LEFT */
-    .left {
-      padding: 36px 48px 60px;
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      padding: 48px 64px;
+      background: #ffffff;
       position: relative;
-      background: #faf8f5;
-      border-right: 1px solid #e7e0d8;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      min-height: 100vh;
     }
 
     .brand {
+      position: absolute;
+      top: 32px;
+      left: 48px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
     }
-
-    /* Original logo image */
-    .logo {
-      width: 52px;
-      height: 52px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    .logo img {
-      width: 100%;
-      height: 100%;
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
       object-fit: cover;
-      display: block;
+    }
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: -0.3px;
     }
 
-    .brand-text h1 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #1c1917;
-      line-height: 1.15;
-    }
-
-    .brand-text p {
-      font-size: 12px;
-      color: #78716c;
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .flag-mini {
-      width: 24px;
-      height: 4px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33%, #fff 33%, #fff 66%, #138808 66%);
-      display: inline-block;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #fff;
-      border: 1px solid #e7e0d8;
-      color: #44403c;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-
-    .badge .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #16a34a;
-    }
-
-    .hero {
-      max-width: 420px;
-      margin: 48px 0 32px;
-    }
-
-    .hero h2 {
-      font-size: 46px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      color: #1c1917;
-    }
-
-    .hero h2 span {
-      color: #2563eb;
-    }
-
-    .auth-box {
-      margin-top: 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      max-width: 340px;
-    }
-
-    .btn-google {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .login-content {
+      max-width: 360px;
       width: 100%;
-      padding: 15px 20px;
-      border-radius: 999px;
-      border: 1px solid #e7e0d8;
+      margin: 0 auto;
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .welcome-sub {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
       background: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      color: #1c1917;
+      color: #111;
+      font-weight: 550;
+      font-size: 0.95rem;
+      font-family: inherit;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .google-btn:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .google-btn:active { transform: scale(0.99); }
+    .google-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .google-btn img {
+      width: 20px;
+      height: 20px;
     }
 
-    .btn-google:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
-      border-color: #d6d3d1;
-    }
-
-    .btn-google .left-part {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-google img {
-      width: 22px;
-      height: 22px;
-    }
-
-    .btn-google .arrow {
-      color: #a8a29e;
-      font-size: 20px;
-      font-weight: 400;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #a8a29e;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: #e7e0d8;
-    }
-
-    .btn-guest {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+    .guest-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
       background: none;
       border: none;
-      color: #2563eb;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 8px;
-      transition: color 0.2s;
+      font-family: inherit;
+      transition: color 0.15s;
+    }
+    .guest-link:hover {
+      color: #111;
+    }
+    .guest-link:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    .btn-guest:hover {
-      color: #1d4ed8;
+    .loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .loading.show { display: flex; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .msg {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+    }
+    .msg.error { color: #ef4444; }
+    .msg.success { color: #10b981; }
+
+    .footer-links {
+      position: absolute;
+      bottom: 28px;
+      left: 48px;
+      display: flex;
+      gap: 20px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .footer-links a {
+      color: #9ca3af;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover {
+      color: #4b5563;
     }
 
-    .btn-guest svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    /* RIGHT */
-    .right {
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      flex: 1;
+      background: #e8f0e6;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 48px 40px 60px;
-      position: relative;
-      background: #f7f3ee;
-    }
-
-    .made-badge {
-      position: absolute;
-      top: 28px;
-      right: 40px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #fff;
-      border: 1px solid #e7e0d8;
-      color: #44403c;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-
-    .made-badge .flag {
-      width: 18px;
-      height: 12px;
-      border-radius: 2px;
-      background: linear-gradient(to bottom, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
-      border: 0.5px solid #d6d3d1;
+      padding: 48px;
+      min-height: 100vh;
     }
 
     .workspace-card {
-      width: 100%;
-      max-width: 400px;
       background: #fff;
-      border-radius: 22px;
-      padding: 28px 24px 24px;
-      box-shadow: 0 12px 40px rgba(28, 25, 23, 0.08);
-      border: 1px solid #e7e0d8;
+      border-radius: 16px;
+      padding: 32px 36px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
     }
 
-    .workspace-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .workspace-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: #f5f3ff;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .workspace-icon svg {
-      width: 24px;
-      height: 24px;
-      color: #7c3aed;
-    }
-
-    .workspace-header h3 {
-      font-size: 20px;
+    .workspace-title {
+      font-size: 1.35rem;
       font-weight: 700;
-      color: #1c1917;
-      line-height: 1.2;
+      color: #111;
+      margin-bottom: 28px;
+      letter-spacing: -0.3px;
     }
 
-    .workspace-header p {
-      font-size: 13px;
-      color: #78716c;
-      margin-top: 4px;
+    .next-steps-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 16px;
     }
 
-    .next-steps {
-      background: #f5f3ff;
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #6d28d9;
-    }
-
-    .next-steps svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .steps-list {
+    .step-list {
       list-style: none;
     }
-
-    .steps-list li {
+    .step-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 16px 8px;
-      border-bottom: 1px solid #f5f5f4;
-      font-size: 15px;
-      font-weight: 500;
-      color: #44403c;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-      border-radius: 8px;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.95rem;
+      color: #374151;
     }
-
-    .steps-list li:last-child {
+    .step-item:last-child {
       border-bottom: none;
+      padding-bottom: 0;
+    }
+    .step-item:first-child {
+      padding-top: 0;
     }
 
-    .steps-list li:hover {
-      background: #faf8f5;
-      color: #1c1917;
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: #fff;
     }
 
-    .steps-list li .chevron {
-      color: #a8a29e;
-      font-size: 16px;
-    }
-
-    .cta-btn {
-      margin-top: 18px;
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
-    }
-
-    .cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.38);
-    }
-
-    /* Responsive */
-    @media (max-width: 960px) {
-      .page {
-        grid-template-columns: 1fr;
-      }
-
-      .left {
-        min-height: auto;
-        padding: 28px 24px 40px;
-        border-right: none;
-        border-bottom: 1px solid #e7e0d8;
-      }
-
-      .hero h2 {
-        font-size: 36px;
-      }
-
-      .right {
-        padding: 32px 20px 60px;
-      }
-
-      .made-badge {
-        top: 20px;
-        right: 20px;
-      }
-
-      .top-bar {
+    /* ── MOBILE ── */
+    @media (max-width: 800px) {
+      body {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
       }
-    }
-
-    @media (max-width: 480px) {
-      .hero h2 {
-        font-size: 30px;
+      .left-panel {
+        min-height: auto;
+        padding: 80px 28px 40px;
       }
-
+      .brand {
+        top: 20px;
+        left: 24px;
+      }
+      .footer-links {
+        position: static;
+        margin-top: 40px;
+        justify-content: center;
+      }
+      .right-panel {
+        min-height: auto;
+        padding: 32px 24px 48px;
+      }
       .workspace-card {
-        padding: 22px 18px;
-      }
-
-      .logo {
-        width: 46px;
-        height: 46px;
+        max-width: 100%;
       }
     }
   </style>
 </head>
+
 <body>
-  <!-- Top India flag bar -->
-  <div class="flag-top"></div>
 
-  <div class="page">
-    <!-- LEFT -->
-    <section class="left">
-      <div class="top-bar">
-        <div class="brand">
-          <!-- Original logo from user -->
-          <div class="logo">
-            <img src="https://uploads.onecompiler.io/44y86b5w3/1798370582985/logo.png" alt="BHARTNIX AI">
-          </div>
-          <div class="brand-text">
-            <h1>BHARTNIX AI</h1>
-            <p>India's Own AI Assistant <span class="flag-mini"></span></p>
-          </div>
-        </div>
-        <span class="badge">
-          <span class="dot"></span>
-          Secure &amp; Trusted
-        </span>
+  <!-- LEFT: Login -->
+  <div class="left-panel">
+    <div class="brand">
+      <img src="logo.png" alt="BHARTNIX" onerror="this.style.display='none'">
+      <span class="brand-name">BHARTNIX AI</span>
+    </div>
+
+    <div class="login-content">
+      <h1 class="welcome-title">Welcome back</h1>
+      <p class="welcome-sub">Sign in to your workspace.</p>
+
+      <button class="google-btn" onclick="googleLogin()" id="googleBtn">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
+        Continue with Google
+      </button>
+
+      <button class="guest-link" onclick="guestLogin()" id="guestBtn">
+        Continue as guest
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <span>Authenticating...</span>
       </div>
 
-      <div class="hero">
-        <h2>Welcome <span>back</span></h2>
+      <div class="msg" id="msg"></div>
+    </div>
 
-        <div class="auth-box">
-          <button class="btn-google" onclick="alert('Google Sign-In would open here')">
-            <span class="left-part">
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-              Continue with Google
-            </span>
-            <span class="arrow">›</span>
-          </button>
-
-          <div class="divider"><span>OR</span></div>
-
-          <button class="btn-guest" onclick="alert('Continue as guest')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            Continue as guest
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT -->
-    <section class="right">
-      <div class="made-badge">
-        <span class="flag"></span>
-        Made in India
-      </div>
-
-      <div class="workspace-card">
-        <div class="workspace-header">
-          <div class="workspace-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="7" width="20" height="14" rx="2"/>
-              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
-              <path d="M12 12v4"/>
-              <path d="M10 14h4"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Your workspace</h3>
-            <p>Choose what you want to do next</p>
-          </div>
-        </div>
-
-        <div class="next-steps">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
-          </svg>
-          Next steps
-        </div>
-
-        <ul class="steps-list">
-          <li>
-            <span>Chat in 32+ Indian languages</span>
-            <span class="chevron">›</span>
-          </li>
-          <li>
-            <span>Upload files &amp; images</span>
-            <span class="chevron">›</span>
-          </li>
-          <li>
-            <span>Use voice commands</span>
-            <span class="chevron">›</span>
-          </li>
-        </ul>
-
-        <button class="cta-btn" onclick="alert('Let\'s Get Started!')">
-          <span>✦</span>
-          Let's Get Started →
-        </button>
-      </div>
-    </section>
+    <div class="footer-links">
+      <a href="/">Back to homepage</a>
+      <a href="/privacy">Privacy</a>
+    </div>
   </div>
 
-  <!-- Bottom India flag bar -->
-  <div class="flag-bottom"></div>
+  <!-- RIGHT: Workspace preview -->
+  <div class="right-panel">
+    <div class="workspace-card">
+      <h2 class="workspace-title">Your workspace</h2>
+      <p class="next-steps-label">Next steps</p>
+      <ul class="step-list">
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Chat in 32+ Indian languages
+        </li>
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Upload files & images
+        </li>
+        <li class="step-item">
+          <span class="checkbox"></span>
+          Use voice commands
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const CLIENT_ID = '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com';
+
+    if (localStorage.getItem('user')) {
+      window.location.href = '/chat';
+    }
+
+    function showLoading(show) {
+      const loader = document.getElementById('loading');
+      loader.classList.toggle('show', show);
+      document.getElementById('googleBtn').disabled = show;
+      const guestBtn = document.getElementById('guestBtn');
+      if (guestBtn) guestBtn.disabled = show;
+    }
+
+    function showMsg(text, isError) {
+      const msgDiv = document.getElementById('msg');
+      msgDiv.textContent = text;
+      msgDiv.className = isError ? 'msg error' : 'msg success';
+      setTimeout(() => {
+        if (msgDiv.textContent === text) msgDiv.textContent = '';
+      }, 3500);
+    }
+
+    function guestLogin() {
+      showLoading(true);
+      localStorage.setItem('user', 'guest');
+      localStorage.setItem('email', 'guest@bhartnix.ai');
+      localStorage.setItem('name', 'Guest');
+      localStorage.setItem('isGuest', 'true');
+      showMsg("Guest mode enabled! Redirecting...", false);
+      setTimeout(() => { window.location.href = '/chat'; }, 700);
+    }
+
+    async function googleLogin() {
+      showLoading(true);
+      try {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: CLIENT_ID,
+          scope: 'email profile',
+          ux_mode: 'popup',
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showMsg("Google login failed", true);
+              showLoading(false);
+              return;
+            }
+            try {
+              const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              const userInfo = await userInfoRes.json();
+              await loginToServer(userInfo.email, userInfo.name, userInfo.sub);
+            } catch (e) {
+              showMsg("Error: " + e.message, true);
+              showLoading(false);
+            }
+          }
+        });
+        client.requestAccessToken();
+      } catch (e) {
+        showMsg("Google not loaded. Refresh page.", true);
+        showLoading(false);
+      }
+    }
+
+    window.handleOneTap = async (response) => {
+      showLoading(true);
+      try {
+        const payload = JSON.parse(atob(response.credential.split('.')[1]));
+        await loginToServer(payload.email, payload.name, payload.sub);
+      } catch (e) {
+        showMsg("One Tap error!", true);
+        showLoading(false);
+      }
+    };
+
+    async function loginToServer(email, name, google_id) {
+      try {
+        const res = await fetch('/api/google-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name, google_id })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('user', data.username);
+          localStorage.setItem('email', email);
+          localStorage.setItem('name', name);
+          localStorage.removeItem('isGuest');
+          showMsg("Login successful! Redirecting...", false);
+          setTimeout(() => { window.location.href = '/chat'; }, 800);
+        } else {
+          showMsg(data.message || "Login failed!", true);
+          showLoading(false);
+        }
+      } catch (e) {
+        showMsg("Server error!", true);
+        showLoading(false);
+      }
+    }
+  </script>
+
+  <div id="g_id_onload"
+    data-client_id="954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com"
+    data-callback="handleOneTap"
+    data-auto_prompt="true">
+  </div>
+
 </body>
 </html>
