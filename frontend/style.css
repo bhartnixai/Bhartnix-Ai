@@ -295,7 +295,7 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: var(--accent);
+  background: #111827;
   color: white;
   cursor: pointer;
   display: flex;
@@ -305,7 +305,7 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
   transition: background 0.15s, transform 0.15s;
 }
 .home-send:hover {
-  background: var(--accent-hover);
+  background: #000000;
   transform: scale(1.05);
 }
 
@@ -536,10 +536,28 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
 }
 
 .send-btn {
-  background: var(--accent);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #111827;
   color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
 }
-.send-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+.send-btn:hover {
+  background: #000000;
+  transform: scale(1.05);
+}
+.send-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: white;
+  stroke-width: 2.5;
+}
 
 .input-disclaimer {
   text-align: center;
@@ -1100,4 +1118,33 @@ textarea:focus { border-color: var(--accent); }
   font-size: 0.85em;
   font-family: 'SF Mono', Consolas, monospace;
   color: #0f172a;
+}
+
+/* ===== Mobile input & buttons polish ===== */
+@media (max-width: 768px) {
+  .input-row {
+    padding: 6px 8px 6px 12px;
+    gap: 6px;
+  }
+  .mic-btn, .send-btn {
+    width: 42px;
+    height: 42px;
+  }
+  .mic-btn {
+    background-size: 24px 24px !important;
+  }
+  .input-row textarea {
+    font-size: 16px; /* prevents iOS zoom */
+  }
+  .home-input-wrap {
+    padding: 6px 8px 6px 14px;
+  }
+  .home-send {
+    width: 42px;
+    height: 42px;
+    background: #111827;
+  }
+  .home-send:hover {
+    background: #000;
+  }
 }
