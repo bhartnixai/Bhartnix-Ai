@@ -662,7 +662,10 @@ async function sendChat() {
         addBotMessage(data.reply);
         await saveChat(`[File: ${attachedFile.name}] ${originalMessage || "File analysis"}`, data.reply);
         await loadLimitStatus();
-      } else { addBotMessage("File could not be analyzed. Please try again."); }
+      } else { 
+       addBotMessage("❌ File analysis failed: " + (data.error || data.details || "Unknown error. Check console.")); 
+      console.error("Analyze File Error:", data);
+      }
       removeAttach();
       input.value = "";
       input.style.height = "auto";
