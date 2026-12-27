@@ -175,13 +175,18 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow);
-  transition: left 0.25s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: left 0.25s ease, background 0.15s;
+  color: #374151;
+}
+.sidebar-toggle:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
 }
 .sidebar:not(.hidden-sidebar):not(.open) ~ .sidebar-toggle,
 body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
@@ -440,11 +445,13 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
   padding: 4px 0;
 }
 .message.user .msg-bubble {
-  background: var(--accent);
-  color: white;
+  background: #f3f4f6;
+  color: #111827;
+  border: 1px solid #e5e7eb;
   border-bottom-right-radius: 6px;
   text-align: left;
   direction: ltr;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
 }
 
 /* Input area (chat / guru) */
@@ -497,18 +504,30 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
   transition: all 0.15s;
 }
 .mic-btn {
-  background: #f1f5f9;
+  background: #f8fafc;
   border: 1px solid #e2e8f0;
-  color: #64748b;
+  color: transparent;
+  background-image: url('microphone.jpg');
+  background-size: 22px 22px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: #f8fafc;
 }
 .mic-btn:hover {
-  background: #e2e8f0;
-  color: var(--accent);
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  background-image: url('microphone.jpg');
+  background-size: 22px 22px;
+  background-repeat: no-repeat;
+  background-position: center;
 }
 .mic-btn.recording {
-  background: #ef4444;
+  background-color: #fef2f2;
   border-color: #ef4444;
-  color: white;
+  background-image: url('microphone.jpg');
+  background-size: 22px 22px;
+  background-repeat: no-repeat;
+  background-position: center;
   animation: pulse-rec 1.2s infinite;
 }
 @keyframes pulse-rec {

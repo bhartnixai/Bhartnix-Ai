@@ -166,7 +166,7 @@
           </div>
         </div>
         <textarea id="chatInput" placeholder="Ask something..." rows="1"></textarea>
-        <button class="mic-btn" id="micBtn" type="button" onclick="toggleMic()">🎙️</button>
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleMic()" title="Voice input"></button>
         <button class="send-btn" id="sendBtn" type="button" onclick="sendChat()">➤</button>
         <input type="file" id="fileInput" accept=".pdf,.txt,image/*" style="display:none" onchange="handleFileUpload(event)">
       </div>
@@ -317,7 +317,7 @@
     <div class="input-area guru-input">
       <div class="input-row">
         <textarea id="guruInput" placeholder="Ask something..." rows="1"></textarea>
-        <button class="mic-btn" id="guruMicBtn" type="button" onclick="toggleGuruMic()">🎙️</button>
+        <button class="mic-btn" id="guruMicBtn" type="button" onclick="toggleGuruMic()" title="Voice input"></button>
         <button class="send-btn" type="button" onclick="sendGuruWithVideo()">➤</button>
       </div>
     </div>
