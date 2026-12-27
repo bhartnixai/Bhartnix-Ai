@@ -796,8 +796,12 @@ function formatText(text) {
 
   let withPlaceholders = text.replace(codeBlockRegex, function(match, lang, code) {
     let cleanCode = code.trim();
-    let language = lang || 'plaintext';
-    const html = `<div class="code-block-wrapper"><div class="code-header"><span class="code-lang">${language.toUpperCase()}</span><button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button></div><pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre></div>`;
+    let language = (lang || 'plaintext').toLowerCase();
+    let runBtn = '';
+    if (language === 'html' || language === 'htm') {
+      runBtn = `<button class="run-code-btn" onclick="runHtmlCode(this)">▶ Run</button>`;
+    }
+    const html = `<div class="code-block-wrapper"><div class="code-header"><span class="code-lang">${language.toUpperCase()}</span><div class="code-header-actions"><button class="copy-code-btn" onclick="copyCode(this)">Copy</button>${runBtn}</div></div><pre><code class="language-${language}">${escapeHtml(cleanCode)}</code></pre></div>`;
     codeBlocks.push(html);
     return `\u0000CODEBLOCK${codeBlocks.length - 1}\u0000`;
   });
@@ -1017,19 +1021,19 @@ function startMic() {
   recognition.start();
 }
 
-function stopMic() { isRecording = false; const btn = document.getElementById("micBtn"); if (btn) { btn.classList.remove("recording"); btn.textContent = "၊၊||၊"; } if (recognition) { recognition.stop(); recognition = null; } }
+function stopMic() { isRecording = false; const btn = document.getElementById("micBtn"); if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙️"; } if (recognition) { recognition.stop(); recognition = null; } }
 
 let isTranslateRecording = false;
 let translateRecognition = null;
 function toggleTranslateMic() { if (isTranslateRecording) stopTranslateMic(); else startTranslateMic(); }
 function startTranslateMic() { if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { alert("Your browser does not support voice input. Please use Chrome."); return; } const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; translateRecognition = new SpeechRecognition(); translateRecognition.lang = document.getElementById("translateSource").value || 'en-IN'; translateRecognition.continuous = false; translateRecognition.interimResults = false; translateRecognition.onstart = () => { isTranslateRecording = true; const btn = document.getElementById("micBtnTranslate"); if (btn) { btn.style.background = "#e05c5c"; btn.style.color = "white"; btn.textContent = "⏹️"; } }; translateRecognition.onresult = (event) => { document.getElementById("translateInput").value = event.results[0][0].transcript; stopTranslateMic(); setTimeout(() => runTranslate(), 100); }; translateRecognition.onerror = (event) => { console.error("Translate mic error:", event.error); stopTranslateMic(); }; translateRecognition.onend = () => { stopTranslateMic(); }; translateRecognition.start(); }
-function stopTranslateMic() { isTranslateRecording = false; const btn = document.getElementById("micBtnTranslate"); if (btn) { btn.style.background = ""; btn.style.color = ""; btn.textContent = "၊၊||၊"; } if (translateRecognition) { translateRecognition.stop(); translateRecognition = null; } }
+function stopTranslateMic() { isTranslateRecording = false; const btn = document.getElementById("micBtnTranslate"); if (btn) { btn.style.background = ""; btn.style.color = ""; btn.textContent = "🎙️"; } if (translateRecognition) { translateRecognition.stop(); translateRecognition = null; } }
 
 let isTransliterateRecording = false;
 let transliterateRecognition = null;
 function toggleTransliterateMic() { if (isTransliterateRecording) stopTransliterateMic(); else startTransliterateMic(); }
 function startTransliterateMic() { if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { alert("Your browser does not support voice input. Please use Chrome."); return; } const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; transliterateRecognition = new SpeechRecognition(); transliterateRecognition.lang = document.getElementById("translitSource").value || 'en-IN'; transliterateRecognition.continuous = false; transliterateRecognition.interimResults = false; transliterateRecognition.onstart = () => { isTransliterateRecording = true; const btn = document.getElementById("micBtnTransliterate"); if (btn) { btn.style.background = "#e05c5c"; btn.style.color = "white"; btn.textContent = "⏹️"; } }; transliterateRecognition.onresult = (event) => { document.getElementById("translitInput").value = event.results[0][0].transcript; stopTransliterateMic(); setTimeout(() => runTransliterate(), 100); }; transliterateRecognition.onerror = (event) => { console.error("Transliterate mic error:", event.error); stopTransliterateMic(); }; transliterateRecognition.onend = () => { stopTransliterateMic(); }; transliterateRecognition.start(); }
-function stopTransliterateMic() { isTransliterateRecording = false; const btn = document.getElementById("micBtnTransliterate"); if (btn) { btn.style.background = ""; btn.style.color = ""; btn.textContent = "၊၊||၊"; } if (transliterateRecognition) { transliterateRecognition.stop(); transliterateRecognition = null; } }
+function stopTransliterateMic() { isTransliterateRecording = false; const btn = document.getElementById("micBtnTransliterate"); if (btn) { btn.style.background = ""; btn.style.color = ""; btn.textContent = "🎙️"; } if (transliterateRecognition) { transliterateRecognition.stop(); transliterateRecognition = null; } }
 
 async function runImageGen() {
   const input = document.getElementById("imageInput");
@@ -1395,6 +1399,52 @@ function copyText(btn, text) {
   }).catch((err) => {
     console.error("Copy failed: ", err);
   });
+}
+
+
+function toggleUserDetails(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById("userDropdown");
+  if (!dd) return;
+  const isOpen = dd.classList.contains("open");
+  // close others
+  document.querySelectorAll(".user-dropdown.open").forEach(d => d.classList.remove("open"));
+  if (!isOpen) {
+    // refresh data
+    const name = document.getElementById("userName")?.textContent || "User";
+    const status = document.getElementById("userStatus")?.textContent || "Signed in";
+    const nameEl = document.getElementById("ddUserName");
+    const statusEl = document.getElementById("ddUserStatus");
+    const msgEl = document.getElementById("ddMsgCount");
+    if (nameEl) nameEl.textContent = name;
+    if (statusEl) statusEl.textContent = status;
+    if (msgEl) {
+      if (typeof isPremium !== "undefined" && isPremium) {
+        msgEl.textContent = "Premium (Unlimited)";
+      } else if (typeof totalMessages !== "undefined") {
+        msgEl.textContent = totalMessages + " / " + (typeof FREE_LIMIT !== "undefined" ? FREE_LIMIT : 100);
+      } else {
+        msgEl.textContent = "—";
+      }
+    }
+    dd.classList.add("open");
+  }
+}
+// close dropdown when clicking outside
+document.addEventListener("click", function(e) {
+  if (!e.target.closest(".user-row")) {
+    document.querySelectorAll(".user-dropdown.open").forEach(d => d.classList.remove("open"));
+  }
+});
+
+
+function runHtmlCode(btn) {
+  const wrapper = btn.closest(".code-block-wrapper");
+  const code = wrapper.querySelector("pre code").innerText;
+  const blob = new Blob([code], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 window.onload = init;
