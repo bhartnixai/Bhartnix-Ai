@@ -831,17 +831,60 @@ def analyze_file():
         if limited:
             return jsonify({"error": "LIMIT_REACHED", "total_messages": total})
 
-        extracted_text = ""
-
+        # Clean base64
         if "base64," in file_data:
             file_data = file_data.split("base64,")[1]
-
         file_data = re.sub(r'\s+', '', file_data)
         while len(file_data) % 4:
             file_data += '='
 
         file_bytes = base64.b64decode(file_data)
 
+        # ========== IMAGE → Gemini Vision ==========
+        if file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp", "image"]:
+            try:
+                gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={os.getenv('GEMINI_API_KEY')}"
+
+                # Detect mime type
+                mime = "image/jpeg"
+                if file_type == "png":
+                    mime = "image/png"
+                elif file_type == "webp":
+                    mime = "image/webp"
+                elif file_type == "gif":
+                    mime = "image/gif"
+
+                payload_gemini = {
+                    "contents": [{
+                        "parts": [
+                            {"text": f"User question: {user_message}\n\nAnalyze this image carefully and answer the user's question. If it is a math problem, solve it step by step. If it is a document/photo, describe and answer based on content."},
+                            {
+                                "inline_data": {
+                                    "mime_type": mime,
+                                    "data": file_data
+                                }
+                            }
+                        ]
+                    }]
+                }
+
+                res = requests.post(gemini_url, json=payload_gemini, timeout=60)
+
+                if res.status_code == 200:
+                    result = res.json()
+                    reply = result["candidates"][0]["content"]["parts"][0]["text"]
+                    return jsonify({"reply": reply})
+                else:
+                    return jsonify({
+                        "error": f"Gemini Vision error: {res.status_code}",
+                        "details": res.text[:300]
+                    }), 500
+
+            except Exception as e:
+                return jsonify({"error": f"Image analysis failed: {str(e)}"}), 500
+
+        # ========== PDF ==========
+        extracted_text = ""
         if file_type == "pdf":
             try:
                 pdf_reader = PyPDF2.PdfReader(io_lib.BytesIO(file_bytes))
@@ -852,49 +895,14 @@ def analyze_file():
             except Exception as e:
                 extracted_text = f"PDF extraction error: {str(e)}"
 
-        elif file_type in ["jpg", "jpeg", "png", "gif", "webp", "bmp", "image"]:
-            try:
-                image = Image.open(io_lib.BytesIO(file_bytes))
-                # Preprocess for better OCR (especially math / handwriting)
-                if image.mode not in ("L", "RGB"):
-                    image = image.convert("RGB")
-                # Upscale small images
-                w, h = image.size
-                if max(w, h) < 1000:
-                    scale = max(2, 1200 // max(w, h))
-                    image = image.resize((w * scale, h * scale), Image.LANCZOS)
-                # Grayscale + slight contrast helps Tesseract
-                gray = image.convert("L")
-                # Try multiple OCR configs
-                configs = [
-                    "--psm 6",           # assume a single uniform block of text
-                    "--psm 4",           # single column of text
-                    "--psm 3",           # fully automatic
-                ]
-                extracted_text = ""
-                for cfg in configs:
-                    try:
-                        txt = pytesseract.image_to_string(gray, config=cfg)
-                        if txt and len(txt.strip()) > len(extracted_text.strip()):
-                            extracted_text = txt
-                    except Exception:
-                        continue
-                if not extracted_text.strip():
-                    # last try on original color image
-                    extracted_text = pytesseract.image_to_string(image)
-                if not extracted_text.strip():
-                    extracted_text = "[No readable text found in this image. Please type the question or use a clearer photo.]"
-            except Exception as e:
-                extracted_text = f"[Image OCR error: {str(e)}. Tip: On server, install tesseract-ocr system package.]"
-
+        # ========== TEXT FILES ==========
         elif file_type in ["txt", "md", "py", "js", "html", "css", "json", "csv", "xml", "file"]:
             try:
                 extracted_text = file_bytes.decode('utf-8', errors='ignore')
             except Exception as e:
                 extracted_text = f"[Text decode error: {str(e)}]"
-
         else:
-            extracted_text = f"File type '{file_type}' is not supported for text extraction."
+            extracted_text = f"File type '{file_type}' is not supported."
 
         if len(extracted_text) > 6000:
             extracted_text = extracted_text[:6000] + "\n...[truncated]"
@@ -902,37 +910,8 @@ def analyze_file():
         if not extracted_text.strip():
             extracted_text = "[No readable text could be extracted from this file]"
 
-        # Detect if this looks like a math problem
-        math_hints = ['solve', 'find', 'calculate', 'equation', 'integral', 'derivative',
-                      'algebra', 'geometry', 'trigonometry', 'matrix', 'limit', 'prove',
-                      '=', '∫', '∑', '√', 'x²', 'x^', 'dx', 'dy', 'math', 'गણित', 'हल',
-                      'समीकरण', 'गुणन', 'भाग', 'योग', 'घटाना', 'क्षेत्रफल', 'परिमाप']
-        combined = (extracted_text + " " + user_message).lower()
-        is_math = any(h in combined for h in math_hints) or any(c in extracted_text for c in "∫∑√±≤≥≠≈")
-
-        if is_math:
-            analysis_prompt = f"""
-FILE NAME: {filename}
-FILE TYPE: {file_type.upper()}
-
-TEXT EXTRACTED FROM IMAGE/FILE (OCR — may have small errors):
-{extracted_text}
-
-USER QUESTION: {user_message}
-
-You are an expert math tutor. The content above is a math problem (possibly from a photo).
-
-INSTRUCTIONS:
-1. Carefully reconstruct the full math problem from the OCR text (fix obvious OCR mistakes like 0/O, 1/l, ×/x).
-2. Solve it step by step with clear reasoning.
-3. Show each step on a new line.
-4. Box or clearly mark the FINAL ANSWER at the end.
-5. If the image text is incomplete or unreadable, say what is missing and ask the user to type the unclear part.
-6. Use Markdown: equations can be written in plain text or LaTeX-style ($...$).
-"""
-            system_msg = "You are BHARTNIEX AI, an expert math tutor. Solve problems step-by-step. Be precise and clear."
-        else:
-            analysis_prompt = f"""
+        # Now send extracted text to Groq (same as before)
+        analysis_prompt = f"""
 FILE NAME: {filename}
 FILE TYPE: {file_type.upper()}
 
@@ -941,15 +920,11 @@ EXTRACTED CONTENT:
 
 USER QUESTION: {user_message}
 
-INSTRUCTIONS:
-1. Answer based on the content above.
-2. If user asks for summary, give 3-5 bullet points.
-3. Be helpful and give a complete response (minimum 2-3 sentences).
+Answer based on the content above. Be helpful and clear.
 """
-            system_msg = "You are BHARTNIEX AI. Analyze the file content and answer the user's question directly. Be helpful and give complete responses."
 
         messages = [
-            {"role": "system", "content": system_msg},
+            {"role": "system", "content": "You are BHARTNIEX AI. Analyze the file content and answer the user's question."},
             {"role": "user", "content": analysis_prompt}
         ]
 
@@ -958,12 +933,11 @@ INSTRUCTIONS:
         if reply:
             return jsonify({"reply": reply})
         else:
-            return jsonify({"reply": f"Analysis failed: {error}"})
+            return jsonify({"error": error or "Failed to generate analysis"}), 500
 
-    except Exception as exc:
-        logger.exception("Unexpected error in analyze_file")
-        return jsonify({"error": f"Internal server error: {str(exc)}"}), 500
-
+    except Exception as e:
+        print(f"[analyze_file Error] {e}")
+        return jsonify({"error": str(e)}), 500
 # ====== TRANSLATE ======
 @app.route("/api/sarvam/translate", methods=["POST"])
 def translate():
