@@ -245,16 +245,26 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
 /* Big input */
 .home-input-wrap {
   width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-full);
-  padding: 8px 10px 8px 16px;
+  padding: 8px 8px 8px 16px;
   box-shadow: var(--shadow);
   transition: border-color 0.15s, box-shadow 0.15s;
   margin-bottom: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.home-input-wrap .home-input {
+  min-width: 0; /* critical for flex shrink */
+  flex: 1 1 auto;
+}
+.home-input-wrap .home-send {
+  flex-shrink: 0;
 }
 .home-input-wrap:focus-within {
   border-color: var(--border2);
@@ -506,29 +516,24 @@ body:has(.sidebar:not(.hidden-sidebar)) .sidebar-toggle {
 .mic-btn {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  color: transparent;
-  background-image: url('microphone.jpg');
-  background-size: 22px 22px;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-color: #f8fafc;
+  color: #111827;
 }
 .mic-btn:hover {
-  background-color: #f1f5f9;
+  background: #f1f5f9;
   border-color: #cbd5e1;
-  background-image: url('microphone.jpg');
-  background-size: 22px 22px;
-  background-repeat: no-repeat;
-  background-position: center;
+  color: #000;
 }
 .mic-btn.recording {
-  background-color: #fef2f2;
+  background: #fef2f2;
   border-color: #ef4444;
-  background-image: url('microphone.jpg');
-  background-size: 22px 22px;
-  background-repeat: no-repeat;
-  background-position: center;
+  color: #ef4444;
   animation: pulse-rec 1.2s infinite;
+}
+.mic-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
 }
 @keyframes pulse-rec {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
