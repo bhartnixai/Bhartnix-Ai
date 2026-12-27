@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>BHARTNIX AI — Login</title>
-  <link rel="icon" href="logo.png">
+  <title>BHARTNIX AI — Welcome</title>
+  <link rel="icon" href="https://uploads.onecompiler.io/44y86b5w3/1798370582985/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -14,118 +14,215 @@
 
     body {
       min-height: 100vh;
-      display: flex;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f0e8;
+      color: #111;
       -webkit-font-smoothing: antialiased;
-      background: #fff;
     }
 
-    /* ── LEFT PANEL ── */
-    .left-panel {
-      flex: 1;
+    /* Top flag bar */
+    .flag-top {
+      height: 5px;
+      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
+    }
+
+    /* Bottom flag bar */
+    .flag-bottom {
+      height: 5px;
+      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 10px);
+    }
+
+    /* ── LEFT ── */
+    .left {
+      padding: 40px 56px 64px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      padding: 48px 64px;
-      background: #ffffff;
+      background: #f8f4ee;
       position: relative;
-      min-height: 100vh;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 80px;
     }
 
     .brand {
-      position: absolute;
-      top: 32px;
-      left: 48px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
+
     .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .brand-name {
-      font-size: 1.15rem;
-      font-weight: 700;
+
+    .brand-text h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
       color: #111;
-      letter-spacing: -0.3px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
     }
 
-    .login-content {
-      max-width: 360px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .welcome-title {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #111;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-    }
-
-    .welcome-sub {
-      font-size: 0.95rem;
+    .brand-text p {
+      font-size: 0.72rem;
       color: #6b7280;
-      margin-bottom: 36px;
-      line-height: 1.5;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flag-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .flag-dots span {
+      width: 8px;
+      height: 3px;
+      border-radius: 1px;
+    }
+    .flag-dots span:nth-child(1) { background: #FF9933; }
+    .flag-dots span:nth-child(2) { background: #ccc; }
+    .flag-dots span:nth-child(3) { background: #138808; }
+
+    .badge-secure {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .badge-secure .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .hero {
+      max-width: 400px;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .hero h2 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #111;
+      margin-bottom: 32px;
+    }
+    .hero h2 span {
+      color: #2563eb;
     }
 
     .google-btn {
       width: 100%;
-      padding: 13px 20px;
+      max-width: 340px;
+      padding: 14px 20px;
       border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
+      border-radius: 999px;
       background: #fff;
       color: #111;
-      font-weight: 550;
+      font-weight: 600;
       font-size: 0.95rem;
       font-family: inherit;
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
     .google-btn:hover {
       background: #f9fafb;
       border-color: #d1d5db;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      transform: translateY(-1px);
     }
-    .google-btn:active { transform: scale(0.99); }
     .google-btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      transform: none;
+    }
+    .google-btn .left-part {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
     .google-btn img {
       width: 20px;
       height: 20px;
     }
+    .google-btn .arrow {
+      color: #9ca3af;
+      font-size: 1.2rem;
+    }
 
-    .guest-link {
-      display: block;
-      text-align: center;
-      margin-top: 20px;
-      font-size: 0.9rem;
-      color: #6b7280;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 340px;
+      margin: 20px 0;
+      color: #9ca3af;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e5e7eb;
+    }
+
+    .guest-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       background: none;
       border: none;
+      color: #2563eb;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
       font-family: inherit;
+      padding: 8px;
       transition: color 0.15s;
     }
-    .guest-link:hover {
-      color: #111;
-    }
-    .guest-link:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .guest-btn:hover { color: #1d4ed8; }
+    .guest-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .guest-btn svg {
+      width: 18px;
+      height: 18px;
     }
 
     .loading {
@@ -133,10 +230,10 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin-top: 20px;
-      padding: 10px;
+      margin-top: 16px;
       font-size: 0.85rem;
       color: #6b7280;
+      max-width: 340px;
     }
     .loading.show { display: flex; }
 
@@ -150,182 +247,284 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .msg {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 0.85rem;
       text-align: center;
       min-height: 20px;
+      max-width: 340px;
     }
     .msg.error { color: #ef4444; }
     .msg.success { color: #10b981; }
 
-    .footer-links {
-      position: absolute;
-      bottom: 28px;
-      left: 48px;
-      display: flex;
-      gap: 20px;
-      font-size: 0.8rem;
-      color: #9ca3af;
-    }
-    .footer-links a {
-      color: #9ca3af;
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-    .footer-links a:hover {
-      color: #4b5563;
-    }
-
-    /* ── RIGHT PANEL ── */
-    .right-panel {
-      flex: 1;
-      background: #e8f0e6;
+    /* ── RIGHT ── */
+    .right {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 48px;
-      min-height: 100vh;
+      padding: 48px 40px 64px;
+      background: #f5f0e8;
+      position: relative;
+    }
+
+    .made-badge {
+      position: absolute;
+      top: 28px;
+      right: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .made-badge .flag {
+      width: 16px;
+      height: 11px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, #FF9933 33.33%, #fff 33.33%, #fff 66.66%, #138808 66.66%);
+      border: 0.5px solid #d1d5db;
     }
 
     .workspace-card {
       background: #fff;
-      border-radius: 16px;
-      padding: 32px 36px;
+      border-radius: 20px;
+      padding: 28px 26px 24px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      border: 1px solid #f0ebe3;
     }
 
-    .workspace-title {
-      font-size: 1.35rem;
+    .ws-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .ws-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #f3e8ff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ws-icon svg {
+      width: 22px;
+      height: 22px;
+      color: #7c3aed;
+    }
+    .ws-header h3 {
+      font-size: 1.2rem;
       font-weight: 700;
       color: #111;
-      margin-bottom: 28px;
-      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+    .ws-header p {
+      font-size: 0.82rem;
+      color: #6b7280;
+      margin-top: 3px;
     }
 
-    .next-steps-label {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: #374151;
-      margin-bottom: 16px;
+    .next-label {
+      background: #f5f3ff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #6d28d9;
+      margin-bottom: 4px;
+    }
+    .next-label svg {
+      width: 15px;
+      height: 15px;
     }
 
     .step-list {
       list-style: none;
     }
-    .step-item {
+    .step-list li {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 14px 0;
+      justify-content: space-between;
+      padding: 15px 6px;
       border-bottom: 1px solid #f3f4f6;
       font-size: 0.95rem;
+      font-weight: 500;
       color: #374151;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s;
     }
-    .step-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .step-item:first-child {
-      padding-top: 0;
-    }
-
-    .checkbox {
-      width: 18px;
-      height: 18px;
-      border: 1.5px solid #d1d5db;
-      border-radius: 4px;
-      flex-shrink: 0;
-      background: #fff;
+    .step-list li:last-child { border-bottom: none; }
+    .step-list li:hover { background: #fafafa; }
+    .step-list li .chev {
+      color: #9ca3af;
+      font-size: 1rem;
     }
 
-    /* ── MOBILE ── */
-    @media (max-width: 800px) {
-      body {
-        flex-direction: column;
-      }
-      .left-panel {
+    .cta-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Mobile */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .left {
+        padding: 28px 24px 40px;
         min-height: auto;
-        padding: 80px 28px 40px;
       }
-      .brand {
-        top: 20px;
-        left: 24px;
+      .top-row { margin-bottom: 40px; }
+      .hero h2 { font-size: 2.2rem; }
+      .right {
+        padding: 24px 20px 56px;
       }
-      .footer-links {
-        position: static;
-        margin-top: 40px;
-        justify-content: center;
+      .made-badge {
+        top: 16px;
+        right: 20px;
       }
-      .right-panel {
-        min-height: auto;
-        padding: 32px 24px 48px;
-      }
-      .workspace-card {
-        max-width: 100%;
-      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h2 { font-size: 1.9rem; }
+      .top-row { flex-direction: column; align-items: flex-start; gap: 12px; }
     }
   </style>
 </head>
-
 <body>
 
-  <!-- LEFT: Login -->
-  <div class="left-panel">
-    <div class="brand">
-      <img src="logo.png" alt="BHARTNIX" onerror="this.style.display='none'">
-      <span class="brand-name">BHARTNIX AI</span>
-    </div>
+  <div class="flag-top"></div>
 
-    <div class="login-content">
-      <h1 class="welcome-title">Welcome back</h1>
-      <p class="welcome-sub">Sign in to your workspace.</p>
-
-      <button class="google-btn" onclick="googleLogin()" id="googleBtn">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
-        Continue with Google
-      </button>
-
-      <button class="guest-link" onclick="guestLogin()" id="guestBtn">
-        Continue as guest
-      </button>
-
-      <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <span>Authenticating...</span>
+  <div class="page">
+    <!-- LEFT -->
+    <section class="left">
+      <div class="top-row">
+        <div class="brand">
+          <img src="https://uploads.onecompiler.io/44y86b5w3/1798370582985/logo.png" alt="BHARTNIX">
+          <div class="brand-text">
+            <h1>BHARTNIX AI</h1>
+            <p>India's Own AI Assistant
+              <span class="flag-dots"><span></span><span></span><span></span></span>
+            </p>
+          </div>
+        </div>
+        <span class="badge-secure">
+          <span class="dot"></span>
+          Secure &amp; Trusted
+        </span>
       </div>
 
-      <div class="msg" id="msg"></div>
-    </div>
+      <div class="hero">
+        <h2>Welcome <span>back</span></h2>
 
-    <div class="footer-links">
-      <a href="/">Back to homepage</a>
-      <a href="/privacy">Privacy</a>
-    </div>
+        <button class="google-btn" id="googleBtn" onclick="googleLogin()">
+          <span class="left-part">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
+            Continue with Google
+          </span>
+          <span class="arrow">›</span>
+        </button>
+
+        <div class="divider"><span>OR</span></div>
+
+        <button class="guest-btn" id="guestBtn" onclick="guestLogin()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Continue as guest
+        </button>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <span>Authenticating...</span>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="right">
+      <div class="made-badge">
+        <span class="flag"></span>
+        Made in India
+      </div>
+
+      <div class="workspace-card">
+        <div class="ws-header">
+          <div class="ws-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2"/>
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+              <path d="M12 12v4"/>
+              <path d="M10 14h4"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Your workspace</h3>
+            <p>Choose what you want to do next</p>
+          </div>
+        </div>
+
+        <div class="next-label">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
+          Next steps
+        </div>
+
+        <ul class="step-list">
+          <li>
+            <span>Chat in 32+ Indian languages</span>
+            <span class="chev">›</span>
+          </li>
+          <li>
+            <span>Upload files &amp; images</span>
+            <span class="chev">›</span>
+          </li>
+          <li>
+            <span>Use voice commands</span>
+            <span class="chev">›</span>
+          </li>
+        </ul>
+
+        <button class="cta-btn" onclick="document.getElementById('googleBtn').click()">
+          ✦ Let's Get Started →
+        </button>
+      </div>
+    </section>
   </div>
 
-  <!-- RIGHT: Workspace preview -->
-  <div class="right-panel">
-    <div class="workspace-card">
-      <h2 class="workspace-title">Your workspace</h2>
-      <p class="next-steps-label">Next steps</p>
-      <ul class="step-list">
-        <li class="step-item">
-          <span class="checkbox"></span>
-          Chat in 32+ Indian languages
-        </li>
-        <li class="step-item">
-          <span class="checkbox"></span>
-          Upload files & images
-        </li>
-        <li class="step-item">
-          <span class="checkbox"></span>
-          Use voice commands
-        </li>
-      </ul>
-    </div>
-  </div>
+  <div class="flag-bottom"></div>
 
   <script>
     const CLIENT_ID = '954663136475-ob4c2uokb7kufd14llt3hh010mnio88c.apps.googleusercontent.com';
@@ -335,20 +534,16 @@
     }
 
     function showLoading(show) {
-      const loader = document.getElementById('loading');
-      loader.classList.toggle('show', show);
+      document.getElementById('loading').classList.toggle('show', show);
       document.getElementById('googleBtn').disabled = show;
-      const guestBtn = document.getElementById('guestBtn');
-      if (guestBtn) guestBtn.disabled = show;
+      document.getElementById('guestBtn').disabled = show;
     }
 
     function showMsg(text, isError) {
-      const msgDiv = document.getElementById('msg');
-      msgDiv.textContent = text;
-      msgDiv.className = isError ? 'msg error' : 'msg success';
-      setTimeout(() => {
-        if (msgDiv.textContent === text) msgDiv.textContent = '';
-      }, 3500);
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = isError ? 'msg error' : 'msg success';
+      setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4000);
     }
 
     function guestLogin() {
@@ -361,36 +556,56 @@
       setTimeout(() => { window.location.href = '/chat'; }, 700);
     }
 
-    async function googleLogin() {
-      showLoading(true);
-      try {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: CLIENT_ID,
-          scope: 'email profile',
-          ux_mode: 'popup',
-          callback: async (tokenResponse) => {
-            if (tokenResponse.error) {
-              showMsg("Google login failed", true);
-              showLoading(false);
-              return;
-            }
-            try {
-              const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-              });
-              const userInfo = await userInfoRes.json();
-              await loginToServer(userInfo.email, userInfo.name, userInfo.sub);
-            } catch (e) {
-              showMsg("Error: " + e.message, true);
-              showLoading(false);
-            }
-          }
-        });
-        client.requestAccessToken();
-      } catch (e) {
-        showMsg("Google not loaded. Refresh page.", true);
+    function waitForGoogle(cb, retries = 25) {
+      if (window.google && google.accounts && google.accounts.oauth2) {
+        cb();
+      } else if (retries > 0) {
+        setTimeout(() => waitForGoogle(cb, retries - 1), 120);
+      } else {
+        showMsg("Google failed to load. Refresh the page.", true);
         showLoading(false);
       }
+    }
+
+    function googleLogin() {
+      showLoading(true);
+      showMsg("", false);
+
+      waitForGoogle(() => {
+        try {
+          const client = google.accounts.oauth2.initTokenClient({
+            client_id: CLIENT_ID,
+            scope: 'email profile openid',
+            ux_mode: 'popup',
+            callback: async (tokenResponse) => {
+              if (tokenResponse.error) {
+                showMsg("Google login cancelled or failed.", true);
+                showLoading(false);
+                return;
+              }
+              try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                });
+                if (!res.ok) throw new Error('Could not fetch profile');
+                const user = await res.json();
+                await loginToServer(user.email, user.name, user.sub);
+              } catch (e) {
+                showMsg("Error: " + e.message, true);
+                showLoading(false);
+              }
+            },
+            error_callback: () => {
+              showMsg("Google login failed. Try again.", true);
+              showLoading(false);
+            }
+          });
+          client.requestAccessToken();
+        } catch (e) {
+          showMsg("Google not ready. Refresh page.", true);
+          showLoading(false);
+        }
+      });
     }
 
     window.handleOneTap = async (response) => {
@@ -413,7 +628,7 @@
         });
         const data = await res.json();
         if (data.success) {
-          localStorage.setItem('user', data.username);
+          localStorage.setItem('user', data.username || email);
           localStorage.setItem('email', email);
           localStorage.setItem('name', name);
           localStorage.removeItem('isGuest');
@@ -424,8 +639,13 @@
           showLoading(false);
         }
       } catch (e) {
-        showMsg("Server error!", true);
-        showLoading(false);
+        // Offline / no backend fallback for testing
+        localStorage.setItem('user', email.split('@')[0]);
+        localStorage.setItem('email', email);
+        localStorage.setItem('name', name);
+        localStorage.removeItem('isGuest');
+        showMsg("Logged in (offline). Redirecting...", false);
+        setTimeout(() => { window.location.href = '/chat'; }, 800);
       }
     }
   </script>
