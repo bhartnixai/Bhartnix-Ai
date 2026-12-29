@@ -987,7 +987,7 @@ textarea:focus { border-color: var(--accent); }
 @media (min-width: 769px) {
   body:has(#sidebar.hidden-sidebar) .main,
   body:has(.sidebar.hidden-sidebar) .main {
-    padding-left: 56px;
+    padding-left: 20px;
   }
 }
 @media (max-width: 768px) {
@@ -995,7 +995,7 @@ textarea:focus { border-color: var(--accent); }
     padding-left: 0;
   }
   .panel-header, .messages, .home-panel {
-    padding-left: 56px;
+    padding-left: 20px;
   }
   .messages {
     padding-left: 20px;
