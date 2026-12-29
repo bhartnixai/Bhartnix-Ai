@@ -432,6 +432,70 @@
       font-size: 0.85rem;
     }
 
+    /* ── COMPANY / ABOUT ── */
+    .company-section {
+      padding: 72px 24px;
+      background: #f8f9fb;
+    }
+    .company-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .company-card {
+      background: #fff;
+      border: 1px solid #eef0f2;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    }
+    .company-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .company-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+    .company-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin: 10px 0 16px;
+    }
+    .company-cin {
+      font-size: 0.88rem;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+    .company-divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 0 auto 20px;
+      max-width: 200px;
+    }
+    .company-founder-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .company-founder-name {
+      font-size: 1.05rem;
+      font-weight: 650;
+      color: #111;
+    }
+
     /* ── CTA ── */
     .cta-section {
       text-align: center;
@@ -455,11 +519,13 @@
       border-top: 1px solid #f0f0f0;
       padding: 40px 24px;
       text-align: center;
+      background: #fff;
     }
     .footer-brand {
       font-weight: 700;
       font-size: 1rem;
       margin-bottom: 14px;
+      color: #111;
     }
     .footer-links {
       display: flex;
@@ -497,6 +563,14 @@
       }
       .stats-row { grid-template-columns: 1fr 1fr; }
       .pricing-grid { grid-template-columns: 1fr; }
+
+      .company-section { padding: 48px 16px; }
+      .company-card {
+        padding: 28px 20px;
+        border-radius: 14px;
+      }
+      .company-name { font-size: 1.1rem; }
+      .company-cin { font-size: 0.82rem; word-break: break-all; }
     }
   </style>
 </head>
@@ -509,6 +583,7 @@
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
+      <a href="#company">About</a>
       <a href="/login">Sign in</a>
     </div>
     <div class="nav-actions">
@@ -671,9 +746,9 @@
       <div class="price-card highlight">
         <div class="price-header">
           <span class="price-name">Plus</span>
-          <span class="price-badge soon">Coming soon</span>
+          <span class="price-badge soon">Premium</span>
         </div>
-        <div class="price-amount">₹149 <span>/ month</span></div>
+        <div class="price-amount">₹99 <span>/ month</span></div>
         <p class="price-desc">Higher limits and advanced tools.</p>
         <ul class="price-features">
           <li>Everything in Free</li>
@@ -683,7 +758,22 @@
           <li>Downloadable reports</li>
           <li>Early access to new models</li>
         </ul>
-        <button class="btn btn-outline" style="width:100%;" disabled>Coming soon</button>
+        <button class="btn btn-outline" style="width:100%;" disabled>Get Started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANY / ABOUT -->
+  <section class="company-section" id="company">
+    <div class="company-inner">
+      <div class="company-card">
+        <div class="company-label">About the company</div>
+        <div class="company-name">BHARTNIEX AI Private Limited</div>
+        <div class="company-tag">DPIIT Recognized Startup</div>
+        <div class="company-cin">CIN: U62013BR2026PTC085734</div>
+        <div class="company-divider"></div>
+        <div class="company-founder-label">Founder &amp; CEO</div>
+        <div class="company-founder-name">Sushil Kumar</div>
       </div>
     </div>
   </section>
@@ -700,12 +790,13 @@
     <div class="footer-brand">BHARTNIX AI</div>
     <div class="footer-links">
       <a href="/">Home</a>
+      <a href="#company">About</a>
       <a href="https://t.me/bhartnix_ai_bot" target="_blank">Telegram Bot</a>
       <a href="/login">Login</a>
       <a href="/privacy">Privacy</a>
     </div>
     <div class="footer-copy">
-      © 2026 BHARTNIX AI · BHARTNIEX AI Private Limited · DPIIT Recognized · U62013BR2026PTC085734
+      © 2026 BHARTNIX AI · All rights reserved
     </div>
   </footer>
 
